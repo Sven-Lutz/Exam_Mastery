@@ -67,6 +67,12 @@ def _provenance(item, claim_map, source_map):
     return "unconfirmed"
 
 
+def chapter_number(unit_id):
+    """Printed chapter number from the unit id's last segment ('course/rl/05-policy-gradient' -> 5); else 1."""
+    match = re.match(r"0*(\d+)-", str(unit_id).rsplit("/", 1)[-1])
+    return int(match.group(1)) if match else 1
+
+
 def book_model(unit):
     """Adapt an evidence-linked unit to the *existing* typeset.em-book-v1 model."""
     checked = validate(unit)
@@ -180,10 +186,9 @@ def book_model(unit):
             "blocks": section_blocks,
         })
     from .experience import STAGES
-    task_figure = {}
-    for graphic, frame, _spec in graphic_frames:
-        for task_id in graphic["assessment_ids"]:
-            task_figure.setdefault(task_id, graphic["id"] + "-state-" + str(frame))
+    # A task that states its own data shows only a keyframe with exactly that data (WB-FIGURE-DATA).
+    from .figure_binding import bind
+    task_figure, _refused = bind(graphic_frames, unit["assessments"])
     grouped = {name: [] for name in (*STAGES, None)}
     for index, task in enumerate(unit["assessments"], 1):
         rubric = [[x["criterion"], x["points"]] for x in task["rubric"]]
@@ -218,7 +223,7 @@ def book_model(unit):
             "subtitle": "Synthetische Referenzeinheit" if synthetic else "Fachliche Lernunterlagen",
             "course": "Exam Mastery · synthetische Referenz" if synthetic else
                       unit.get("course_title", "Exam Mastery"),
-            "chapter_no": 1, "lang": "de", "date": "",
+            "chapter_no": chapter_number(unit["unit_id"]), "lang": "de", "date": "",
             "engine": "Experience Core",
             "status_line": (
                 "**SYNTHETISCHES TESTMATERIAL – kein fachlich freigegebenes Lehrbuch.** "

@@ -422,6 +422,19 @@ def attention_pipeline(spec):
     return _svg(680,h,''.join(body),spec.get('alt',spec['title']))
 
 
+def _axis_ticks(lo, hi, X, min_gap=30.0):
+    """Round tick values inside [lo, hi] whose labels never overlap (at least min_gap px apart).
+
+    Ticks are multiples of a nice step, so 0 is one of them whenever the range contains it; 0 is kept first, then
+    the others from left to right as long as they keep the gap to every kept tick."""
+    cand = [t for t in _nice(lo, hi, 4)[2] if lo - 1e-9 <= t <= hi + 1e-9]
+    kept = [t for t in cand if t == 0]
+    for t in cand:
+        if t not in kept and all(abs(X(t) - X(k)) >= min_gap for k in kept):
+            kept.append(t)
+    return sorted(kept)
+
+
 def policy_gradient_bandit(spec):
     """Softmax bandit: policy, exact gradient and single-batch estimator variance as a function of the baseline."""
     from .labs.policy_gradient import compute, exact
@@ -467,8 +480,9 @@ def policy_gradient_bandit(spec):
              f'<polyline points="{pts}" fill="none" stroke="{ACCENT[0]}" stroke-width="2"/>',
              _t(535, base + 30, 'Baseline b', 12, 'middle', 600, MUTED),
              _t(404, 66, f'Var/N (N = {n})', 11, 'start', 600, MUTED)]
-    for val in sorted({round(lo, 6), 0.0, round(hi, 6)}):
-        body.append(_t(X(val), base + 15, f'{val:.2g}', 10.5, 'middle', 400, MUTED))
+    for val in _axis_ticks(lo, hi, X):
+        body += [f'<line x1="{X(val):.1f}" y1="{base:.1f}" x2="{X(val):.1f}" y2="{base + 4:.1f}" stroke="{MUTED}"/>',
+                 _t(X(val), base + 15, _num(val), 10.5, 'middle', 400, MUTED)]
     marks = [(0.0, 'ohne', ACCENT[3]), (m['J'], 'b = J', ACCENT[4]), (m['b_opt'], 'b*', ACCENT[2])]
     for i, (b, label, col) in enumerate(marks):
         v = ex['variance'](b) / n
@@ -498,7 +512,64 @@ def mastery_motion(spec):
     return keyframe_svg(scene, spec['step'], caption=False, preset=first)
 
 
+_SUB = str.maketrans('0123456789+-tk', '₀₁₂₃₄₅₆₇₈₉₊₋ₜₖ')
+
+
+def reward_to_go_grid(spec):
+    """Causality of the policy gradient: score at time t (rows) times discounted reward at time k (columns).
+
+    Kept products (k >= t) carry gamma^(k-t) r_k; products with k < t have expectation zero and are dropped. The row
+    sums are the reward-to-go values Q_t, cross-checked against the trusted backward recursion of the
+    finite_discounted_return model (interactive_reference.discounted_return_trace)."""
+    from .learning.interactive_reference import discounted_return_trace
+    prm = spec['parameters']
+    trace = discounted_return_trace(prm)
+    rs = [float(r) for r in prm['rewards']]; g = float(prm['gamma']); n = len(rs)
+    if n > 6:
+        raise ValueError('reward-to-go figure supports at most six time steps')
+    q = [sum(g ** (k - t) * rs[k] for k in range(t, n)) for t in range(n)]
+    backward = {s['state']['index']: s['state']['partial'] for s in trace['steps']}
+    if any(abs(q[t] - backward[t]) > 1e-9 * max(1.0, abs(q[t])) for t in range(n)):
+        raise ValueError('reward-to-go figure: backward recursion mismatch')
+    cw, rh, x0, y0 = 76, 44, 118, 96
+    xq = x0 + n * cw + 22
+    w = max(560, xq + 120); h = y0 + n * rh + 92
+    sub = lambda i: str(i).translate(_SUB)  # noqa: E731
+    gs = _num(round(g, 6))
+    body = [_t(20, 26, 'Welche Produkte Score × Belohnung bleiben?', 15, 'start', 700),
+            _t(20, 48, f'γ = {gs}; Zeile t: Score ∇log π(a{sub("t")} | s{sub("t")}); Spalte k: Belohnung r{sub("k")}',
+               11.5, 'start', 400, MUTED),
+            _t(20, y0 - 14, 'Score bei', 11.5, 'start', 600, MUTED),
+            _t(xq + 4, y0 - 14, 'Q̂' + sub('t') + ' (Zeilensumme)', 11.5, 'start', 600, MUTED)]
+    for k in range(n):
+        cx = x0 + k * cw + cw / 2
+        body.append(_t(cx, y0 - 30, f'k = {k}', 11.5, 'middle', 600, MUTED))
+        body.append(_t(cx, y0 - 14, f'r{sub(k)} = {_num(rs[k])}', 12, 'middle', 700))
+    for t in range(n):
+        y = y0 + t * rh
+        body.append(_t(20, y + rh / 2 + 5, f't = {t}', 13, 'start', 700))
+        for k in range(n):
+            x = x0 + k * cw
+            kept = k >= t
+            body.append(f'<rect x="{x + 2}" y="{y + 2}" width="{cw - 4}" height="{rh - 4}" rx="4" '
+                        f'fill="{"#d5e9e1" if kept else "#eef0f3"}" stroke="{ACCENT[4] if kept else LINE}"/>')
+            if kept:
+                body.append(_t(x + cw / 2, y + 17, f'γ{"⁰¹²³⁴⁵"[k - t]}·r{sub(k)}', 11, 'middle', 400, MUTED))
+                body.append(_t(x + cw / 2, y + 34, _num(round(g ** (k - t) * rs[k], 6)), 13, 'middle', 700))
+            else:
+                body.append(_t(x + cw / 2, y + rh / 2 + 4, 'E = 0', 11.5, 'middle', 600, MUTED))
+        body.append(_t(xq + 4, y + rh / 2 + 5, _num(round(q[t], 6)), 14, 'start', 700, ACCENT[4]))
+    yb = y0 + n * rh
+    body += [_t(20, yb + 26, 'Grün: k ≥ t, das Produkt bleibt mit Gewicht γᵏ⁻ᵗ. Grau: k < t, Erwartungswert null, denn die',
+                11.5, 'start', 400, INK),
+             _t(20, yb + 44, 'Aktion zur Zeit t kann frühere Belohnungen nicht beeinflussen; der Erwartungswert bleibt gleich.',
+                11.5, 'start', 400, INK),
+             _t(20, yb + 66, f'Q̂ₜ = Σ über k ≥ t von γᵏ⁻ᵗ rₖ; rückwärts geprüft: Q̂ₜ = rₜ + γ Q̂ₜ₊₁.', 11, 'start', 400, MUTED)]
+    return _svg(w, h, ''.join(body), spec.get('alt', spec['title']))
+
+
 RENDER.update({'binomial_area_partition':binomial_partition, 'mastery_motion':mastery_motion,
                'plane_linear_map':plane_linear_map,
                'softmax_policy_gradient':policy_gradient_bandit,
+               'finite_discounted_return':reward_to_go_grid,
                'scaled_dot_product_attention':attention_pipeline})

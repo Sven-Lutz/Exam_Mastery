@@ -105,6 +105,12 @@ GATES = (
        "Offene Aufgaben (ohne machine_check, Kompetenz mit offener Operation) nennen in Rubrik oder Lösung alternative "
        "Lösungswege (heuristisch: 'alternativ', 'auch zulässig', 'gleichwertig' …).",
        "In der Rubrik festhalten, welche anderen Wege volle Punkte bekommen."),
+    _g("WB-FIGURE-DATA", "workbook", "§5.2, V1", "major",
+       "Eine Abbildung in einer Aufgabe zeigt die Daten der Aufgabe: nennt die Aufgabe eigene Modelldaten (z. B. "
+       "r=(3,1), eine 2x2-Matrix, Q/K/V), zeigt mindestens ein Keyframe der Grafik genau diese Daten; sonst entfällt "
+       "die Abbildung in der Aufgabe.",
+       "Aufgabe aus assessment_ids der Grafik nehmen oder eine Interaktionsvariante mit den Aufgabendaten als "
+       "Keyframe ergänzen."),
     _g("WB-FIND-ERROR", "workbook", "§5.2", "major",
        "Mindestens zwei Fehler-finden-Aufgaben (role 'contrast' oder Auftrag, einen Fehler zu finden).",
        "Aufgaben ergänzen, in denen eine fehlerhafte Rechnung/ein fehlerhafter Beweis geprüft und korrigiert wird."),
@@ -464,6 +470,21 @@ def gate_alt_routes(ctx):
         text = " ".join(_strings([a.get("rubric"), a.get("solution"), a.get("solution_approach")]))
         if not ALT_ROUTE.search(text):
             ctx.add("WB-ALT-ROUTES", f"Aufgabe {a.get('id')}", "Offene Aufgabe ohne Hinweis auf alternative Lösungswege.")
+
+
+def gate_figure_data(ctx):
+    from ..learning.experience_graphics import specifications
+    from ..learning.figure_binding import bind
+    try:
+        frames = specifications(ctx.unit)
+    except Exception as exc:  # structural graphic errors are reported by the unit validator
+        ctx.skip("WB-FIGURE-DATA", f"Grafiken nicht auswertbar: {exc}")
+        return
+    _bound, refused = bind(frames, ctx.tasks)
+    for r in refused:
+        ctx.add("WB-FIGURE-DATA", f"Aufgabe {r['task']}",
+                f"Die Aufgabe nennt eigene Daten, kein Keyframe {r['frames']} von {r['graphic']} zeigt sie; "
+                "die Abbildung entfällt im Arbeitsbuch.")
 
 
 def gate_find_error(ctx):
@@ -872,7 +893,7 @@ def gate_private_paths(ctx):
 
 
 CHECKS = (gate_chain, gate_proof, gate_figures, gate_locators, gate_divergence, gate_stages, gate_solutions,
-          gate_alt_routes, gate_find_error, gate_proof_production, gate_card_lint, gate_deflist, gate_context,
+          gate_alt_routes, gate_figure_data, gate_find_error, gate_proof_production, gate_card_lint, gate_deflist, gate_context,
           gate_visual, gate_identity, gate_scenes, gate_persist, gate_pages, gate_review, gate_learning_eval,
           gate_tutor_keys, gate_private_paths)
 

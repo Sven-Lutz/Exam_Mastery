@@ -2769,8 +2769,7 @@
       "interaction_id": "interaction/attention",
       "teaching_id": "teach/worked",
       "assessment_ids": [
-        "task/guided-numeric",
-        "task/fresh-numeric"
+        "task/guided-numeric"
       ],
       "claim_ids": [
         "claim/operator",
