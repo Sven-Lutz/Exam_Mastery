@@ -18,6 +18,7 @@ _NAMED = {
     "softmax_policy_gradient": {"rewards": ("r",), "theta": ("theta", "θ")},
     "scaled_dot_product_attention": {"Q": ("Q",), "K": ("K",), "V": ("V",)},
     "binomial_area_partition": {"a": ("a",), "b": ("b",)},
+    "finite_discounted_return": {"rewards": ("r",), "gamma": ("gamma", "γ")},
 }
 _NUMBER = re.compile(r"[+-]?\d+(?:\.\d+)?")
 
