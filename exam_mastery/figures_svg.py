@@ -422,6 +422,19 @@ def attention_pipeline(spec):
     return _svg(680,h,''.join(body),spec.get('alt',spec['title']))
 
 
+def _axis_ticks(lo, hi, X, min_gap=30.0):
+    """Round tick values inside [lo, hi] whose labels never overlap (at least min_gap px apart).
+
+    Ticks are multiples of a nice step, so 0 is one of them whenever the range contains it; 0 is kept first, then
+    the others from left to right as long as they keep the gap to every kept tick."""
+    cand = [t for t in _nice(lo, hi, 4)[2] if lo - 1e-9 <= t <= hi + 1e-9]
+    kept = [t for t in cand if t == 0]
+    for t in cand:
+        if t not in kept and all(abs(X(t) - X(k)) >= min_gap for k in kept):
+            kept.append(t)
+    return sorted(kept)
+
+
 def policy_gradient_bandit(spec):
     """Softmax bandit: policy, exact gradient and single-batch estimator variance as a function of the baseline."""
     from .labs.policy_gradient import compute, exact
@@ -467,8 +480,9 @@ def policy_gradient_bandit(spec):
              f'<polyline points="{pts}" fill="none" stroke="{ACCENT[0]}" stroke-width="2"/>',
              _t(535, base + 30, 'Baseline b', 12, 'middle', 600, MUTED),
              _t(404, 66, f'Var/N (N = {n})', 11, 'start', 600, MUTED)]
-    for val in sorted({round(lo, 6), 0.0, round(hi, 6)}):
-        body.append(_t(X(val), base + 15, f'{val:.2g}', 10.5, 'middle', 400, MUTED))
+    for val in _axis_ticks(lo, hi, X):
+        body += [f'<line x1="{X(val):.1f}" y1="{base:.1f}" x2="{X(val):.1f}" y2="{base + 4:.1f}" stroke="{MUTED}"/>',
+                 _t(X(val), base + 15, _num(val), 10.5, 'middle', 400, MUTED)]
     marks = [(0.0, 'ohne', ACCENT[3]), (m['J'], 'b = J', ACCENT[4]), (m['b_opt'], 'b*', ACCENT[2])]
     for i, (b, label, col) in enumerate(marks):
         v = ex['variance'](b) / n

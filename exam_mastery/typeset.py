@@ -307,6 +307,7 @@ class Doc:
         self.book, self.kind = book, kind
         self.fig_no, self.tab_no, self.toc = 0, 0, []
         self.def_no, self.ex_no = 0, 0
+        self.fig_label = {}  # figure id -> printed number, so a repeated figure is referenced, not numbered again
 
     def side(self, b):
         """Side-column note: provenance label, source anchor and (for supplements) literature references."""
@@ -333,10 +334,15 @@ class Doc:
 
     def figure(self, b):
         spec = self.book['figures'][b['id']]
-        self.fig_no += 1
+        # The same figure shown again (two tasks on one keyframe) keeps its number and carries no second HTML id.
+        label, anchor = self.fig_label.get(b['id']), ''
+        if label is None:
+            self.fig_no += 1
+            label = self.fig_label[b['id']] = f'{self.book["meta"]["chapter_no"]}.{self.fig_no}'
+            anchor = f' id="fig-{E(b["id"])}"'
         svg, wide = fit_figure_labels(figures_svg.render(spec))
-        cap = f'<b>Abbildung {self.book["meta"]["chapter_no"]}.{self.fig_no}</b> {inline(b.get("caption") or spec.get("caption") or spec.get("title", ""))}'
-        return f'<figure id="fig-{E(b["id"])}"{" class=\"wide\"" if wide else ""}><div class="fig">{svg}</div><figcaption>{cap}{self._capsrc(b)}</figcaption></figure>'
+        cap = f'<b>Abbildung {label}</b> {inline(b.get("caption") or spec.get("caption") or spec.get("title", ""))}'
+        return f'<figure{anchor}{" class=\"wide\"" if wide else ""}><div class="fig">{svg}</div><figcaption>{cap}{self._capsrc(b)}</figcaption></figure>'
 
     def table(self, b):
         self.tab_no += 1
@@ -493,7 +499,12 @@ def _item_html(d, it, solution=False, space=True, exam=False):
     h = (f'<div class="item" id="{E(it["id"])}"><div class="keephead"><div class="head"><span class="id">{"Aufgabe " + E(it["no"])}{(" · " + inline(it["title"])) if it.get("title") else ""}</span>'
          f'<span class="meta">{f"<span class=op>{E(op)}</span>" if op else ""}{E(" · ".join(x for x in meta if x))}</span></div>{md(it["prompt"])}</div>')
     if it.get('figure'):
-        h += d.figure({'id': it['figure']})
+        # A solution whose task already printed this figure points back to it: one number per figure, no duplicate
+        # HTML id and no second copy of the same graphic in the same book.
+        if solution and it['figure'] in d.fig_label:
+            h += f'<p class="figref">Zur Aufgabe gehört Abbildung {E(d.fig_label[it["figure"]])}.</p>'
+        else:
+            h += d.figure({'id': it['figure']})
     if it.get('table'):
         h += d.table(it['table'])
     if it.get('scaffold') and not solution:
