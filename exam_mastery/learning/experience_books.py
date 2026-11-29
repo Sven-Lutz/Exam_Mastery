@@ -180,10 +180,9 @@ def book_model(unit):
             "blocks": section_blocks,
         })
     from .experience import STAGES
-    task_figure = {}
-    for graphic, frame, _spec in graphic_frames:
-        for task_id in graphic["assessment_ids"]:
-            task_figure.setdefault(task_id, graphic["id"] + "-state-" + str(frame))
+    # A task that states its own data shows only a keyframe with exactly that data (WB-FIGURE-DATA).
+    from .figure_binding import bind
+    task_figure, _refused = bind(graphic_frames, unit["assessments"])
     grouped = {name: [] for name in (*STAGES, None)}
     for index, task in enumerate(unit["assessments"], 1):
         rubric = [[x["criterion"], x["points"]] for x in task["rubric"]]
