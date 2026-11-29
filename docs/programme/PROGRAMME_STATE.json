@@ -1,7 +1,7 @@
 {
  "schema": "exam-mastery-programme-state/1",
- "updated": "2026-11-29T17:55:00+01:00",
- "updated_by": "headless WP-UPLIFT run (reward-to-go figure 2068806, RL TB-CHAIN closed, PR #67 updated)",
+ "updated": "2026-11-29",
+ "updated_by": "headless WP-UPLIFT run (CI verification of 2068806 on a frozen copy, PR #67 body updated, WP-UPLIFT COMPLETED)",
  "ambition": "Mastery (formerly Exam Mastery): 1000/1000 is the excellence standard, never a self-assigned score. No product is accepted until a human says so.",
  "hard_rules": [
   "Never merge to main; draft PRs only.",
@@ -446,12 +446,12 @@
   {
    "id": "WP-UPLIFT",
    "title": "Bring the two real chapters to 0 major gate findings (content) and fix engine-side causes (figure label size floor, keep-with-next headings, spill pages)",
-   "status": "RESUMABLE",
+   "status": "COMPLETED",
    "priority": 0.09,
-   "autostart": true,
+   "autostart": false,
    "branch": "feat/mastery-uplift",
    "base": "integration/mastery-v1-20261127",
-   "next_step": "CI verification of 2068806 from a frozen copy (integration .venv; see memory full-suite-engine-snapshot): CI pytest list and unittest discover module by module; record results in PR #67 body (via gh api PATCH). If green apart from the known anki_stats flake, set WP-UPLIFT to COMPLETED (both chapters 0 major; remaining items are cosmetic/minor and human review). Do not merge.",
+   "next_step": "None for a headless run: package COMPLETED. Lead reviews/merges draft PR #67 into integration/mastery-v1-20261127; human review of the RL/LinA figure content judgements listed in PR #67. Cosmetic engine follow-ups (math+punctuation no-break, wide-formula preflight, orphan-heading heuristic, near-empty page before unbreakable task) can become a new package.",
    "worktree": "Exam_Mastery-uplift",
    "updated": "2026-11-29",
    "done": [
@@ -470,10 +470,11 @@
     "CI attempt from a frozen copy of 7f15287 (integration .venv): unittest discover serial 1047 tests, 3 failures + 1 error (output truncated, not attributed). Per-module rerun (parallel, 113/128 modules, 942 tests): test_mastery_anki_stats fails 3 tests because random Anki GUIDs (base91) can contain '%' and the test asserts no '%' in the stats JSON (test-design flake, not in this branch's diff); test_b16_scenes test_animation_runs_without_reduced_motion failed under parallel load (timing; serial rerun pending). CI pytest list not completed (stopped by the tool time limit). bash -n ok",
     "CI verification of 7f15287 finished from a frozen copy (integration .venv): the 15 remaining unittest modules all pass serially; test_b16_scenes 19/19 serially (earlier failure was parallel-load timing); CI pytest list alone 414 passed, 3 failed, all 3 in test_mastery_anki_stats ('%' in a random Anki base91 GUID, here K%9~l!OpOl); that module passes 6/6 three times when rerun alone and is not touched by this branch. Every module passes on its own except that flake; the 1 error of the earlier serial discover did not reproduce and stays unattributed",
     "Draft PR #67 feat/mastery-uplift -> integration/mastery-v1-20261127 opened (05f78f1, 7f15287): engine changes, chapter counts RL 0/26/3 -> 0/4/3, LinA 0/22/9 -> 0/0/9 (machine gates, not quality), residuals, test results; both chapters HUMAN_REVIEW_PENDING",
-    "RL TB-CHAIN 4 closed (2068806 + private content): engine figure renderer for the existing trusted model finite_discounted_return (reward-to-go grid: score at t x reward at k, upper triangle kept with gamma^(k-t), k<t marked E = 0, row sums Q_t cross-checked against the backward recursion; 1..6 steps; FIGURE_MODELS constant; binding compares r and gamma); tests/test_reward_to_go_figure.py 5, added to CI list; 141 passed in the neighbouring modules (binding, numbering, books, core, interactive reference, quality gates, PG lab, motion keyframes, label floor). Private RL unit.json (backup first, outside the repo): new interaction pg-reward-to-go (r=(1,0,2), gamma 0.9/0.5) with graphic pg-causality-grid in teach/causality (also the workbook figure of task w-reward-to-go, data match); graphics from existing Mastery Motion keyframes: pg-score-cloud (first-episodes) in teach/modelfree, pg-advantage-cloud (baseline-on) in teach/advantage, captions name the scene's own numbers; fourth bandit variant pi=(1/2,1/4,1/4), r=(2,5,8) with graphic pg-diagnose-reference in teach/pitfalls (correct gradient for the missing-log example); one card per competency shows its figure on the back (AN-VISUAL). Rebuilt: RL ch.05 0/4/3 -> 0/0/3 (WB-ALT-ROUTES 3 minor only), Lehrbuch 26 p, Arbeitsbuch 20 p; Lehrbuch p.8, 13, 20, 22 and Arbeitsbuch p.3 checked by eye. PR #67 body and title updated (via REST; gh pr edit fails on the Projects-classic GraphQL deprecation)"
+    "RL TB-CHAIN 4 closed (2068806 + private content): engine figure renderer for the existing trusted model finite_discounted_return (reward-to-go grid: score at t x reward at k, upper triangle kept with gamma^(k-t), k<t marked E = 0, row sums Q_t cross-checked against the backward recursion; 1..6 steps; FIGURE_MODELS constant; binding compares r and gamma); tests/test_reward_to_go_figure.py 5, added to CI list; 141 passed in the neighbouring modules (binding, numbering, books, core, interactive reference, quality gates, PG lab, motion keyframes, label floor). Private RL unit.json (backup first, outside the repo): new interaction pg-reward-to-go (r=(1,0,2), gamma 0.9/0.5) with graphic pg-causality-grid in teach/causality (also the workbook figure of task w-reward-to-go, data match); graphics from existing Mastery Motion keyframes: pg-score-cloud (first-episodes) in teach/modelfree, pg-advantage-cloud (baseline-on) in teach/advantage, captions name the scene's own numbers; fourth bandit variant pi=(1/2,1/4,1/4), r=(2,5,8) with graphic pg-diagnose-reference in teach/pitfalls (correct gradient for the missing-log example); one card per competency shows its figure on the back (AN-VISUAL). Rebuilt: RL ch.05 0/4/3 -> 0/0/3 (WB-ALT-ROUTES 3 minor only), Lehrbuch 26 p, Arbeitsbuch 20 p; Lehrbuch p.8, 13, 20, 22 and Arbeitsbuch p.3 checked by eye. PR #67 body and title updated (via REST; gh pr edit fails on the Projects-classic GraphQL deprecation)",
+    "CI verification of 2068806 (branch head) from a frozen copy (git archive, integration .venv): CI pytest list 422 passed, 0 failed (anki_stats flake did not occur); unittest discover module by module, serial: 129 modules, 1052 tests, 100 OK, 28 pytest-only (0 unittest tests), test_p0_resource_budget 1 error (interrupt test got 'Process timeout' instead of KeyboardInterrupt) = harness artefact: the loop ran as a bash '&' job, which starts with SIGINT ignored (checked signal.getsignal == SIG_IGN); foreground rerun 29/29 OK. 11 pytest-style modules not run by any CI step (b21_mdp_lab, b22_draft_gates, call_ledger, chapter_openers, edition, figure_appendix, inline_notation, knowledge_base, lab_generic, layout_probe, provenance_vocab): pytest 89 passed. bash -n ok. PR #67 body Tests section updated via REST; PR stays draft, head 2068806"
    ],
    "open": [
-    "Draft PR #67 (feat/mastery-uplift -> integration/mastery-v1-20261127) awaits review/merge by the lead; do not merge from a headless run. Further commits on the branch update the PR; update its body with new counts/tests",
+    "Draft PR #67 (feat/mastery-uplift -> integration/mastery-v1-20261127, head 2068806) awaits review/merge by the lead; do not merge from a headless run",
     "Human review (RL): the four new figures are content judgements: motion keyframes use the scene's own numbers, the advantage caption argues R - J estimates A(a) in a one-state bandit, the three bandit graphics list task/e-exam-batch only as a supported task (it keeps its first figure). Flagged in PR #67",
     "Human review: LinA figure re-tagging (la-morph -> la/linear-check; la-rank-drop -> la/consequences, la/diagnose) is a content judgement with extended captions; flag it in the PR",
     "Engine, cosmetic: punctuation right after inline math can wrap to a line start (no-break join of math + following punctuation); an inline formula wider than the measure silently shrinks the whole PDF (add a preflight/gate that names the formula); PG-ORPHAN-HEADING heuristic misreads bold fragments split by inline math",
@@ -481,7 +482,8 @@
     "WB-ALT-ROUTES minor: RL 3, LinA 8 (rubric hints on other full-credit routes)",
     "LinA Arbeitsbuch: an unbreakable task with figure moves whole to the next page and leaves the previous page with one short task; not gate-flagged, cosmetic",
     "Motion keyframe baseline-on: some cloud points run past the gradient panel edge in print (existing motion rendering; cosmetic, not gate-flagged)",
-    "Reward-to-go explorable (interaction pg-reward-to-go) on the Interaktiv page not checked in a browser; the 'rewards' state kind is an existing runtime path"
+    "Reward-to-go explorable (interaction pg-reward-to-go) on the Interaktiv page not checked in a browser; the 'rewards' state kind is an existing runtime path",
+    "CI gap (workflow owner): 11 pytest-style test modules are run by neither the CI pytest list nor unittest discover (listed in PR #67); all pass locally"
    ],
    "artifacts": [
     "feat/mastery-uplift@8a34737 (figure label floor)",
@@ -495,7 +497,7 @@
     "feat/mastery-uplift@2068806 (exam_mastery/figures_svg.py, exam_mastery/learning/experience_graphics.py, exam_mastery/learning/figure_binding.py, tests/test_reward_to_go_figure.py, .github/workflows/tests.yml)",
     "private: ~/Mastery rl ch.05 unit.json figures step and rebuild 2026-11-29 evening (not in Git); pre-edit backup kept locally outside the repo"
    ],
-   "tests": "2068806 (integration .venv): tests/test_reward_to_go_figure.py 5 passed; with figure_binding, figure_numbering, experience_books, interactive_reference, experience_core, mastery_quality_gates, policy_gradient_lab, motion_keyframes_products, figure_label_floor: 141 passed. Full CI list/unittest not rerun for 2068806. Earlier 7f15287 from a frozen copy: CI pytest list 414 passed, 3 failed (test_mastery_anki_stats random-GUID '%' flake; module untouched); all 128 unittest modules pass individually except that flake.",
+   "tests": "2068806 frozen copy (integration .venv, local macOS): CI pytest list 422 passed, 0 failed; unittest per module 1052 tests, all modules OK (test_p0_resource_budget error was SIGINT ignored in a background job; foreground 29/29 OK); 11 non-CI pytest modules 89 passed; bash -n ok. Known flake test_mastery_anki_stats (random GUID '%') did not occur this run.",
    "blockers": []
   },
   {
