@@ -167,3 +167,37 @@ def test_audio_player_without_synthesis_uses_the_silent_clock_and_still_gates(tm
         server.shutdown()
         server.server_close()
     assert errors == [] and external == []
+
+
+def test_server_answers_byte_ranges_for_audio_only(tmp_path):
+    import urllib.error
+    import urllib.request
+    from exam_mastery.mastery.server import start_in_thread
+    home = tmp_path / "Mastery"
+    make_course(home, load())
+    _player(home, FakeBackend())
+    data = (Path(home) / "courses/kurs/chapters/kap-1/build/Audio/recap.wav").read_bytes()
+    server, base = start_in_thread(home)
+    url = base + "courses/kurs/chapters/kap-1/build/Audio/"
+
+    def fetch(name, rng=None):
+        req = urllib.request.Request(url + name, headers={"Range": rng} if rng else {})
+        with urllib.request.urlopen(req, timeout=5) as r:
+            return r.status, dict(r.headers), r.read()
+    try:
+        status, headers, body = fetch("recap.wav", "bytes=10-19")
+        assert status == 206 and body == data[10:20] and headers["Content-Range"] == f"bytes 10-19/{len(data)}"
+        status, headers, body = fetch("recap.wav", "bytes=-4")
+        assert status == 206 and body == data[-4:]
+        status, headers, body = fetch("recap.wav")
+        assert status == 200 and body == data and headers["Accept-Ranges"] == "bytes"
+        with pytest.raises(urllib.error.HTTPError) as err:
+            fetch("recap.wav", f"bytes={len(data)}-")
+        assert err.value.code == 416
+        status, headers, body = fetch("recap.json", "bytes=0-3")       # non-media: whole file, as before
+        assert status == 200 and "Accept-Ranges" not in headers
+        with pytest.raises(urllib.error.HTTPError):
+            fetch(".segment-cache/x.wav")
+    finally:
+        server.shutdown()
+        server.server_close()

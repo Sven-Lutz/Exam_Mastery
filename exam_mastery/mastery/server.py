@@ -138,6 +138,26 @@ class Handler(BaseHTTPRequestHandler):
                 stream, length = stack.enter_context(_open_product(self.server.root, target))
             except OSError:
                 return self._send(404, {"error": "not found"})
+            if ctype.startswith("audio/"):   # media seeking (and Safari playback at all) needs single byte ranges
+                extra["Accept-Ranges"] = "bytes"
+                wanted = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+                if wanted and (wanted[1] or wanted[2]):
+                    first = int(wanted[1]) if wanted[1] else max(0, length - int(wanted[2]))
+                    last = min(length - 1, int(wanted[2])) if wanted[1] and wanted[2] else length - 1
+                    if first > last or first >= length:
+                        return self._send(416, b"", "text/plain", {"Content-Range": f"bytes */{length}"})
+                    extra["Content-Range"] = f"bytes {first}-{last}/{length}"
+                    self._headers(206, last - first + 1, ctype, extra)
+                    if self.command != "HEAD":
+                        stream.seek(first)
+                        remaining = last - first + 1
+                        while remaining > 0:
+                            block = stream.read(min(1 << 16, remaining))
+                            if not block:
+                                break
+                            self.wfile.write(block)
+                            remaining -= len(block)
+                    return None
             self._headers(200, length, ctype, extra)
             if self.command != "HEAD":
                 shutil.copyfileobj(stream, self.wfile)
