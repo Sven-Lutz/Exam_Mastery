@@ -128,6 +128,8 @@ RICH_CSS = r"""
 .nightMode .em-dc a,.night_mode .em-dc a{color:#8fb4dc}
 .nightMode .em-rich .em-src,.night_mode .em-rich .em-src{color:#9aa6b2}
 .nightMode .em-fig img,.night_mode .em-fig img{background:#f6f7f9;padding:4px}
+.nightMode .em-rich .em-lab,.night_mode .em-rich .em-lab{color:#94a0ad}
+.em-rich .em-kind{font-kerning:none}
 @media (max-width:480px){.em-rich .em-a{font-size:18px}.em-f{font-size:16.5px;padding:8px}.em-code{font-size:13px;padding:8px 10px}}
 """
 RICH_Q = ('<div class="em em-rich"><div class="em-kind">{{Kind}}</div><div class="em-q">{{Front}}</div>'
