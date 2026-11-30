@@ -143,12 +143,13 @@ function renderChapters() {
   ui.chapters.dataset.source = chapterCues ? 'vtt' : 'data';
 }
 function renderTranscript() {
+  const firsts = new Set(ep.chapters.map(c => c.first_segment));
   ui.transcript.replaceChildren(...segs.map(s => {
     const hide = HIDDEN.has(s.kind) && !revealed.has(s.id);
     const links = (s.links || []).map(l => l.href ? el('a', { href: l.href }, l.label) : el('span', { class: 'au-ref' }, l.label));
     const body = s.kind === 'pause' ? 'Pause ' + Math.round(s.duration_hint) + ' s – ' + s.display_text
       : hide ? 'Lösung verdeckt – erst selbst antworten.' : null;
-    return el('li', { class: 'au-seg au-' + s.kind, 'data-seg': s.id, 'data-kind': s.kind, 'data-hidden': hide ? '1' : null },
+    return el('li', { class: 'au-seg au-' + s.kind + (firsts.has(s.id) && s.kind === 'narration' ? ' au-chstart' : ''), 'data-seg': s.id, 'data-kind': s.kind, 'data-hidden': hide ? '1' : null },
       el('button', { type: 'button', class: 'au-ts', 'aria-label': 'Zu ' + spoken(s.start) + ' springen', onclick: () => seek(s.start) }, fmt(s.start)),
       el('div', { class: 'au-body' },
         KIND[s.kind] || s.speaker ? el('span', { class: 'au-kind' }, [KIND[s.kind], s.speaker].filter(Boolean).join(' · ')) : null,

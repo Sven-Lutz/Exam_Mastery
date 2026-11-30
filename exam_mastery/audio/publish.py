@@ -96,7 +96,9 @@ def _links(seg, build_dir):
                           "href": f"../Arbeitsbuch.pdf#page={anchor['workbook_page']}"})
         if has("Interaktiv/index.html"):
             links.append({"label": "Aufgabe im Interaktiv lösen", "href": "../Interaktiv/index.html#exercise-" + _slug(task)})
-    for key in seg["refs"].get("cards", []):
+    if seg["kind"] == "pause":
+        return []
+    for key in seg["refs"].get("cards", []) if seg["kind"] in ("question", "exam_question") else []:
         links.append({"label": "Anki-Karte " + key, "href": None})
     return links
 
