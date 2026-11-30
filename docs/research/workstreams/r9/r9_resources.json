@@ -363,15 +363,29 @@
    "owner": "Google",
    "licence": "proprietär (Dienst)",
    "access_date": "2026-11-27",
-   "version_or_activity": "notebooklm.google.com antwortet mit HTTP 301 auf notebook.google.com; der Hilfeartikel heißt am Zugriffstag 'Learn about Gemini Notebook' - Produktname offenbar umbenannt (nicht offiziell bestätigt gefunden)",
+   "version_or_activity": "notebooklm.google.com antwortet mit HTTP 301 auf notebook.google.com; der Hilfeartikel heißt am Zugriffstag 'Learn about Gemini Notebook' - Produktname offenbar umbenannt (nicht offiziell bestätigt gefunden). R10 (2026-11-30): Google-Cloud-Release-Notes bestätigen für die Business-Variante die Umbenennung NotebookLM Enterprise -> Gemini Notebook Enterprise -> Gemini Notebook for business (2026-11-12); die Hilfeseiten nennen das Verbraucherprodukt 'Gemini Notebook'.",
    "identity_verified": {"value": true, "method": "HTTP-Redirect-Prüfung (curl -I) und offizieller Google-Hilfeartikel; Umbenennung nur aus Redirect/Titel erschlossen"},
    "category": "commercial_source_grounded_reader",
    "mechanisms": [2, 3],
    "claims": [
     {"text": "Antworten 'based on your sources with clear in-line citations'; Quellen: PDF, Web, YouTube, Audio, Docs, Slides", "class": "documented_function", "locator": "Hilfeartikel 'Learn about Gemini Notebook'", "supports_learning_effect": false},
     {"text": "Daten werden nicht zum Training genutzt, außer bei Feedback; Workspace/Education: keine menschliche Prüfung, kein Training", "class": "documented_function", "locator": "Hilfeartikel, Datenschutzabschnitt", "supports_learning_effect": false},
-    {"text": "Als sokratischer Physiktutor konfiguriert: nur vorläufige qualitative Beobachtungen mit Lehrkräften", "class": "documented_function", "locator": "tufino2025notebooklm Abstract", "supports_learning_effect": false}
+    {"text": "Als sokratischer Physiktutor konfiguriert: nur vorläufige qualitative Beobachtungen mit Lehrkräften", "class": "documented_function", "locator": "tufino2025notebooklm Abstract", "supports_learning_effect": false},
+    {"text": "Audio Overviews: Formate Deep Dive (Standard, zwei Hosts), Brief (eine Stimme, < 2 min), Critique, Debate; Länge Shorter/Default/Longer (Longer nur Englisch); 80+ Sprachen; Fokus-Prompt; Download; Hinweis 'may contain inaccuracies or audio glitches'", "class": "documented_function", "locator": "r10: google2026help_audiooverview", "supports_learning_effect": false},
+    {"text": "Interaktiver Modus: während des Hörens 'Join', Fragen per Stimme, Antwort aus den Quellen; nur Englisch, nur neu generierte Overviews", "class": "documented_function", "locator": "r10: google2026help_audiooverview", "supports_learning_effect": false},
+    {"text": "Studio: Video Overviews, Mind Maps, Flashcards/Quizzes (Thema/Schwierigkeit, 'explain' mit Zitaten), Reports/Study Guides; Chat-Einstellung 'Learning Guide' mit offenen Nachfragen; OpenStax-Notebooks", "class": "documented_function", "locator": "r10: google2026help_geminibook, google2025blog_students", "supports_learning_effect": false},
+    {"text": "Blog: Funktionen helfen, 'understand complex material faster' - ohne Forschungsbeleg", "class": "marketing", "locator": "r10: google2025blog_students", "supports_learning_effect": false},
+    {"text": "API: Podcast API (MP3, SHORT ~4-5 min / STANDARD ~10 min) seit 2026-05-20 deprecated, keine neuen Kunden; Audio-Overview-API nur Preview (v1alpha) für Enterprise-Notebooks; Preise nicht dokumentiert; Business-Limit 20 Audio Overviews je Nutzer/Tag", "class": "documented_function", "locator": "r10: gcloud2026_podcastapi, gcloud2026_audiooverviewapi, gcloud2026_enterprise_overview", "supports_learning_effect": false}
    ],
+   "evidence_status": "PRACTICE_REFERENCE",
+   "benchmark_role": {
+    "value": "baseline",
+    "since": "2026-11-30 (R10)",
+    "scope": "Referenz für Audio-/Video-Formate, Lernhilfen und Quellenbindung; Vergleich nur durch die Eigentümerin mit offenem/freigegebenem Material (z. B. OpenStax), auf verzögerten unassistierten Aufgaben, mit protokollierter Produktversion/Datum.",
+    "not": "kein Backend, keine Integration, kein Upload privater Kursmaterialien; Gefallen oder Nutzung des interaktiven Modus ist kein Lernnachweis",
+    "learning_evidence_found": "keine begutachtete Lernstudie zu NotebookLM Audio Overviews; nächster Direktvergleich KI-Podcast vs. Lesen: do2025paige (r10), Standard-KI-Podcast nicht besser als Text",
+    "policy": "R10-POL-10"
+   },
    "highest_evidence_present": "documented_function; eine Designstudie ohne Lernergebnis",
    "offline_local_first": "Nein",
    "privacy_data_flow": "Uploads bei Google; Persönliche Konten unter Google-AGB; Feedback öffnet die volle Interaktion zur Prüfung",

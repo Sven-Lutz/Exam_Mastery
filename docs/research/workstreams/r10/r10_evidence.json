@@ -1512,6 +1512,7 @@
      "gesamte Seite (Werkzeugzusammenfassung)"
     ]
    },
+   "design": "Herstellerdokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "Formate: Deep Dive (Standard, zwei Hosts), Brief (eine Stimme, < 2 min), Critique (zwei Hosts, konstruktive Bewertung), Debate (zwei Hosts, formelle Debatte)",
     "Länge: Shorter / Default / Longer; Longer nur Englisch",
@@ -1553,6 +1554,7 @@
      "gesamte Seite (Werkzeugzusammenfassung)"
     ]
    },
+   "design": "Herstellerdokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "Produktname auf der Seite: \"Gemini Notebook\" (URL-Pfad notebooklm leitet weiter; Umbenennung von NotebookLM auf der Seite selbst nicht erklärt)",
     "Quellen: PDFs, Websites, YouTube, Audiodateien, Google Docs/Slides",
@@ -1592,6 +1594,7 @@
      "gesamte Seite (Werkzeugzusammenfassung)"
     ]
    },
+   "design": "Herstellerdokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "Flashcards und Quizzes aus Dokumenten; Thema/Schwierigkeit anpassbar; \"explain\" mit Zitaten",
     "Reports: Briefing Doc, Study Guide, Blog Post, eigene Formate",
@@ -1632,6 +1635,7 @@
      "gesamte Seite (Werkzeugzusammenfassung)"
     ]
    },
+   "design": "Herstellerdokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "Status: \"The Podcast API is deprecated. Google isn't allowlisting new customers.\" (Release Note 2026-05-20; zuvor GA mit Allowlist ab 2025-08-28)",
     "Eingabe: contexts (Text/Bild/Audio/Video) < 100.000 Tokens; Länge SHORT (~4-5 min) oder STANDARD (~10 min); focus, title, description; languageCode (BCP 47, Standard Englisch)",
@@ -1670,6 +1674,7 @@
      "gesamte Seite (Werkzeugzusammenfassung)"
     ]
    },
+   "design": "Herstellerdokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "Launch stage: Preview (Pre-GA Offerings Terms); Endpunkte v1alpha",
     "notebooks.audioOverviews.create/delete; Felder sourceIds, episodeFocus, languageCode",
@@ -1707,6 +1712,7 @@
      "gesamte Seite (Werkzeugzusammenfassung)"
     ]
    },
+   "design": "Herstellerdokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "Limits je Nutzer/Tag u. a.: 20 Audio Overviews, 20 Video Overviews, 20 Mind Maps, 100 Quizzes, 100 Flashcards, 500 Anfragen; 300 Quellen je Notebook",
     "Daten im Google-Cloud-Projekt (US/EU multi-region); VPC-SC, CMEK, Datenresidenz; Audio Overview laut Release Note 2026-06-03 nicht MLP-konform",
@@ -1739,8 +1745,12 @@
    "access": {
     "date": "2026-11-30",
     "level": "fulltext_partial",
-    "url": "https://www.apple.com/legal/sla/docs/macOSSequoia.pdf"
+    "url": "https://www.apple.com/legal/sla/docs/macOSSequoia.pdf",
+    "sections_read": [
+     "Repository-Metadaten/README/Lizenz- bzw. Modellkarte (siehe documented_features)"
+    ]
    },
+   "design": "Repository-/Lizenz-/Modelldokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "System Voices dürfen (1) beim Betrieb der Software und (2) für eigene Inhalte \"for your personal, non-commercial use\" genutzt werden",
     "Ausgeschlossen: Nutzung, Vervielfältigung, Aufnahme, Veröffentlichung oder Weiterverteilung \"in a profit, non-profit, public sharing or commercial context\"",
@@ -1773,8 +1783,12 @@
    "access": {
     "date": "2026-11-30",
     "level": "fulltext_partial",
-    "url": "https://github.com/OHF-Voice/piper1-gpl"
+    "url": "https://github.com/OHF-Voice/piper1-gpl",
+    "sections_read": [
+     "Repository-Metadaten/README/Lizenz- bzw. Modellkarte (siehe documented_features)"
+    ]
    },
+   "design": "Repository-/Lizenz-/Modelldokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "Engine-Lizenz GPL-3.0-or-later; pip-Paket piper-tts; bettet espeak-ng zur Phonemisierung ein",
     "Vorgänger rhasspy/piper: archived=true, MIT, letzter Push 2025-08-26 -> aktuelle Entwicklung unter GPL-3.0 (Lizenzwechsel MIT -> GPL)",
@@ -1809,8 +1823,12 @@
    "access": {
     "date": "2026-11-30",
     "level": "fulltext_partial",
-    "url": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE"
+    "url": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE",
+    "sections_read": [
+     "Repository-Metadaten/README/Lizenz- bzw. Modellkarte (siehe documented_features)"
+    ]
    },
+   "design": "Repository-/Lizenz-/Modelldokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "deutsche Stimmen: eva_k, karlsson, kerstin, mls, pavoque, ramona, thorsten, thorsten_emotional (Qualitätsstufen nicht in Liste)",
     "thorsten/medium: Datensatz Thorsten-Voice CC0; \"Finetuned from the rdh base model (medium quality; nl_BE, one Flemish speaker, CC0)\"; benötigt Piper >= 1.5",
@@ -1843,8 +1861,12 @@
    "access": {
     "date": "2026-11-30",
     "level": "fulltext_partial",
-    "url": "https://huggingface.co/hexgrad/Kokoro-82M"
+    "url": "https://huggingface.co/hexgrad/Kokoro-82M",
+    "sections_read": [
+     "Repository-Metadaten/README/Lizenz- bzw. Modellkarte (siehe documented_features)"
+    ]
    },
+   "design": "Repository-/Lizenz-/Modelldokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "Apache-2.0 (Gewichte und Code); 82 Mio. Parameter; v1.0: 54 Stimmen, 8 Sprachen",
     "lang_codes laut README: amerikanisches/britisches Englisch, Spanisch, Französisch, Hindi, Italienisch, Japanisch, brasilianisches Portugiesisch, Mandarin - kein Deutsch",
@@ -1877,8 +1899,12 @@
    "access": {
     "date": "2026-11-30",
     "level": "fulltext_partial",
-    "url": "https://github.com/rany2/edge-tts"
+    "url": "https://github.com/rany2/edge-tts",
+    "sections_read": [
+     "Repository-Metadaten/README/Lizenz- bzw. Modellkarte (siehe documented_features)"
+    ]
    },
+   "design": "Repository-/Lizenz-/Modelldokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "nutzt einen inoffiziellen Online-Endpunkt eines Browsers, keinen dokumentierten, vertraglich abgesicherten Dienst",
     "Lizenz laut GitHub NOASSERTION",
@@ -1910,8 +1936,12 @@
    "access": {
     "date": "2026-11-30",
     "level": "fulltext_partial",
-    "url": "https://github.com/espeak-ng/espeak-ng"
+    "url": "https://github.com/espeak-ng/espeak-ng",
+    "sections_read": [
+     "Repository-Metadaten/README/Lizenz- bzw. Modellkarte (siehe documented_features)"
+    ]
    },
+   "design": "Repository-/Lizenz-/Modelldokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "formantbasierte Synthese, >100 Sprachen; Abhängigkeit von Piper und Kokoro"
    ],
@@ -1941,8 +1971,12 @@
    "access": {
     "date": "2026-11-30",
     "level": "fulltext_partial",
-    "url": "https://github.com/idiap/coqui-ai-TTS"
+    "url": "https://github.com/idiap/coqui-ai-TTS",
+    "sections_read": [
+     "Repository-Metadaten/README/Lizenz- bzw. Modellkarte (siehe documented_features)"
+    ]
    },
+   "design": "Repository-/Lizenz-/Modelldokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "Code MPL-2.0; Original-Repo seit 2024 ohne Push; Fork aktiv",
     "Lizenzen einzelner Modelle (z. B. XTTS) nicht geprüft"
@@ -1973,8 +2007,12 @@
    "access": {
     "date": "2026-11-30",
     "level": "fulltext_partial",
-    "url": "https://github.com/KittenML/KittenTTS"
+    "url": "https://github.com/KittenML/KittenTTS",
+    "sections_read": [
+     "Repository-Metadaten/README/Lizenz- bzw. Modellkarte (siehe documented_features)"
+    ]
    },
+   "design": "Repository-/Lizenz-/Modelldokumentation (keine Studie, kein Lernoutcome)",
    "documented_features": [
     "CPU-orientiertes kleines TTS-Modell laut Beschreibung",
     "Deutschunterstützung nicht geprüft"

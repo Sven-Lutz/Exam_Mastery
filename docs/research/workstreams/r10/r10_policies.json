@@ -80,6 +80,10 @@
     "conditions": "jede Audio-Episode; Text/Lehrbuch bleibt der kanonische Lernpfad"
    },
    "recommendation": "Audio-Episoden werden aus derselben Einheit, denselben Quellen und Wissenskomponenten erzeugt wie das Lehrbuch und verweisen auf Abschnitte, Karten und Aufgaben. Sie dienen Vorschau, Wiederholung und Fehlvorstellungs-Review. Neue, inferenzlastige Inhalte werden zuerst im selbstgesteuerten Text erarbeitet; eine Episode wird nicht als Ersatz für ein Kapitel angeboten oder empfohlen.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: lecture_preview: Begriffe/Gliederung vorab (Pre-Training), kurz; recap: nach Bearbeitung des Kapitels; misconception_review: nach diagnostizierten Fehlern; oral_exam_simulation: nach unassistierten Aufgaben",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "lecture_preview": "Begriffe/Gliederung vorab (Pre-Training), kurz",
     "recap": "nach Bearbeitung des Kapitels",
@@ -155,7 +159,8 @@
    "kb_rule_links": [
     {
      "rule_id": "LS-R1",
-     "relation": "retains (Audio nach Inhalt/Phase, nicht nach Lernertyp)"
+     "relation": "retains",
+     "note": "retains (Audio nach Inhalt/Phase, nicht nach Lernertyp)"
     },
     {
      "rule_id": "MC-R2",
@@ -198,6 +203,10 @@
     "conditions": "alle Audio-/Video-Formate, auch interaktive"
    },
    "recommendation": "Abspielen, Abspieldauer, Wiedergabeposition, abgeschlossene Episoden und Zufriedenheit werden als konsumierter Inhalt protokolliert (Evidenzstufe \"consumed content\") und erhöhen keinen Kompetenz- oder Mastery-Status. Gesprochene Antworten in Abrufpausen sind ohne Prüfung \"unverifiziert\" (Selbsteinschätzung); erst eine getippte oder deterministisch geprüfte Antwort ist Abruf-Evidenz, und MASTERED/retained bleibt verzögerten unassistierten Aufgaben an neuer Instanz vorbehalten.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: all_formats: Ereignis consumed_audio mit Episoden-ID und Content-Hash; kein Fortschrittsbalken für Kompetenz",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "all_formats": "Ereignis consumed_audio mit Episoden-ID und Content-Hash; kein Fortschrittsbalken für Kompetenz"
    },
@@ -240,15 +249,17 @@
    "failure_modes": [
     "UI zeigt Abspielfortschritt so prominent, dass er als Lernfortschritt gelesen wird"
    ],
-   "falsifier": "not_applicable (normative Regel)",
+   "falsifier": "Keine empirische Falsifikation vorgesehen (normative Grenze); die Regel ist verletzt, wenn ein Test oder eine Code-Prüfung zeigt, dass das Produkt sie nicht einhält.",
    "kb_rule_links": [
     {
      "rule_id": "MC-R2",
-     "relation": "extends (auf Audio)"
+     "relation": "refines",
+     "note": "extends (auf Audio)"
     },
     {
      "rule_id": "SE-R2",
-     "relation": "extends (gesprochene Erklärungen unverifiziert)"
+     "relation": "refines",
+     "note": "extends (gesprochene Erklärungen unverifiziert)"
     },
     {
      "rule_id": "AI-R2",
@@ -290,6 +301,10 @@
     "conditions": "Recap-, Fehlvorstellungs- und Prüfungsformate; nicht im Fahrmodus (R10-POL-06)"
    },
    "recommendation": "Jedes Segment endet mit einer Abruffrage, die eine selbst erzeugte Antwort verlangt (frei, kurz), gefolgt von einer Pause und danach der Musterantwort mit Begründung. Die Pause ist eine echte Stille im Audio und per Pause-Taste verlängerbar; die Frage wird im Transkript markiert und als Karte/Aufgabe verlinkt. Fragen prüfen bereits vermittelten Inhalt, keine Details, die nur im Audio vorkamen. Reflexionsprompts ersetzen Abruffragen nicht.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: recap: 1 Abruffrage je Segment; misconception_review: Vorhersage-/Fehlerfrage vor der Auflösung; oral_exam_simulation: Prüferfrage, Antwortpause, dann Erwartungshorizont",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "recap": "1 Abruffrage je Segment",
     "misconception_review": "Vorhersage-/Fehlerfrage vor der Auflösung",
@@ -307,12 +322,14 @@
       5,
       20
      ],
-     "basis": "Setzung, nicht aus Quelle; Nutzer verlängert per Pause"
+     "status": "provisional_product_parameter",
+     "rationale": "Setzung, nicht aus Quelle; Nutzer verlängert per Pause"
     },
     {
      "name": "questions_per_segment",
      "default": 1,
-     "basis": "Setzung; szpunar2013 verwendet Tests zwischen Segmenten (Anzahl nicht gelesen)"
+     "status": "provisional_product_parameter",
+     "rationale": "Setzung; szpunar2013 verwendet Tests zwischen Segmenten (Anzahl nicht gelesen)"
     }
    ],
    "evidence": [
@@ -375,7 +392,8 @@
    "kb_rule_links": [
     {
      "rule_id": "RP-R1",
-     "relation": "extends (auf Audio)"
+     "relation": "refines",
+     "note": "extends (auf Audio)"
     },
     {
      "rule_id": "RP-R2",
@@ -421,6 +439,10 @@
     "conditions": "jede Episode"
    },
    "recommendation": "Episoden bestehen aus kurzen, inhaltlich abgeschlossenen Segmenten mit Kapitelmarken (Titel = Aussage des Segments). Pause, Zurückspringen um ein Segment, Geschwindigkeit und persistente Wiedergabeposition sind immer verfügbar. Die Gesamtlänge folgt dem Inhalt; lange Episoden werden in Segmente geteilt, nicht gekürzt.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: all_formats: Kapitelmarken im Audio-Container und im Transkript; Positionsspeicher je Episode/Content-Hash",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "all_formats": "Kapitelmarken im Audio-Container und im Transkript; Positionsspeicher je Episode/Content-Hash"
    },
@@ -435,12 +457,14 @@
       2,
       8
      ],
-     "basis": "Setzung; Segmenting-Meta-Analyse nennt keine Länge (Abstract)"
+     "status": "provisional_product_parameter",
+     "rationale": "Setzung; Segmenting-Meta-Analyse nennt keine Länge (Abstract)"
     },
     {
      "name": "brief_format_max_minutes",
      "default": 3,
-     "basis": "Setzung; NotebookLM Brief < 2 min als Praxisreferenz"
+     "status": "provisional_product_parameter",
+     "rationale": "Setzung; NotebookLM Brief < 2 min als Praxisreferenz"
     }
    ],
    "evidence": [
@@ -498,7 +522,8 @@
    "kb_rule_links": [
     {
      "rule_id": "CL-R2",
-     "relation": "analog (nur nötige Information je Schritt)"
+     "relation": "refines",
+     "note": "analog (nur nötige Information je Schritt)"
     }
    ],
    "sibling_policy_links": [
@@ -535,6 +560,10 @@
     "conditions": "Segmente mit Herleitungen, mehr als einem kurzen Formelausdruck, Beweisen, Code, Diagrammablesung oder hoher Elementinteraktivität"
    },
    "recommendation": "Solche Segmente werden nicht vorgelesen. Audio nennt höchstens Ziel, Idee und Fallstricke in Worten und verweist mit Locator auf die Lehrbuchstelle, Karte oder interaktive Herleitung (\"Herleitung: Abschnitt 3.2\"). Kurze Formeln dürfen in gesprochener Sprache genannt werden, wenn sie bereits eingeführt sind. Ein Segment-Klassifikator markiert formel-/diagrammlastige Segmente deterministisch (z. B. Anteil LaTeX/Code, Verweise auf Abbildungen).",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: lecture_preview: Begriffe und Ziel der Herleitung, nicht die Herleitung; recap: konzeptuelle Aussagen + Verweis; oral_exam_simulation: Frage nach Idee/Begründung; Rechnung schriftlich",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "lecture_preview": "Begriffe und Ziel der Herleitung, nicht die Herleitung",
     "recap": "konzeptuelle Aussagen + Verweis",
@@ -547,7 +576,8 @@
     {
      "name": "max_spoken_formula_tokens",
      "default": 1,
-     "basis": "Setzung: ein bereits eingeführter kurzer Ausdruck je Satz"
+     "status": "provisional_product_parameter",
+     "rationale": "Setzung: ein bereits eingeführter kurzer Ausdruck je Satz"
     }
    ],
    "evidence": [
@@ -600,7 +630,8 @@
    "kb_rule_links": [
     {
      "rule_id": "CL-R1",
-     "relation": "extends (Formel/Abbildung/Text beieinander -> nicht ins Audio auslagern)"
+     "relation": "refines",
+     "note": "extends (Formel/Abbildung/Text beieinander -> nicht ins Audio auslagern)"
     },
     {
      "rule_id": "MM-R2",
@@ -640,6 +671,10 @@
     "conditions": "mobile Nutzung (Smartphone/iPad)"
    },
    "recommendation": "Die App bietet einen ausdrücklichen Unterwegs-/Fahrmodus: nur bereits bearbeitete Inhalte (Recap), keine Abrufpausen mit erwarteter gesprochener Antwort, keine dialogischen Interaktionen, keine Bildschirmbedienung außer Start/Pause. Beim Gehen/Pendeln sind Abrufpausen erlaubt (Antwort gedanklich), Erstlernen und Prüfungssimulation werden aber nicht empfohlen. Sicherheit geht vor: kein Format verlangt Aufmerksamkeit für den Bildschirm während der Fahrt.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: recap: Fahrmodus ohne Pausen; oral_exam_simulation: nicht im Unterwegsmodus angeboten",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "recap": "Fahrmodus ohne Pausen",
     "oral_exam_simulation": "nicht im Unterwegsmodus angeboten"
@@ -683,7 +718,7 @@
    "failure_modes": [
     "Lernende nutzen Standardmodus beim Fahren"
    ],
-   "falsifier": "not_applicable (Sicherheitsgrenze)",
+   "falsifier": "Keine empirische Falsifikation vorgesehen (normative Grenze); die Regel ist verletzt, wenn ein Test oder eine Code-Prüfung zeigt, dass das Produkt sie nicht einhält.",
    "kb_rule_links": [],
    "sibling_policy_links": [],
    "status": "design_hypothesis",
@@ -718,6 +753,10 @@
     "conditions": "nach unassistierten Aufgaben; Fächer mit mündlicher Prüfung oder begründungsintensiven Fragen"
    },
    "recommendation": "Das Format stellt eine Prüferfrage, lässt eine laute Erklärung \"für eine andere Person\" zu (Pause), spielt dann den Erwartungshorizont mit typischen Fehlern ab und fordert anschließend eine kurze schriftliche Gliederung der eigenen Antwort. Aufnahme der Stimme ist optional und bleibt lokal; Auswertung ist Selbstabgleich (unverifiziert). Der Produktionseffekt wird nicht als Begründung verwendet.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: oral_exam_simulation: Frage -> laut erklären -> Erwartungshorizont -> schriftliche Gliederung; misconception_review: laut begründen, warum die Fehlvorstellung falsch ist",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "oral_exam_simulation": "Frage -> laut erklären -> Erwartungshorizont -> schriftliche Gliederung",
     "misconception_review": "laut begründen, warum die Fehlvorstellung falsch ist"
@@ -730,7 +769,8 @@
     {
      "name": "explain_pause_seconds",
      "default": 60,
-     "basis": "Setzung; per Pause verlängerbar"
+     "status": "provisional_product_parameter",
+     "rationale": "Setzung; per Pause verlängerbar"
     }
    ],
    "evidence": [
@@ -788,11 +828,13 @@
    "kb_rule_links": [
     {
      "rule_id": "SE-R1",
-     "relation": "extends (gesprochen)"
+     "relation": "refines",
+     "note": "extends (gesprochen)"
     },
     {
      "rule_id": "SE-R2",
-     "relation": "retains (unverifiziert)"
+     "relation": "retains",
+     "note": "retains (unverifiziert)"
     },
     {
      "rule_id": "RP-R2",
@@ -833,6 +875,10 @@
     "conditions": "Audioerzeugung auf MacBook Air M3 (8 GB), Deutsch mit Fachbegriffen"
    },
    "recommendation": "Backends: none (nur Skript/Transkript), macos_say (Systemstimme; nur private, nichtkommerzielle Nutzung; erzeugte Dateien werden nie veröffentlicht, geteilt oder committet), piper (OHF-Voice/piper1-gpl, GPL-3.0, als externer Prozess; Standardstimme de_DE-thorsten-medium mit vollständiger CC0-Kette, Piper >= 1.5; jede andere Stimme nur nach Prüfung der MODEL_CARD-Kette bis \"Trained from scratch\"; lessac-abgeleitete Stimmen nicht als Standard), command (vom Nutzer konfiguriertes lokales Programm, Verantwortung beim Nutzer). Ausgeschlossen: edge-tts und andere inoffizielle Online-Endpunkte, NotebookLM/Gemini-Notebook-APIs (Podcast API abgekündigt; Audio-Overview-API Preview/Enterprise; Upload privater Inhalte), Kokoro für Deutsch (kein Deutsch). Fachbegriffe/Abkürzungen über ein Aussprache-Lexikon im Skript (Ersetzungen), nicht durch Modelltraining.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: all_formats: Backend und Stimme werden mit Lizenzhinweis in den Episoden-Metadaten protokolliert",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "all_formats": "Backend und Stimme werden mit Lizenzhinweis in den Episoden-Metadaten protokolliert"
    },
@@ -844,12 +890,14 @@
     {
      "name": "default_backend",
      "default": "none",
-     "basis": "offline-first; Audio optional"
+     "status": "provisional_product_parameter",
+     "rationale": "offline-first; Audio optional"
     },
     {
      "name": "piper_default_voice_de",
      "default": "de_DE-thorsten-medium",
-     "basis": "MODEL_CARD: CC0-Kette über rdh-Basis"
+     "status": "provisional_product_parameter",
+     "rationale": "MODEL_CARD: CC0-Kette über rdh-Basis"
     }
    ],
    "evidence": [
@@ -928,7 +976,7 @@
     "RAM-Druck auf 8 GB bei langen Texten (ungemessen)",
     "Lizenzlage ändert sich"
    ],
-   "falsifier": "not_applicable (normative Regel); Klang-/Verständlichkeitsprüfung durch die Eigentümerin",
+   "falsifier": "Keine empirische Falsifikation vorgesehen (normative Grenze); die Regel ist verletzt, wenn ein Test oder eine Code-Prüfung zeigt, dass das Produkt sie nicht einhält.",
    "kb_rule_links": [],
    "sibling_policy_links": [],
    "status": "design_hypothesis",
@@ -962,6 +1010,10 @@
     "conditions": "Formatkatalog der Audio-Modalität"
    },
    "recommendation": "Priorisierte Formate: (1) Recap mit Abrufpausen (R10-POL-03), (2) Fehlvorstellungs-Review (Vorhersage/Fehler nennen -> Widerlegung -> korrekte Erklärung), (3) mündliche Prüfungssimulation (R10-POL-07), (4) kurze Vorschau (Begriffe, Gliederung, Leitfrage). Dialogische Zwei-Host-Formate (Deep Dive, Debatte), \"Forschungspodcast\" und Fallstudien-Erzählungen sind PRACTICE_REFERENCE/DESIGN_HYPOTHESIS: zulässig nur mit eingebauten Abrufpausen und klarer Kennzeichnung, dass Flüssigkeit kein Verstehen beweist. Personalisierung nach Interesse/Studienfach ist eine Hypothese; Personalisierung nach \"Lernstil\" ist ausgeschlossen.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: lecture_preview: max. wenige Minuten; recap: priorisiert; misconception_review: priorisiert; oral_exam_simulation: priorisiert; deep_dive_debate: Hypothese, nur mit Abrufpausen",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "lecture_preview": "max. wenige Minuten",
     "recap": "priorisiert",
@@ -1031,7 +1083,8 @@
     },
     {
      "rule_id": "RP-R1",
-     "relation": "extends"
+     "relation": "refines",
+     "note": "extends"
     }
    ],
    "sibling_policy_links": [
@@ -1070,6 +1123,10 @@
     "conditions": "Produktvergleich durch die Eigentümerin"
    },
    "recommendation": "Audio Overviews (Formate, Längen, interaktiver Modus) dienen als Praxisreferenz für Funktionsumfang und Akzeptanz. Ein Vergleich wird nur mit offenen/freigegebenen Inhalten (z. B. OpenStax-Kapitel) und von der Eigentümerin selbst durchgeführt; private Kursmaterialien werden nicht hochgeladen. Verglichen wird auf denselben Endpunkten wie das eigene Produkt (verzögerter unassistierter Test), nicht auf Gefallen. Version/Datum/Produktname werden protokolliert, weil sich Name und Funktionen 2026 mehrfach änderten.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: evaluation: Baseline-Arm NotebookLM-Audio vs. Exam-Mastery-Recap",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "evaluation": "Baseline-Arm NotebookLM-Audio vs. Exam-Mastery-Recap"
    },
@@ -1113,7 +1170,7 @@
     "Vergleich mit privatem Material",
     "Vergleich auf Zufriedenheit"
    ],
-   "falsifier": "not_applicable",
+   "falsifier": "Keine empirische Falsifikation vorgesehen (normative Grenze); die Regel ist verletzt, wenn ein Test oder eine Code-Prüfung zeigt, dass das Produkt sie nicht einhält.",
    "kb_rule_links": [],
    "sibling_policy_links": [],
    "status": "design_hypothesis",
@@ -1149,6 +1206,10 @@
     "conditions": "jede Episode"
    },
    "recommendation": "Jede Episode wird aus einem Skript erzeugt, das als Transkript mit Kapitelmarken, Quellen-Locators und Links in Lehrbuch, Karten, Aufgaben und Obsidian veröffentlicht wird. Mitlesen ist optional. Regeneriert wird nur bei geänderter Content-Hash der Quelleinheit. Barrierefreiheit: Text und Audio sind beide verfügbar.",
+   "product_affordances": {
+    "interactive": "Audio-Player/Formate: all_formats: Transkript (HTML/Markdown), Kapitelmarken, Hash",
+    "textbook": "Episode und Transkript verweisen per Locator auf die Lehrbuchstelle; das Lehrbuch bleibt kanonisch"
+   },
    "audio_affordances": {
     "all_formats": "Transkript (HTML/Markdown), Kapitelmarken, Hash"
    },
@@ -1186,7 +1247,7 @@
    "failure_modes": [
     "Transkript und Audio driften auseinander"
    ],
-   "falsifier": "not_applicable",
+   "falsifier": "Keine empirische Falsifikation vorgesehen (normative Grenze); die Regel ist verletzt, wenn ein Test oder eine Code-Prüfung zeigt, dass das Produkt sie nicht einhält.",
    "kb_rule_links": [
     {
      "rule_id": "CL-R1",
