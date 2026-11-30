@@ -17,7 +17,7 @@ const CONF = [['low', 'unsicher'], ['medium', 'eher sicher'], ['high', 'sicher']
 const VERDICT = { PASS: 'stimmt', FAIL: 'stimmt nicht', NOT_TESTED: 'nicht geprüft' };
 const SOURCE_KEYS = ['em-tutor-v1', 'em-practice-v1', 'em-motion-v1', 'em-learn-v2'];
 
-let STORE = null, LIB = null, HOOKS = {}, SEL = { unit: '', task: '' }, TASK = null, CUR = null, MSG = '', MSG_STATE = '', BUSY = false, ROOT = null;
+let PICK_OPEN = false, STORE = null, LIB = null, HOOKS = {}, SEL = { unit: '', task: '' }, TASK = null, CUR = null, MSG = '', MSG_STATE = '', BUSY = false, ROOT = null;
 
 function api(path, body) {
   const opts = body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), cache: 'no-store' };
@@ -246,7 +246,9 @@ function draw() {
   else {
     if (CUR && CUR.record.status === 'started') kids.push(attempt(CUR));
     else if (CUR) kids.push(submitted(CUR));
-    kids.push(picker());
+    if (CUR) kids.push(el('details', { class: 'm-card s-more', id: 'sub-pick-more', open: PICK_OPEN ? true : null, ontoggle: e => { PICK_OPEN = e.target.open; } },
+      el('summary', { class: 's-sum' }, 'Andere Aufgabe wählen'), picker()));
+    else kids.push(picker());
     const h = history(); if (h) kids.push(h);
   }
   ROOT.replaceChildren(...kids);

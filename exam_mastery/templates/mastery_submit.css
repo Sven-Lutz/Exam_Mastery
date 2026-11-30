@@ -53,3 +53,4 @@
 .m-status[data-state=done]{background:var(--ok-soft);color:var(--ok)}
 #sub-current{scroll-margin-top:12px}
 @media (max-width:560px){.s-files{grid-template-columns:repeat(2,minmax(0,1fr))}.s-inline{white-space:normal}.s-drop{padding:14px}}
+.s-more>.m-card{border:0;padding:0;margin:12px 0 0;box-shadow:none}

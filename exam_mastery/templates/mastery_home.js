@@ -284,6 +284,8 @@ function coverageCard(lib, prog) {
   card.append(box);
   return card;
 }
+const SUBTYPE = { solution_reveal: 'Bewertungsschema und Musterlösung gezeigt', self_assessment: 'Selbsteinschätzung je Kriterium', model_review: 'eingefügte Modell-Rückmeldung (FEEDBACK_UNVERIFIED)', human_review: 'Bewertung durch einen Menschen' };
+const subTitle = (lib, e) => { if (e.product !== 'submission') return null; const u = lib.units.find(x => x.slug === e.unit), a = u && u.assessments.find(x => x.id === e.task); return a ? a.title : null; };
 function timelineCard(lib, led) {
   const titles = taskTitles(lib), box = whyBox(), list = el('ol', { class: 'm-tl', id: 'timeline-list', reversed: true }), count = el('span', { id: 'timeline-count' });
   const courses = [...new Map(lib.units.filter(u => u.course).map(u => [u.course.slug, u.course.title]))];
@@ -295,7 +297,7 @@ function timelineCard(lib, led) {
     const f = TL_FILTER, evs = led.events.filter(e => (!f.course || e.course === f.course) && (!f.unit || e.unit === f.unit) && (!f.product || e.product === f.product)).slice().reverse();
     count.replaceChildren(num(evs.length, 'timeline', [], box), ' Einträge');
     list.replaceChildren(...evs.slice(0, TL_LIMIT).map(e => {
-      const title = titles[e.store + '\u0000' + e.record + '\u0000' + e.task] || titles[e.store + '\u0000' + e.record.replace(/@[^@]*$/, '') + '\u0000' + e.task] || e.task, what = e.kind === 'help' ? HELPNAME[e.help] || e.type : LKIND[e.kind] || e.type;
+      const title = titles[e.store + '\u0000' + e.record + '\u0000' + e.task] || titles[e.store + '\u0000' + e.record.replace(/@[^@]*$/, '') + '\u0000' + e.task] || subTitle(lib, e) || e.task, what = SUBTYPE[e.type] && e.product === 'submission' ? SUBTYPE[e.type] : e.kind === 'help' ? HELPNAME[e.help] || e.type : LKIND[e.kind] || e.type;
       return el('li', { class: 'm-tl-item', 'data-id': e.id, 'data-product': e.product, 'data-kind': e.kind, 'data-course': e.course, 'data-unit': e.unit },
         el('div', { class: 'm-tl-when' }, e.at ? stampText(e.at) : '–', e.t_quality !== 'exact' ? el('small', { class: 'm-badge' }, TQ[e.t_quality]) : null),
         el('div', { class: 'm-tl-what' }, el('strong', {}, what), title ? ' · ' + title : '', e.result ? ' → ' + (RESULT[e.result] || e.result) : '',

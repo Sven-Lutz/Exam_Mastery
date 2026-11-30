@@ -135,6 +135,7 @@ class SubmitEndToEnd(unittest.TestCase):
                 self.shots(pg, "2-submitted")
 
                 # 6. a second attempt at the same task after the revealed model solution is assisted
+                pg.click("#sub-pick-more > summary")
                 pg.select_option("#sub-task", "task/backprop-numeric")
                 pg.wait_for_selector('#sub-task-view[data-task="task/backprop-numeric"]')
                 pg.click("#sub-start")
