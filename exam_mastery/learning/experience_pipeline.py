@@ -88,7 +88,7 @@ def preflight(unit, output_dir):
         # Compile trusted reference models and parameter variants without
         # producing files. Unknown models, unsorted inputs, non-finite values,
         # and invalid Parsons puzzles are rejected here, not after PDF export.
-        build_interaction(item)
+        build_interaction(item, unit)
 
     return {"status": "PREFLIGHT_PASS", "existing_products": [
         key for key in expected if (root / key).is_file()

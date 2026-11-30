@@ -14,7 +14,7 @@ from __future__ import annotations
 
 from . import diagnose, policy
 from .experience import validate
-from .experience_evidence import EvidenceError, summarize
+from .experience_evidence import CASE_TYPES, EvidenceError, summarize
 from .experience_misconceptions import to_policy_categories
 
 
@@ -107,6 +107,8 @@ def recommend(unit, log, answers=None):
     unverifiable = 0
     recent_grade = None
     for index, event in enumerate(events):
+        if event["type"] in CASE_TYPES:   # authored case practice: no assessment, never steers the task policy
+            continue
         task_id = event["task_id"]
         if event["type"] == "attempt":
             diagnosis = _diagnosis(tasks[task_id], provided.get(index))

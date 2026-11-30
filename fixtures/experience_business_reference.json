@@ -1,0 +1,223 @@
+{
+  "schema": "em-experience-v1",
+  "unit_id": "ent/business-interactives-reference",
+  "title": "Gründungsfinanzierung: Anteile, Kundenwert und Liquidität",
+  "source_mode": "synthetic",
+  "knowledge_modes": ["economic", "computational", "practical"],
+  "sources": [
+    {"id": "synthetic/venture", "kind": "synthetic",
+     "locator": "Eigenständig definiertes fiktives Start-up; keine Vorlesungsunterlagen, keine echten Unternehmensdaten"}
+  ],
+  "claims": [
+    {"id": "claim/dilution",
+     "text": "Eine Finanzierungsrunde senkt die Beteiligungsquote der Altgesellschafter, weil neue Anteile ausgegeben werden; ihre eigene Anteilszahl bleibt gleich.",
+     "source_refs": ["synthetic/venture"], "evidence_status": "synthetic"},
+    {"id": "claim/liquidity",
+     "text": "Gewinn ist nicht Liquidität: Zahlungsziele verschieben Einzahlungen und Auszahlungen gegenüber Umsatz und Aufwand.",
+     "source_refs": ["synthetic/venture"], "evidence_status": "synthetic"}
+  ],
+  "competencies": [
+    {"id": "ent/cap-table", "operation": "calculate", "prerequisites": []},
+    {"id": "ent/unit-economics", "operation": "calculate", "prerequisites": []},
+    {"id": "ent/liquidity", "operation": "calculate", "prerequisites": []},
+    {"id": "ent/case-judgement", "operation": "evaluate", "prerequisites": ["ent/cap-table", "ent/liquidity"]}
+  ],
+  "teaching": [
+    {"id": "teach/cap-table", "competency_ids": ["ent/cap-table"], "claim_ids": ["claim/dilution"],
+     "content": "Preis je Anteil = Pre-Money-Bewertung / Anteile vor dem Geld. Neue Investorenanteile = Investment / Preis. Wird ein Optionspool vor dem Geld gebildet, zählen seine Anteile zu den Anteilen vor dem Geld: Der Preis sinkt und die Verwässerung tragen allein die Altgesellschafter. Bei einer 1x nicht-partizipierenden Liquidationspräferenz erhält ein Investor beim Exit das Höhere aus seinem Investment und seinem Pro-rata-Anteil."},
+    {"id": "teach/unit-economics", "competency_ids": ["ent/unit-economics"],
+     "content": "Der Deckungsbeitrag je Kunde und Monat ist Preis minus variable Kosten. Bei monatlicher Abwanderungsrate c bleibt ein Kunde im Mittel 1/c Monate. Der deckungsbeitragsbasierte Kundenwert ist LTV = Deckungsbeitrag mal Lebensdauer; LTV/CAC vergleicht ihn mit den Akquisitionskosten, die Amortisationszeit ist CAC / Deckungsbeitrag."},
+    {"id": "teach/liquidity", "competency_ids": ["ent/liquidity", "ent/case-judgement"], "claim_ids": ["claim/liquidity"],
+     "content": "Der Cash Conversion Cycle CCC = DSO + DIO - DPO misst, wie viele Tage Geld zwischen Lieferantenzahlung und Kundenzahlung gebunden ist. Ein Liquiditätsplan schreibt Monat für Monat Anfangsbestand plus Einzahlungen minus Auszahlungen fort; der erste negative Monat ist die Finanzierungslücke."}
+  ],
+  "assessments": [
+    {"id": "task/founders-share", "role": "core", "competency_ids": ["ent/cap-table"], "claim_ids": ["claim/dilution"],
+     "prompt": "Gründer halten 1.000.000 Anteile. Seed: Pre-Money 4.000.000 €, Investment 1.000.000 €, neuer Optionspool 10 % aller Anteile nach der Runde, vor dem Geld gebildet. Welchen Anteil (in %) halten die Gründer nach der Runde?",
+     "solution": "Pool: P = 0,1 · 1.000.000 · 1,25 / (1 − 0,125) = 142.857 Anteile. Preis = 4.000.000 / 1.142.857 ≈ 3,50 €. Investor: 1.000.000 / 3,50 ≈ 285.714 Anteile. Gesamt 1.428.571; Gründer 1.000.000 / 1.428.571 ≈ 70,0 %.",
+     "rubric": [{"criterion": "Pool vor dem Geld in den Preis einbezogen", "points": 2}, {"criterion": "Gründeranteil 70,0 %", "points": 1}],
+     "machine_check": {"type": "numeric", "expected": 70.0, "tolerance": 0.05,
+                       "errors": [{"value": 80.0, "category": "ent/pool-ignored"}]},
+     "attempt_before_reveal": true, "hints": ["Rechnen Sie zuerst die neuen Pool-Anteile aus."]},
+    {"id": "task/pool-contrast", "role": "contrast", "competency_ids": ["ent/cap-table"], "claim_ids": ["claim/dilution"],
+     "prompt": "Dieselbe Runde, aber der Pool wird nach dem Geld gebildet. Wer trägt jetzt die Verwässerung durch den Pool, und warum steigt der Gründeranteil?",
+     "solution": "Nach dem Geld verwässert der Pool alle Gesellschafter einschließlich des neuen Investors; der Preis je Anteil wird aus den Anteilen ohne Pool berechnet und ist höher. Die Gründer behalten daher mehr als im Fall vor dem Geld.",
+     "rubric": [{"criterion": "Verwässerung aller Gesellschafter benannt", "points": 1}, {"criterion": "Preiswirkung begründet", "points": 1}],
+     "attempt_before_reveal": true},
+    {"id": "task/ltv", "role": "core", "competency_ids": ["ent/unit-economics"],
+     "prompt": "Abo zu 49 € je Monat, variable Kosten 9 € je Kunde und Monat, monatliche Abwanderung 4 %. Wie hoch ist der deckungsbeitragsbasierte LTV in €?",
+     "solution": "Deckungsbeitrag 40 €; Lebensdauer 1/0,04 = 25 Monate; LTV = 40 · 25 = 1.000 €.",
+     "rubric": [{"criterion": "Deckungsbeitrag statt Umsatz", "points": 1}, {"criterion": "Lebensdauer 25 Monate", "points": 1}, {"criterion": "LTV 1.000 €", "points": 1}],
+     "machine_check": {"type": "numeric", "expected": 1000, "tolerance": 0.5},
+     "attempt_before_reveal": true},
+    {"id": "task/liquidity-gap", "role": "core", "competency_ids": ["ent/liquidity"], "claim_ids": ["claim/liquidity"],
+     "prompt": "Anfangsbestand 50.000 €. Umsätze 20.000, 30.000, 40.000 € in Monat 1 bis 3, bezahlt nach 60 Tagen. Einkäufe 15.000, 20.000, 25.000 €, bezahlt nach 30 Tagen; sonstige Auszahlungen 20.000 € je Monat. In welchem Monat wird der Kontostand erstmals negativ?",
+     "solution": "Monat 1: 50.000 − 20.000 = 30.000. Monat 2: 30.000 − 15.000 − 20.000 = −5.000. Erstmals negativ in Monat 2.",
+     "rubric": [{"criterion": "Zahlungsziele korrekt verschoben", "points": 2}, {"criterion": "Monat 2", "points": 1}],
+     "machine_check": {"type": "numeric", "expected": 2, "tolerance": 0},
+     "attempt_before_reveal": true},
+    {"id": "task/case-memo", "role": "transfer", "competency_ids": ["ent/case-judgement"],
+     "prompt": "Ein Investor bietet eine höhere Pre-Money-Bewertung, verlangt aber einen großen Optionspool vor dem Geld und eine 1x Präferenz. Schreiben Sie eine kurze Empfehlung an das Gründerteam mit Rechnung und Abwägung.",
+     "solution": "Die effektive Pre-Money-Bewertung ist Pre-Money minus Wert des Pools. Vergleichen Sie den Gründeranteil nach der Runde und die Auszahlung bei einem niedrigen Exit; erst dann ist die höhere Bewertung beurteilbar.",
+     "rubric": [{"criterion": "Effektive Bewertung berechnet", "points": 2}, {"criterion": "Präferenz bei niedrigem Exit geprüft", "points": 1}, {"criterion": "Begründete Empfehlung", "points": 1}],
+     "attempt_before_reveal": true}
+  ],
+  "misconceptions": [
+    {"id": "ent/pool-ignored", "kind": "misconception", "label": "Optionspool vergessen",
+     "feedback": "80 % entstehen, wenn nur das Investment gegen die Post-Money-Bewertung gerechnet und der Pool vor dem Geld vergessen wird. Prüfe, wer die Pool-Anteile trägt.",
+     "wrong_example": "Fehlstrategie: Gründeranteil = 1 − 1.000.000 / 5.000.000 = 80 %.",
+     "corrected_example": "Der Pool vor dem Geld erhöht die Anteile vor dem Geld auf 1.142.857; nach der Runde halten die Gründer 1.000.000 / 1.428.571 ≈ 70,0 %.",
+     "explanation": "Ein Pool vor dem Geld gehört zur Pre-Money-Bewertung. Der Investor erhält trotzdem Investment / Post-Money; die Pool-Anteile gehen allein zulasten der Altgesellschafter.",
+     "competency_ids": ["ent/cap-table"], "claim_ids": ["claim/dilution"],
+     "worked_example_id": "teach/cap-table", "contrast_task_id": "task/pool-contrast",
+     "visual_interaction_id": "interaction/cap-table"}
+  ],
+  "cards": [
+    {"key": "ent/price-per-share", "kind": "concept",
+     "front": "Wie berechnet man den Preis je Anteil einer Finanzierungsrunde?",
+     "answer": "Pre-Money-Bewertung geteilt durch die Anteile vor dem Geld (einschließlich eines Pools, der vor dem Geld gebildet wird).",
+     "competency_ids": ["ent/cap-table"], "claim_ids": ["claim/dilution"]},
+    {"key": "ent/ccc", "kind": "concept",
+     "front": "Wie lautet der Cash Conversion Cycle?",
+     "answer": "CCC = DSO + DIO − DPO, in Tagen.",
+     "competency_ids": ["ent/liquidity"], "claim_ids": ["claim/liquidity"]}
+  ],
+  "interactions": [
+    {"id": "interaction/cap-table", "type": "explorable_model", "model_ref": "cap_table_round",
+     "competency_ids": ["ent/cap-table"], "claim_ids": ["claim/dilution"],
+     "prediction_prompt": "Wie stark verwässern zwei Finanzierungsrunden die Gründer – und wer bekommt was beim Exit?",
+     "feedback_rule": "Prüfe nach jeder Runde: Die Anteilszahl der Gründer bleibt, nur die Gesamtzahl wächst.",
+     "transfer_prompt": "Wie ändert sich der Gründeranteil, wenn beide Pools nach dem Geld gebildet werden?",
+     "variants": [
+       {"label": "Gründeranteil nach Serie A", "parameters": {
+         "founders": [{"name": "Gründerin A", "shares": 600000}, {"name": "Gründer B", "shares": 400000}],
+         "rounds": [{"name": "Seed", "pre_money": 4000000, "investment": 1000000, "pool_pct": 0.1, "pool_mode": "pre"},
+                    {"name": "Serie A", "pre_money": 12000000, "investment": 4000000, "pool_pct": 0.05, "pool_mode": "pre"}],
+         "exit": 60000000, "ask": {"what": "founders_pct"}}},
+       {"label": "Preis je Anteil in der Seed-Runde", "parameters": {
+         "founders": [{"name": "Gründerin A", "shares": 600000}, {"name": "Gründer B", "shares": 400000}],
+         "rounds": [{"name": "Seed", "pre_money": 4000000, "investment": 1000000, "pool_pct": 0.1, "pool_mode": "pre"},
+                    {"name": "Serie A", "pre_money": 12000000, "investment": 4000000, "pool_pct": 0.05, "pool_mode": "pre"}],
+         "exit": 60000000, "ask": {"what": "price", "round": "Seed"}}},
+       {"label": "Niedriger Exit: Präferenz oder Wandlung?", "parameters": {
+         "founders": [{"name": "Gründerin A", "shares": 600000}, {"name": "Gründer B", "shares": 400000}],
+         "rounds": [{"name": "Seed", "pre_money": 4000000, "investment": 1000000, "pool_pct": 0.1, "pool_mode": "pre"},
+                    {"name": "Serie A", "pre_money": 12000000, "investment": 4000000, "pool_pct": 0.05, "pool_mode": "pre"}],
+         "exit": 7500000, "ask": {"what": "payout", "holder": "Gründerin A"}}},
+       {"label": "Pool nach dem Geld", "parameters": {
+         "founders": [{"name": "Gründerin A", "shares": 600000}, {"name": "Gründer B", "shares": 400000}],
+         "rounds": [{"name": "Seed", "pre_money": 4000000, "investment": 1000000, "pool_pct": 0.1, "pool_mode": "post"}],
+         "exit": 20000000, "ask": {"what": "founders_pct"}}}
+     ]},
+    {"id": "interaction/unit-economics", "type": "explorable_model", "model_ref": "unit_economics",
+     "competency_ids": ["ent/unit-economics"],
+     "prediction_prompt": "Lohnt sich ein Kunde? Erst schätzen, dann die Kette Deckungsbeitrag → Lebensdauer → LTV → Payback verfolgen.",
+     "feedback_rule": "Rechne immer mit dem Deckungsbeitrag, nie mit dem Umsatz.",
+     "transfer_prompt": "Was passiert mit LTV/CAC, wenn die Abwanderung von 4 % auf 2 % halbiert wird?",
+     "variants": [
+       {"label": "LTV/CAC eines Abos", "parameters": {"price": 49, "variable_cost": 9, "cac": 480, "churn": 0.04, "fixed_costs": 30000, "ask": "ltv_cac"}},
+       {"label": "Amortisation der Akquisition", "parameters": {"price": 49, "variable_cost": 9, "cac": 480, "churn": 0.04, "fixed_costs": 30000, "ask": "payback"}},
+       {"label": "Break-even der Fixkosten", "parameters": {"price": 49, "variable_cost": 9, "cac": 480, "churn": 0.04, "fixed_costs": 30000, "ask": "break_even"}},
+       {"label": "Negativer Deckungsbeitrag", "parameters": {"price": 20, "variable_cost": 24, "cac": 100, "lifetime_months": 12, "fixed_costs": 1000, "ask": "ltv"}}
+     ]},
+    {"id": "interaction/liquidity", "type": "simulation", "model_ref": "liquidity_plan",
+     "competency_ids": ["ent/liquidity"], "claim_ids": ["claim/liquidity"],
+     "prediction_prompt": "Wachstum kostet Liquidität: Wann reicht das Geld nicht mehr?",
+     "feedback_rule": "Kontostand = Vormonat + Einzahlungen − Auszahlungen; Umsatz ist keine Einzahlung.",
+     "transfer_prompt": "Welche zwei Hebel verkürzen den Cash Conversion Cycle, und welcher wirkt in diesem Plan stärker?",
+     "variants": [
+       {"label": "Erster Monat mit Finanzierungslücke", "parameters": {"opening_cash": 50000,
+         "sales": [20000, 30000, 40000, 50000, 60000, 60000], "purchases": [15000, 20000, 25000, 30000, 30000, 30000],
+         "other_outflows": [20000, 20000, 20000, 20000, 20000, 20000], "dso": 60, "dio": 30, "dpo": 30, "ask": "first_gap_month"}},
+       {"label": "Finanzierungsbedarf", "parameters": {"opening_cash": 50000,
+         "sales": [20000, 30000, 40000, 50000, 60000, 60000], "purchases": [15000, 20000, 25000, 30000, 30000, 30000],
+         "other_outflows": [20000, 20000, 20000, 20000, 20000, 20000], "dso": 60, "dio": 30, "dpo": 30, "ask": "financing_need"}},
+       {"label": "Cash Conversion Cycle", "parameters": {"opening_cash": 50000,
+         "sales": [20000, 30000, 40000, 50000, 60000, 60000], "purchases": [15000, 20000, 25000, 30000, 30000, 30000],
+         "other_outflows": [20000, 20000, 20000, 20000, 20000, 20000], "dso": 60, "dio": 45, "dpo": 30, "ask": "ccc"}}
+     ]},
+    {"id": "interaction/term-sheet-case", "type": "case_reasoning", "model_ref": "authored_case",
+     "competency_ids": ["ent/case-judgement", "ent/cap-table"],
+     "prediction_prompt": "Fall: Zwei Term Sheets für die Seed-Runde",
+     "feedback_rule": "Beurteile Angebote nach effektiver Bewertung und Auszahlung in mehreren Exit-Szenarien, nicht nach der Schlagzeilenbewertung.",
+     "transfer_prompt": "Formuliere eine Regel, wann eine niedrigere Pre-Money-Bewertung für Gründer das bessere Angebot sein kann.",
+     "variants": [
+       {"label": "Term Sheet A oder B", "parameters": {
+         "situation": "Ein fiktives Software-Start-up (1.000.000 Gründeranteile) hat zwei Angebote über je 1.000.000 €. A: Pre-Money 4.000.000 €, kein neuer Pool. B: Pre-Money 5.000.000 €, aber ein neuer Optionspool von 20 % aller Anteile nach der Runde, vor dem Geld gebildet. Beide mit 1x nicht-partizipierender Präferenz.",
+         "start": "first-look",
+         "nodes": [
+           {"id": "first-look", "prompt": "Womit beginnen Sie den Vergleich?", "options": [
+             {"id": "headline", "label": "Ich nehme B, weil 5 Mio. € mehr ist als 4 Mio. €.", "defensibility": "weak", "next": "pool-effect",
+              "feedback": "Die Schlagzeilenbewertung ignoriert den Pool vor dem Geld. Er senkt die effektive Pre-Money-Bewertung für die Gründer.",
+              "rubric_ref": "effective", "misconception_ids": ["ent/pool-ignored"], "competency_ids": ["ent/cap-table"]},
+             {"id": "effective", "label": "Ich rechne für beide Angebote den Gründeranteil nach der Runde aus.", "defensibility": "best", "next": "pool-effect",
+              "feedback": "Genau: Erst der Gründeranteil nach der Runde macht die Angebote vergleichbar.",
+              "rubric_ref": "effective", "competency_ids": ["ent/cap-table"]},
+             {"id": "ask-advice", "label": "Ich frage zuerst erfahrene Gründer, was üblich ist.", "defensibility": "defensible", "next": "pool-effect",
+              "feedback": "Marktvergleich hilft beim Verhandeln, ersetzt aber nicht die eigene Rechnung für genau diese beiden Angebote.",
+              "rubric_ref": "recommendation"}
+           ]},
+           {"id": "pool-effect", "prompt": "Bei B halten die Gründer nach der Runde etwa 63,3 %, bei A 80 %. Was folgt daraus?", "options": [
+             {"id": "prefer-a", "label": "A ist für die Gründer besser, solange der Pool nicht ohnehin gebraucht wird.", "defensibility": "best", "next": "exit-check",
+              "feedback": "Richtig gewichtet: Der große Pool vor dem Geld kostet die Gründer mehr, als die höhere Bewertung bringt – es sei denn, das Team braucht den Pool tatsächlich für Einstellungen.",
+              "rubric_ref": "effective", "competency_ids": ["ent/cap-table"]},
+             {"id": "prefer-b-hiring", "label": "B, weil wir die Optionen für die nächsten Einstellungen ohnehin brauchen.", "defensibility": "defensible", "next": "exit-check",
+              "feedback": "Vertretbar, wenn der Einstellungsplan den Pool wirklich ausschöpft. Dann vergleichen Sie mit A plus einem später gebildeten Pool.",
+              "rubric_ref": "recommendation"},
+             {"id": "no-difference", "label": "Kein Unterschied, Optionen sind ja noch keine Anteile.", "defensibility": "weak", "next": "exit-check",
+              "feedback": "In der voll verwässerten Betrachtung zählen Optionen wie Anteile – genau so rechnen Investoren.",
+              "rubric_ref": "effective", "misconception_ids": ["ent/pool-ignored"]}
+           ]},
+           {"id": "exit-check", "prompt": "Welches Exit-Szenario prüfen Sie zusätzlich?", "options": [
+             {"id": "low-exit", "label": "Einen niedrigen Exit knapp über dem investierten Kapital, weil dort die Präferenz greift.", "defensibility": "best", "next": null,
+              "feedback": "Bei niedrigen Exits nimmt der Investor seine Präferenz; dann zeigt sich, wie viel tatsächlich bei den Stammanteilen ankommt.",
+              "rubric_ref": "exit", "competency_ids": ["ent/cap-table"]},
+             {"id": "high-exit", "label": "Nur einen sehr hohen Exit, weil wir groß werden wollen.", "defensibility": "weak", "next": null,
+              "feedback": "Bei hohen Exits wandeln alle Investoren; die Präferenz bleibt unsichtbar. Ein einziger optimistischer Fall reicht für die Abwägung nicht.",
+              "rubric_ref": "exit"}
+           ]}
+         ],
+         "justification_prompt": "Begründe deine Empfehlung an das Gründerteam in drei bis fünf Sätzen, mit mindestens einer Zahl.",
+         "rubric": [
+           {"id": "effective", "criterion": "Vergleicht die Gründeranteile nach der Runde (effektive Bewertung), nicht die Schlagzeilenbewertung."},
+           {"id": "exit", "criterion": "Prüft die Auszahlung bei einem niedrigen Exit mit Präferenz."},
+           {"id": "recommendation", "criterion": "Gibt eine klare Empfehlung mit Bedingung (z. B. Einstellungsplan) an."}
+         ]}}
+     ]},
+    {"id": "interaction/cash-scenario", "type": "scenario_decision", "model_ref": "authored_case",
+     "competency_ids": ["ent/case-judgement", "ent/liquidity"], "claim_ids": ["claim/liquidity"],
+     "prediction_prompt": "Szenario: Der Großauftrag mit langem Zahlungsziel",
+     "feedback_rule": "Jede Entscheidung über Wachstum ist auch eine Entscheidung über Liquidität.",
+     "transfer_prompt": "Welche Information aus dem Liquiditätsplan brauchst du, bevor du einem Kunden 90 Tage Zahlungsziel gewährst?",
+     "variants": [
+       {"label": "Großauftrag annehmen?", "parameters": {
+         "situation": "Ein fiktiver Hersteller hat 40.000 € Kasse. Ein Großkunde bietet einen Auftrag über 120.000 €, zahlt aber erst nach 90 Tagen. Material (60.000 €) muss sofort bezahlt werden.",
+         "start": "accept",
+         "nodes": [
+           {"id": "accept", "prompt": "Wie reagieren Sie auf das Angebot?", "options": [
+             {"id": "sign-now", "label": "Sofort annehmen – der Auftrag ist hochprofitabel.", "defensibility": "weak", "next": "bridge",
+              "feedback": "Profitabel heißt nicht liquide: 60.000 € Material bei 40.000 € Kasse führen ohne Brücke in die Zahlungsunfähigkeit.",
+              "rubric_ref": "cash", "competency_ids": ["ent/liquidity"]},
+             {"id": "plan-first", "label": "Erst einen Liquiditätsplan für die nächsten drei Monate erstellen.", "defensibility": "best", "next": "bridge",
+              "feedback": "Richtig: Der Plan zeigt Zeitpunkt und Höhe der Lücke, bevor Sie zusagen.",
+              "rubric_ref": "cash", "competency_ids": ["ent/liquidity"]}
+           ]},
+           {"id": "bridge", "prompt": "Der Plan zeigt eine Lücke von etwa 20.000 € in Monat 1. Wie schließen Sie sie?", "options": [
+             {"id": "terms", "label": "Teilzahlung bei Auftragserteilung oder kürzeres Zahlungsziel verhandeln.", "defensibility": "best", "next": null,
+              "feedback": "Ein kürzeres DSO oder eine Anzahlung verkleinert die Lücke an der Ursache.",
+              "rubric_ref": "lever"},
+             {"id": "credit", "label": "Kontokorrentkredit über 25.000 € vorab vereinbaren.", "defensibility": "defensible", "next": null,
+              "feedback": "Vertretbar, wenn Zinsen und Kreditzusage vor Auftragsbeginn feststehen; die Ursache bleibt bestehen.",
+              "rubric_ref": "lever"},
+             {"id": "hope", "label": "Abwarten; andere Kunden zahlen vielleicht früher.", "defensibility": "weak", "next": null,
+              "feedback": "Hoffnung ist kein Finanzierungsinstrument. Ohne zugesagte Mittel bleibt die Lücke offen.",
+              "rubric_ref": "cash"}
+           ]}
+         ],
+         "justification_prompt": "Begründe deine Entscheidung: Welche Zahlen aus dem Plan tragen sie, und was wäre dein Plan B?",
+         "rubric": [
+           {"id": "cash", "criterion": "Unterscheidet Gewinn und Liquidität und nennt die Höhe der Lücke."},
+           {"id": "lever", "criterion": "Wählt einen Hebel (Zahlungsziel, Anzahlung, Kredit) und begründet seinen Zeitpunkt."}
+         ]}}
+     ]}
+  ]
+}
