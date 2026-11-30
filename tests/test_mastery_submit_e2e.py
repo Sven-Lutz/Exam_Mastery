@@ -90,8 +90,8 @@ class SubmitEndToEnd(unittest.TestCase):
                 pg.set_input_files("#sub-file", files=[
                     {"name": "Notability-Export.pdf", "mimeType": "application/pdf", "buffer": pdf_bytes(3)},
                     {"name": "Foto Seite 4.png", "mimeType": "image/png", "buffer": png_bytes(300, 400, 235)}])
-                pg.wait_for_function("document.querySelectorAll('#sub-files li').length === 2")
-                pg.wait_for_function("[...document.querySelectorAll('#sub-files img')].every(i => i.complete && i.naturalWidth > 0)")
+                pg.wait_for_function("() => document.querySelectorAll('#sub-files li').length === 2")
+                pg.wait_for_function("() => [...document.querySelectorAll('#sub-files img')].every(i => i.complete && i.naturalWidth > 0)")
                 self.assertEqual(pg.get_attribute('#sub-files li[data-ext="pdf"]', "data-pages"), "3")
                 self.assertIn("Seite 1 von 3", pg.inner_text('#sub-files li[data-ext="pdf"]'))
                 pg.fill("#sub-final", "0,280058")
