@@ -73,6 +73,45 @@ def backprop_history():
     return ev
 
 
+def _sub(sid, unit_slug, task_id, started, submitted=None, **layers):
+    """One em-submission-v1 record as the local server stores it (submissions.py); files are metadata only."""
+    task = next(a for a in UNIT["assessments"] if a["id"] == task_id)
+    rev = assessment_revision(UNIT) if unit_slug == "attention" else catalog()["units"][1]["practice_store"]["assessment_revision"]
+    base = {"transcription": {"source": "none", "final_result": None, "steps": [], "uncertainty": "not_transcribed"},
+            "math_check": {"source": "deterministic", "status": "NOT_TESTED", "final_result": None, "steps": []},
+            "self_assessment": None, "model_review": None, "human_review": None}
+    base.update(layers)
+    return {"schema": "em-submission-v1", "id": sid, "unit": unit_slug, "task": task_id, "task_role": task.get("role", "core"),
+            "competency_ids": task["competency_ids"], "assessment_revision": rev,
+            "status": "submitted" if submitted else "started", "started_at": started, "submitted_at": submitted,
+            "revealed_at": submitted, "files": [{"sha256": "0" * 64, "ext": "pdf", "mime": "application/pdf", "bytes": 10,
+                                                 "pages": 2, "name": "loesung.pdf"}], "layers": base}
+
+
+def submissions():
+    """Written submissions: an unassisted first submission with all layers, a resubmission after its revealed model
+    solution (assisted), a submission after an explorable hint on the same task (assisted), an open attempt and a
+    malformed record."""
+    fail = {"source": "deterministic", "status": "FAIL", "steps": [],
+            "final_result": {"verdict": "FAIL", "observed": "0,280058", "result": "incorrect",
+                             "error_category": "attention/softmax-normaliser-ignored", "detail": ""}}
+    sa = {"source": "self_report", "at": "2026-11-27T08:50:00Z", "confidence": "medium",
+          "criteria": [{"index": 0, "criterion": "a", "rating": "met"}, {"index": 1, "criterion": "b", "rating": "not_met"},
+                       {"index": 2, "criterion": "c", "rating": "partial"}]}
+    return {"schema": 1, "submissions": {
+        "s20261127t080000-aaaaaaaa": _sub("s20261127t080000-aaaaaaaa", "attention", "task/backprop-numeric", "2026-11-27T08:00:00Z",
+                                          "2026-11-27T08:40:00Z", math_check=fail, self_assessment=sa,
+                                          model_review={"source": "agent_judgement", "label": "FEEDBACK_UNVERIFIED",
+                                                        "at": "2026-11-27T09:00:00Z", "text": "private reply"},
+                                          human_review={"at": "2026-11-27T10:00:00Z", "reviewer": "Tutorin", "result": "partial"}),
+        "s20261127t090000-bbbbbbbb": _sub("s20261127t090000-bbbbbbbb", "attention", "task/backprop-numeric", "2026-11-27T09:10:00Z",
+                                          "2026-11-27T09:30:00Z"),
+        "s20261127t113000-cccccccc": _sub("s20261127t113000-cccccccc", "la-ch1", "task/dimensions", "2026-11-27T11:30:00Z",
+                                          "2026-11-27T11:45:00Z"),
+        "s20261128t090000-dddddddd": _sub("s20261128t090000-dddddddd", "attention", "task/variance", "2026-11-28T09:00:00Z"),
+        "broken": 5}}
+
+
 def storage():
     rev = assessment_revision(UNIT)
     rev_ch1 = catalog()["units"][1]["practice_store"]["assessment_revision"]
@@ -104,4 +143,5 @@ def storage():
             {"t": "2026-11-25T08:03:00.000Z", "chapter": "c1", "type": "attempt", "item": "i2", "result": "partial", "mode": "self"},
             {"t": "2026-11-25T08:04:00.000Z", "chapter": "c1", "type": "card", "card": "k1", "rating": "ja"},
             {"t": "2026-11-25T08:05:00.000Z", "chapter": "c1", "type": "mystery"}]},
+        "em-submission-v1": submissions(),
     }

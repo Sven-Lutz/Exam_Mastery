@@ -2,7 +2,8 @@
 
 One derived read model over every learner store of a Mastery origin: workbench tracks (em-tutor-v1), explorable
 practice (em-practice-v1: decision log `policy` plus its privacy-reduced mirror `events`), Mastery Motion
-(em-motion-v1) and the chapter app (em-learn-v2). The stores are never migrated or changed; the ledger is rebuilt from
+(em-motion-v1), the chapter app (em-learn-v2) and written submissions (em-submission-v1, kept by the local server in
+MASTERY_HOME/submissions, see submissions.py; every layer is timeline-only, never a state input). The stores are never migrated or changed; the ledger is rebuilt from
 them on every call and is reproducible from a backup. Every ledger event points back to its origin
 (`store#record#list#index`). Unknown event types are kept and labelled; engine decisions and mirror duplicates are
 excluded and counted, so `read == included + excluded` per store.
@@ -23,7 +24,7 @@ from ..learning import policy as P
 LEDGER_SCHEMA = "mastery-ledger-v1"
 PROGRESS_SCHEMA = "mastery-progress-v1"
 RULES = "mastery-ledger-rules-v1"
-STORES = ("em-tutor-v1", "em-practice-v1", "em-motion-v1", "em-learn-v2")
+STORES = ("em-tutor-v1", "em-practice-v1", "em-motion-v1", "em-learn-v2", "em-submission-v1")
 HELP = tuple(P.ASSIST_EVENTS)                       # hint, solution, tutor, guided, support
 MIRROR = {"attempt": "attempt", "hint": "hint", "solution_reveal": "solution", "tutor_brief": "tutor",
           "guided_help": "guided"}
@@ -355,6 +356,33 @@ def build_ledger(storage, catalog, now=None):
                 ev["assist"] = "assisted" if helped.get((record, item)) else "unassisted"
         s["records"] = len(records)
 
+    # written submissions (server-side store, em-submission-v1): one event per layer, never a state input
+    subs = storage.get("em-submission-v1")
+    s = acc.store("em-submission-v1", isinstance(subs, dict))
+    if isinstance(subs, dict):
+        by_slug = {}
+        for u in (catalog or {}).get("units", []):
+            by_slug.setdefault(u["slug"], u)
+        submitted = []
+        for key, rec in sorted(_dict(subs.get("submissions")).items()):
+            s["records"] += 1
+            if not isinstance(rec, dict) or not isinstance(rec.get("task"), str) or not isinstance(rec.get("layers"), dict):
+                acc.exclude("em-submission-v1", "malformed"); continue
+            u = by_slug.get(rec["unit"]) if isinstance(rec.get("unit"), str) else None
+            kcs = [k for k in _list(rec.get("competency_ids")) if isinstance(k, str)]
+            where = _where(u) if u else {"unit": _str(rec.get("unit")), "course": _str(rec.get("course")),
+                                         "chapter": _str(rec.get("chapter"))}
+            stale = bool(u) and rec.get("assessment_revision") != u["practice_store"]["assessment_revision"]
+            for i, typ, kind, t, help_, result, source, note in _submission_layers(rec):
+                ev = acc.add(store="em-submission-v1", record=key, list="layers", i=i, t=t, archived=stale,
+                             product="submission", **where, task=rec["task"], task_type="submission",
+                             competency=kcs[0] if kcs else None, type=typ, kind=kind, help=help_, result=result,
+                             source=source, role=_role(_str(rec.get("task_role"))), note=note)
+                if typ == "submission":
+                    ev["_kcs"] = set(kcs)
+                    submitted.append(ev)
+        _submission_assist(acc.events, submitted)
+
     order = {name: k for k, name in enumerate(STORES)}
     acc.events.sort(key=lambda e: (e["_ms"] is None, e["_ms"] if e["_ms"] is not None else 0, order[e["store"]],
                                    e["record"], e["list"], e["i"]))
@@ -363,6 +391,63 @@ def build_ledger(storage, catalog, now=None):
         events.append({k: e[k] for k in FIELDS})
     return {"schema": LEDGER_SCHEMA, "rules": RULES, "now": iso(now_ms),
             "stores": [acc.stores[name] for name in STORES], "events": events}
+
+
+SUBMISSION_NOTE = "Abgabe: Dateien werden nicht gelesen – kein Kompetenznachweis, nur in der Zeitleiste"
+
+
+def _submission_layers(rec):
+    """(slot, type, kind, t, help, result, source, note) per layer of one em-submission-v1 record. Slots are fixed so
+    ledger ids stay stable when later layers are added."""
+    layers = _dict(rec.get("layers"))
+    out = [(0, "submission_start", "attempt_start", rec.get("started_at"), None, None, None,
+            "Versuch begonnen (Bewertungsschema und Musterlösung noch verborgen)")]
+    if rec.get("status") != "submitted":
+        return out
+    out.append((1, "submission", "submission", rec.get("submitted_at"), None, None, "unjudged", SUBMISSION_NOTE))
+    out.append((2, "solution_reveal", "help", rec.get("revealed_at"), "solution", None, "deterministic",
+                "Bewertungsschema und Musterlösung nach der Abgabe gezeigt – Hilfe für spätere Versuche"))
+    mc = _dict(layers.get("math_check"))
+    if mc.get("final_result") or mc.get("steps"):
+        status = mc.get("status")
+        out.append((3, "math_check", "check", rec.get("submitted_at"), None,
+                    status.lower() if status in ("PASS", "FAIL", "NOT_TESTED") else None, "deterministic",
+                    "nur eingetippte Zahlen und Schritte geprüft, Handschrift nicht gelesen – kein Kompetenznachweis"))
+    sa = layers.get("self_assessment")
+    if isinstance(sa, dict):
+        ratings = [c.get("rating") for c in _list(sa.get("criteria")) if isinstance(c, dict)]
+        result = next((r for r in ("not_met", "partial", "met") if r in ratings), None)
+        out.append((4, "self_assessment", "self_rating", sa.get("at"), None, result, "self_report",
+                    "Selbsteinschätzung je Kriterium – nicht geprüft, kein Kompetenznachweis"))
+    mr = layers.get("model_review")
+    if isinstance(mr, dict):
+        out.append((5, "model_review", "review", mr.get("at"), None, "unverified", "agent_judgement",
+                    "eingefügte Antwort eines Sprachmodells (FEEDBACK_UNVERIFIED) – kein Kompetenznachweis"))
+    hr = layers.get("human_review")
+    if isinstance(hr, dict):
+        out.append((6, "human_review", "review", hr.get("at"), None, _str(hr.get("result")), "human_rubric",
+                    "Bewertung durch einen Menschen – zählt nicht für den Lernstand"))
+    return out
+
+
+def _submission_assist(events, submitted):
+    """A submission is assisted when, before it, any help was recorded for the same task of the same unit (any store,
+    any time, including the model solution revealed by an earlier submission) or for one of its competencies at most
+    20 h earlier (CD-9, same window as policy._kc_helped)."""
+    helps = [e for e in events if e["kind"] == "help" and e["t_quality"] in ("exact", "date_only")]
+    for sub in submitted:
+        if sub["t_quality"] not in ("exact", "date_only"):
+            continue
+        assisted = False
+        for h in helps:
+            if h["_ms"] >= sub["_ms"]:
+                continue
+            same_task = h["unit"] is not None and h["unit"] == sub["unit"] and h["task"] == sub["task"]
+            kcs = {h["competency"], h.get("_task_kc"), h["help_kc"]} - {None}
+            if same_task or (kcs & sub["_kcs"] and sub["_ms"] - h["_ms"] <= HELP_WINDOW_MS):
+                assisted = True
+                break
+        sub["assist"] = "assisted" if assisted else "unassisted"
 
 
 def _mark_state(evs, scope_ok, T):

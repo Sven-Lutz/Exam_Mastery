@@ -63,8 +63,8 @@ class LedgerRules(unittest.TestCase):
     def test_provenance_fields(self):
         for e in self.led["events"]:
             self.assertEqual(e["id"], f'{e["store"]}#{e["record"]}#{e["list"]}#{e["i"]}')
-            self.assertIn(e["product"], ("workbench", "explorable", "motion", "chapter_app"))
-            self.assertIn(e["source"], (None, "deterministic", "agent_judgement", "self_report", "unjudged"))
+            self.assertIn(e["product"], ("workbench", "explorable", "motion", "chapter_app", "submission"))
+            self.assertIn(e["source"], (None, "deterministic", "agent_judgement", "self_report", "unjudged", "human_rubric"))
             self.assertIn(e["role"], (None, "practice", "evidence", "retest"))
         tutor = [e for e in self.led["events"] if e["help"] == "tutor"]
         self.assertTrue(tutor and all(e["source"] == "agent_judgement" for e in tutor))
@@ -77,6 +77,50 @@ class LedgerRules(unittest.TestCase):
         self.assertIn("ohne Gegenstück", self.ev["em-practice-v1#course/la/ch1#events#2"]["note"])
         self.assertEqual(self.ev["em-learn-v2#chapter:c1#events#2"]["assist"], "assisted")
         self.assertEqual(self.ev["em-learn-v2#chapter:c1#events#3"]["source"], "self_report")
+
+    def test_submission_layers_are_separate_timeline_events_and_never_state_input(self):
+        subs = [e for e in self.led["events"] if e["store"] == "em-submission-v1"]
+        stores = {s["store"]: s for s in self.led["stores"]}
+        self.assertEqual(stores["em-submission-v1"]["excluded"], {"malformed": 1})
+        self.assertEqual(stores["em-submission-v1"]["records"], 5)
+        self.assertTrue(subs and not any(e["state_input"] for e in subs))
+        first = [e for e in subs if e["record"] == "s20261127t080000-aaaaaaaa"]
+        self.assertEqual([(e["i"], e["type"], e["kind"], e["source"], e["result"]) for e in first], [
+            (0, "submission_start", "attempt_start", None, None), (1, "submission", "submission", "unjudged", None),
+            (2, "solution_reveal", "help", "deterministic", None), (3, "math_check", "check", "deterministic", "fail"),
+            (4, "self_assessment", "self_rating", "self_report", "not_met"), (5, "model_review", "review", "agent_judgement", "unverified"),
+            (6, "human_review", "review", "human_rubric", "partial")])
+        self.assertTrue(all(e["product"] == "submission" and e["competency"] == "attention/backprop" and e["unit"] == "attention" for e in first))
+        self.assertNotIn("private reply", json.dumps(self.led))
+        open_attempt = [e for e in subs if e["record"] == "s20261128t090000-dddddddd"]
+        self.assertEqual([e["type"] for e in open_attempt], ["submission_start"])
+        ch = [e for e in subs if e["record"] == "s20261127t113000-cccccccc"]
+        self.assertTrue(all((e["course"], e["chapter"]) == ("la", "ch1") for e in ch))
+
+    def test_submission_assist_uses_help_before_it(self):
+        ev = self.ev
+        self.assertEqual(ev["em-submission-v1#s20261127t080000-aaaaaaaa#layers#1"]["assist"], "unassisted")
+        self.assertEqual(ev["em-submission-v1#s20261127t090000-bbbbbbbb#layers#1"]["assist"], "assisted")   # after reveal
+        self.assertEqual(ev["em-submission-v1#s20261127t113000-cccccccc#layers#1"]["assist"], "assisted")   # explorable hint
+        self.assertTrue(all(e["assist"] is None for e in self.led["events"] if e["store"] == "em-submission-v1" and e["type"] != "submission"))
+
+    def test_submission_assist_competency_window(self):
+        from ledger_fixtures import _sub
+        sub = _sub("s20261128t100000-eeeeeeee", "la-ch1", "task/multihead-dims", "2026-11-28T09:00:00Z", "2026-11-28T10:00:00Z")
+        rev = self.cat["units"][1]["practice_store"]["assessment_revision"]
+        for t, expected in (("2026-11-28T08:00:00Z", "assisted"), ("2026-11-27T13:00:00Z", "unassisted"),
+                            ("2026-11-28T11:00:00Z", "unassisted")):
+            st = {"em-practice-v1": {"schema": 1, "units": {"course/la/ch1": {"assessment_revision": rev, "events": [],
+                                                                             "policy": [{"type": "hint", "task": "task/complexity", "t": t}]}}},
+                  "em-submission-v1": {"schema": 1, "submissions": {sub["id"]: sub}}}   # hint: same competency, other task
+            led = L.build_ledger(st, self.cat, NOW)
+            got = next(e for e in led["events"] if e["id"] == "em-submission-v1#" + sub["id"] + "#layers#1")["assist"]
+            self.assertEqual(got, expected, t)
+
+    def test_submissions_do_not_change_progress(self):
+        without = copy.deepcopy(self.st)
+        del without["em-submission-v1"]
+        self.assertEqual(L.summarize(self.led, self.cat), L.summarize(L.build_ledger(without, self.cat, NOW), self.cat))
 
     def test_status_matches_the_policy_on_the_raw_store(self):
         """The ledger-derived state equals policy.kc_status on the original store (rules unchanged)."""
@@ -158,6 +202,19 @@ class BrowserParity(unittest.TestCase):
         self.check({}, cat)
         self.check({"em-practice-v1": {"schema": 1, "units": {cat["units"][0]["unit_id"]: {"events": [], "policy": []}}}}, cat)
         self.check({"em-tutor-v1": {"schema": 1, "tracks": {KEY: {"events": "broken"}}}, "em-motion-v1": None}, cat)
+
+    def test_parity_submission_edge_cases(self):
+        from ledger_fixtures import _sub, submissions
+        cat = catalog()
+        odd = submissions()
+        rec = odd["submissions"]["s20261127t090000-bbbbbbbb"]
+        rec["layers"]["math_check"] = {"final_result": {}, "steps": [], "status": "x"}
+        rec["layers"]["self_assessment"] = {"at": "kaputt", "criteria": [1, {"rating": "partial"}]}
+        odd["submissions"]["x1"] = dict(_sub("x1", "attention", "task/dimensions", "2026-11-20T10:00:00Z", "2099-01-01T00:00:00Z"), unit=["list"])
+        odd["submissions"]["x2"] = {"task": "t", "layers": {}, "status": "submitted"}
+        self.check({"em-submission-v1": odd}, cat)
+        self.check({"em-submission-v1": {"schema": 1, "submissions": []}}, cat)
+        self.check({"em-submission-v1": "kaputt", "em-practice-v1": storage()["em-practice-v1"]}, cat)
 
     def test_parity_at_a_later_reference_time(self):
         self.check(storage(), catalog(), "2026-12-24T08:00:00Z")
