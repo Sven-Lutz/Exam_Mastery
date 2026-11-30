@@ -187,7 +187,7 @@ function setupCase(spec, api) {
     drawPath(); showFeedback(o);
     feedback.focus();
     if (o.next) { next.classList.remove("hidden"); next.dataset.target = o.next; }
-    else { commit.classList.add("hidden"); final.classList.remove("hidden"); text.readOnly = false; text.value = "";
+    else { commit.classList.add("hidden"); fieldset.classList.add("hidden"); final.classList.remove("hidden"); text.readOnly = false; text.value = "";
       saveButton.disabled = true; rubricBox.classList.add("hidden"); status.textContent = ""; }
   });
   next.addEventListener("click", () => {
