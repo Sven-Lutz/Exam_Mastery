@@ -36,7 +36,8 @@ MOTION_EVENTS = {"predict", "reveal", "task_attempt"}
 MAX_STATE_BYTES = 4_000_000
 MAX_EVENTS = 20_000
 SLUG = re.compile(r"^[a-z0-9][a-z0-9-]{0,40}$")
-ASSETS = ("em_tokens.css", "mastery_home.css", "em_tutor.js", "mastery_ledger.js", "mastery_home.js")
+ASSETS = ("em_tokens.css", "mastery_home.css", "em_tutor.js", "mastery_ledger.js", "mastery_home.js",
+          "mastery_submit.css", "mastery_submit.js")
 OUT_DIR = re.compile(r"^courses/[a-z0-9][a-z0-9-]{0,40}/chapters/[a-z0-9][a-z0-9-]{0,60}/build$")
 
 
@@ -297,9 +298,10 @@ def _write_shell(root):
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="no-referrer">'
             '<title>Mastery</title><link rel="stylesheet" href="assets/em_tokens.css">'
-            '<link rel="stylesheet" href="assets/mastery_home.css"></head><body>'
+            '<link rel="stylesheet" href="assets/mastery_home.css"><link rel="stylesheet" href="assets/mastery_submit.css">'
+            '</head><body>'
             '<header class="m-top"><a class="m-brand" href="#start">Mastery</a><nav class="m-nav" aria-label="Bereiche">'
-            '<a href="#start">Start</a><a href="#kurse">Kurse</a><a href="#lernstand">Lernstand</a><a href="#tutor">Tutor</a>'
+            '<a href="#start">Start</a><a href="#kurse">Kurse</a><a href="#lernstand">Lernstand</a><a href="#tutor">Tutor</a><a href="#abgabe">Abgabe</a>'
             '<a href="#sicherung">Sicherung</a></nav></header>'
             '<main id="app" class="m-shell"><noscript><p>Mastery braucht JavaScript. Die PDFs liegen im Ordner units/.</p>'
             '</noscript><p class="m-loading">Bibliothek wird geladen …</p></main>'
@@ -484,7 +486,8 @@ def state_meta(root):
 
 def _derived(root, storage):
     """Ledger and progress summary rebuilt from the stored state (derived; an import ignores them)."""
-    from . import anki_stats, ledger as LG
+    from . import anki_stats, ledger as LG, submissions
+    storage = {**storage, submissions.STORE: submissions.store(root)}   # server-kept written submissions
     try:
         catalog = LG.load_catalog(root)
     except (OSError, ValueError, KeyError):

@@ -144,11 +144,11 @@ function limitsCard() {
 /* The ledger (assets/mastery_ledger.js, parity-tested with mastery/ledger.py) merges all learner stores of this browser.
    This view only presents it: every number is a button that names its rule, the events behind it and what it does not
    measure. No percentage, no score, no streak. */
-const PRODUCT = { workbench: 'Übungsstrecke', explorable: 'Interaktiv', motion: 'Mastery Motion', chapter_app: 'Kapitel-App' };
-const LKIND = { attempt: 'Versuch', prediction: 'Vorhersage', reveal: 'Aufgedeckt', mission: 'Auftrag geprüft', view: 'Abschnitt geöffnet', self_rating: 'Selbsteinschätzung (Karte)', exam: 'Probeklausur', unknown: 'unbekannter Eintrag' };
+const PRODUCT = { workbench: 'Übungsstrecke', explorable: 'Interaktiv', motion: 'Mastery Motion', chapter_app: 'Kapitel-App', submission: 'Abgabe' };
+const LKIND = { attempt: 'Versuch', prediction: 'Vorhersage', reveal: 'Aufgedeckt', mission: 'Auftrag geprüft', view: 'Abschnitt geöffnet', self_rating: 'Selbsteinschätzung (Karte)', exam: 'Probeklausur', attempt_start: 'Versuch begonnen', submission: 'Lösung abgegeben', check: 'Zahlenprüfung', review: 'Rückmeldung', unknown: 'unbekannter Eintrag' };
 const HELPNAME = { hint: 'Hinweis', solution: 'Lösung angesehen', tutor: 'Tutor-Brief', guided: 'Geführte Hilfe', support: 'Beispiel/Kontrast gezeigt' };
-const RESULT = { correct: 'richtig', incorrect: 'nicht richtig', partial: 'teilweise', invalid: 'nicht lesbar', unverified: 'unbewertet (Freitext)', wrong: 'falsch', met: 'erreicht', not_met: 'nicht erreicht', skipped_prediction: 'ohne Vorhersage' };
-const SOURCE = { deterministic: 'regelbasiert', unjudged: 'nicht bewertet', self_report: 'Selbstauskunft', agent_judgement: 'Sprachmodell außerhalb von Mastery' };
+const RESULT = { pass: 'stimmt', fail: 'stimmt nicht', not_tested: 'nicht geprüft', correct: 'richtig', incorrect: 'nicht richtig', partial: 'teilweise', invalid: 'nicht lesbar', unverified: 'unbewertet (Freitext)', wrong: 'falsch', met: 'erreicht', not_met: 'nicht erreicht', skipped_prediction: 'ohne Vorhersage' };
+const SOURCE = { deterministic: 'regelbasiert', unjudged: 'nicht bewertet', self_report: 'Selbstauskunft', agent_judgement: 'Sprachmodell außerhalb von Mastery', human_rubric: 'Mensch' };
 const ROLE = { practice: 'Übung', evidence: 'Nachweisaufgabe', retest: 'spätere Prüfung' };
 const TQ = { date_only: 'nur Datum bekannt', invalid: 'Zeitangabe unlesbar', missing: 'ohne Zeitangabe', future: 'Zeit liegt in der Zukunft – nicht gewertet' };
 const NOT_GENERAL = 'Gezählt werden beobachtete Handlungen in diesem Browser. Lernwirkung ist nicht gemessen (NOT_RUN); was Sie außerhalb von Mastery können, sieht Mastery nicht.';
@@ -186,7 +186,7 @@ const WHY = {
 };
 let LEDGER = null, PROGRESS = null, TL_FILTER = { course: '', unit: '', product: '' }, TL_LIMIT = 100;
 function ledgerNow(lib) {
-  const storage = { [TKEY]: readJSON(TKEY), [PKEY]: readJSON(PKEY), [MKEY]: readJSON(MKEY), [LKEY]: readJSON(LKEY) };
+  const storage = { [TKEY]: readJSON(TKEY), [PKEY]: readJSON(PKEY), [MKEY]: readJSON(MKEY), [LKEY]: readJSON(LKEY), 'em-submission-v1': window.MasterySubmit ? window.MasterySubmit.store() : null };
   LEDGER = window.MasteryLedger.buildLedger(storage, lib); PROGRESS = window.MasteryLedger.summarize(LEDGER, lib);
   return [LEDGER, PROGRESS];
 }
@@ -227,7 +227,8 @@ const unitHead = u => u.course ? 'Kurs ' + u.course.title + ' · Kapitel ' + u.c
 
 function storesCard(led) {
   const box = whyBox(), NAMES = { 'em-tutor-v1': ['Übungsstrecken', 'Versuche, Hinweise, Lösungen, Tutor-Briefe, geführte Hilfen je Übungsstrecke'], 'em-practice-v1': ['Interaktiv (Explorable)', 'Entscheidungsprotokoll mit Prüfergebnis und datensparsames Aktionsprotokoll (Export em-practice-evidence-v1)'],
-    'em-motion-v1': ['Mastery Motion', 'Vorhersagen, Aufdecken, Regler-Aufträge'], 'em-learn-v2': ['Kapitel-App', 'Lernhandlungen der älteren Kapitel-App, falls unter dieser Adresse genutzt'] };
+    'em-motion-v1': ['Mastery Motion', 'Vorhersagen, Aufdecken, Regler-Aufträge'], 'em-learn-v2': ['Kapitel-App', 'Lernhandlungen der älteren Kapitel-App, falls unter dieser Adresse genutzt'],
+    'em-submission-v1': ['Abgaben', 'Lösung abgeben: Versuch, Abgabe, Zahlenprüfung, Selbsteinschätzung, eingefügte Rückmeldung – vom lokalen Server in ~/Mastery/submissions gespeichert, nie Kompetenznachweis'] };
   const byStore = s => led.events.filter(e => e.store === s.store).map(e => e.id);
   return el('div', { class: 'm-card', id: 'sources' }, el('h2', { class: 'm-h2' }, 'Woher kommen die Daten?'),
     el('p', {}, 'Mastery speichert jede Lernhandlung dort, wo sie passiert – getrennt nach Produkt, alle im Browser dieser Adresse. Diese Seite liest alle Speicher, ändert keinen und führt sie zu einem Verlauf zusammen (Lernstand-Register ', el('code', {}, led.schema), '). Jede Zahl ist anklickbar: „Woher?“ nennt Regel, Einträge und was sie nicht misst.'),
@@ -549,7 +550,7 @@ function viewCourses() {
 }
 function loadCourses() { return fetch('api/courses', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(j => { COURSES = j.courses; COURSE_ERR = null; }).catch(e => { COURSES = []; COURSE_ERR = e.message; }); }
 function reload(hash) {
-  return Promise.all([fetch('library.json', { cache: 'no-store' }).then(r => r.json()).then(async lib => { for (const u of lib.units) for (const tr of u.tracks) tr.data = await fetch(tr.json, { cache: 'no-store' }).then(r => r.json()); LIB = lib; }), loadCourses()])
+  return Promise.all([fetch('library.json', { cache: 'no-store' }).then(r => r.json()).then(async lib => { for (const u of lib.units) for (const tr of u.tracks) tr.data = await fetch(tr.json, { cache: 'no-store' }).then(r => r.json()); LIB = lib; }), loadCourses(), window.MasterySubmit ? window.MasterySubmit.load() : null])
     .then(() => { const y = window.scrollY; render(); if (hash && location.hash !== hash) location.hash = hash; window.scrollTo(0, y); });
 }
 
@@ -600,9 +601,12 @@ function viewBackup() {
 
 /* ------------------------------------------------------------ boot */
 let LIB = null;
-function route() { const id = (location.hash || '#start').slice(1); for (const v of app.querySelectorAll('.m-view')) v.hidden = v.id !== (['start', 'kurse', 'lernstand', 'tutor', 'sicherung'].includes(id) ? id : 'start');
+function route() { const id = (location.hash || '#start').slice(1); for (const v of app.querySelectorAll('.m-view')) v.hidden = v.id !== (['start', 'kurse', 'lernstand', 'tutor', 'abgabe', 'sicherung'].includes(id) ? id : 'start');
   for (const a of document.querySelectorAll('.m-nav a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + id ? 'page' : 'false'); }
-function render() { app.replaceChildren(viewStart(LIB), viewCourses(), viewProgress(LIB), viewTutor(LIB), viewBackup()); route(); app.dataset.ready = '1'; }
+function render() { app.replaceChildren(viewStart(LIB), viewCourses(), viewProgress(LIB), viewTutor(LIB), viewSubmit(), viewBackup()); route(); app.dataset.ready = '1'; }
+function viewSubmit() {   // "Lösung abgeben" lives in assets/mastery_submit.js; a change there refreshes the Lernstand view
+  return window.MasterySubmit ? window.MasterySubmit.view(LIB, { onChange: () => { const old = document.getElementById('lernstand'); if (old) { old.replaceWith(viewProgress(LIB)); route(); } } }) : el('section', { id: 'abgabe', class: 'm-view' });
+}
 window.addEventListener('hashchange', route);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && LIB) { render(); postState(document.getElementById('backup-status')); } });
 reload().then(() => postState(document.getElementById('backup-status'))).catch(e => { app.replaceChildren(el('p', { class: 'm-card' }, 'Bibliothek nicht lesbar (' + e.message + '). Bitte mit `mastery start` öffnen – nicht als Datei.')); });

@@ -1,12 +1,13 @@
 /* Mastery evidence ledger (mastery-ledger-v1) and progress summary (mastery-progress-v1). Pure functions, no DOM, no
    network, no score. Mirrors exam_mastery/mastery/ledger.py; tests require equal output for equal input.
-   Reads (never writes) the learner stores em-tutor-v1, em-practice-v1, em-motion-v1, em-learn-v2. State and evidence
+   Reads (never writes) the learner stores em-tutor-v1, em-practice-v1, em-motion-v1, em-learn-v2 and the server-kept
+   em-submission-v1 (written submissions; every layer timeline-only, never a state input). State and evidence
    basis per competency come from the tested policy runtime (EMT.kcStatus, EMT.kcEvidenceBasis in em_tutor.js). */
 (() => {
 'use strict';
 const EMT = window.EMT;
 const LEDGER_SCHEMA = 'mastery-ledger-v1', PROGRESS_SCHEMA = 'mastery-progress-v1', RULES = 'mastery-ledger-rules-v1';
-const STORES = ['em-tutor-v1', 'em-practice-v1', 'em-motion-v1', 'em-learn-v2'];
+const STORES = ['em-tutor-v1', 'em-practice-v1', 'em-motion-v1', 'em-learn-v2', 'em-submission-v1'];
 const HELP = ['hint', 'solution', 'tutor', 'guided', 'support'];          // policy.ASSIST_EVENTS
 const MIRROR = { attempt: 'attempt', hint: 'hint', solution_reveal: 'solution', tutor_brief: 'tutor', guided_help: 'guided' };
 const MIRROR_WINDOW_MS = 2000, FUTURE_SKEW_MS = 5 * 60000, GAP_MS = 20 * 3600000, HELP_WINDOW_MS = 20 * 3600000;
@@ -92,6 +93,46 @@ function assist(evs) {   // one pass; same rule as ledger._assist (policy.helped
     if (e.kind === 'help') { taskHelp.add(e.task); for (const k of new Set([e._task_kc, e.help_kc])) if (k !== null) kcLast.set(k, Math.max(kcLast.has(k) ? kcLast.get(k) : e._ms, e._ms)); continue; }
     const kc = e._task_kc, kcHelp = kc !== null && kcLast.has(kc) && e._ms - kcLast.get(kc) <= HELP_WINDOW_MS;
     e.assist = taskHelp.has(e.task) || kcHelp ? 'assisted' : 'unassisted';
+  }
+}
+const truthy = v => Array.isArray(v) ? v.length > 0 : v && typeof v === 'object' ? Object.keys(v).length > 0 : !!v;   // Python truthiness
+const SUBMISSION_NOTE = 'Abgabe: Dateien werden nicht gelesen – kein Kompetenznachweis, nur in der Zeitleiste';
+function submissionLayers(rec) {   // same slots, values and notes as ledger._submission_layers
+  const layers = dict(rec.layers);
+  const out = [[0, 'submission_start', 'attempt_start', rec.started_at, null, null, null, 'Versuch begonnen (Bewertungsschema und Musterlösung noch verborgen)']];
+  if (rec.status !== 'submitted') return out;
+  out.push([1, 'submission', 'submission', rec.submitted_at, null, null, 'unjudged', SUBMISSION_NOTE]);
+  out.push([2, 'solution_reveal', 'help', rec.revealed_at, 'solution', null, 'deterministic', 'Bewertungsschema und Musterlösung nach der Abgabe gezeigt – Hilfe für spätere Versuche']);
+  const mc = dict(layers.math_check);
+  if (truthy(mc.final_result) || truthy(mc.steps)) {
+    const st = mc.status;
+    out.push([3, 'math_check', 'check', rec.submitted_at, null, ['PASS', 'FAIL', 'NOT_TESTED'].includes(st) ? st.toLowerCase() : null, 'deterministic',
+      'nur eingetippte Zahlen und Schritte geprüft, Handschrift nicht gelesen – kein Kompetenznachweis']);
+  }
+  const sa = layers.self_assessment;
+  if (sa && typeof sa === 'object' && !Array.isArray(sa)) {
+    const ratings = list(sa.criteria).filter(c => c && typeof c === 'object' && !Array.isArray(c)).map(c => c.rating);
+    const result = ['not_met', 'partial', 'met'].find(r => ratings.includes(r)) || null;
+    out.push([4, 'self_assessment', 'self_rating', sa.at, null, result, 'self_report', 'Selbsteinschätzung je Kriterium – nicht geprüft, kein Kompetenznachweis']);
+  }
+  const mr = layers.model_review;
+  if (mr && typeof mr === 'object' && !Array.isArray(mr)) out.push([5, 'model_review', 'review', mr.at, null, 'unverified', 'agent_judgement', 'eingefügte Antwort eines Sprachmodells (FEEDBACK_UNVERIFIED) – kein Kompetenznachweis']);
+  const hr = layers.human_review;
+  if (hr && typeof hr === 'object' && !Array.isArray(hr)) out.push([6, 'human_review', 'review', hr.at, null, str(hr.result), 'human_rubric', 'Bewertung durch einen Menschen – zählt nicht für den Lernstand']);
+  return out;
+}
+function submissionAssist(events, submitted) {   // same rule as ledger._submission_assist (CD-9 across stores)
+  const helps = events.filter(e => e.kind === 'help' && (e.t_quality === 'exact' || e.t_quality === 'date_only'));
+  for (const sub of submitted) {
+    if (sub.t_quality !== 'exact' && sub.t_quality !== 'date_only') continue;
+    let assisted = false;
+    for (const h of helps) {
+      if (h._ms >= sub._ms) continue;
+      const sameTask = h.unit !== null && h.unit === sub.unit && h.task === sub.task;
+      const kcs = [h.competency, h._task_kc === undefined ? null : h._task_kc, h.help_kc].filter(k => k !== null);
+      if (sameTask || (kcs.some(k => sub._kcs.has(k)) && sub._ms - h._ms <= HELP_WINDOW_MS)) { assisted = true; break; }
+    }
+    sub.assist = assisted ? 'assisted' : 'unassisted';
   }
 }
 function markState(evs, scopeOk, T) {
@@ -204,6 +245,29 @@ function buildLedger(storage, catalog, now) {
       if (kind === 'attempt') ev.assist = helped.has(hk) ? 'assisted' : 'unassisted';
     });
     s.records = records.size;
+  }
+
+  const subs = storage['em-submission-v1'];
+  s = acc.store('em-submission-v1', isObj(subs));
+  if (isObj(subs)) {
+    const bySlug = {};
+    for (const u of (catalog || {}).units || []) if (!has(bySlug, u.slug)) bySlug[u.slug] = u;
+    const submitted = [];
+    for (const [key, rec] of sortedEntries(dict(subs.submissions))) {
+      s.records++;
+      if (!isObj(rec) || typeof rec.task !== 'string' || !isObj(rec.layers)) { acc.exclude('em-submission-v1', 'malformed'); continue; }
+      const u = typeof rec.unit === 'string' && has(bySlug, rec.unit) ? bySlug[rec.unit] : null;
+      const kcs = list(rec.competency_ids).filter(k => typeof k === 'string');
+      const w = u ? where(u) : { unit: str(rec.unit), course: str(rec.course), chapter: str(rec.chapter) };
+      const stale = !!u && rec.assessment_revision !== u.practice_store.assessment_revision;
+      for (const [i, typ, kind, t, help, result, source, note] of submissionLayers(rec)) {
+        const ev = acc.add(Object.assign({ store: 'em-submission-v1', record: key, list: 'layers', i, t, archived: stale, product: 'submission' }, w, {
+          task: rec.task, task_type: 'submission', competency: kcs.length ? kcs[0] : null, type: typ, kind, help, result, source,
+          role: roleOf(str(rec.task_role)), note }));
+        if (typ === 'submission') { ev._kcs = new Set(kcs); submitted.push(ev); }
+      }
+    }
+    submissionAssist(acc.events, submitted);
   }
 
   const order = Object.fromEntries(STORES.map((n, k) => [n, k]));

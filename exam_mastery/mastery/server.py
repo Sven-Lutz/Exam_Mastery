@@ -36,6 +36,8 @@ ALLOWED = re.compile(
 COURSE_GET = re.compile(r"^/api/courses(?:/([a-z0-9][a-z0-9-]{0,40}))?$")
 COURSE_POST = re.compile(r"^/api/(?:import|courses/([a-z0-9][a-z0-9-]{0,40})/(reimport|materialize|plan|author"
                          r"|chapters/([a-z0-9][a-z0-9-]{0,70})/(packet|build|feedback)))$")
+SUB_GET = re.compile(r"^/api/submissions(?:/(s\d{8}t\d{6}-[0-9a-f]{8})(?:/files/([0-9a-f]{64}(?:\.p1\.png|\.(?:pdf|png|jpg|heic))))?)?$")
+SUB_POST = re.compile(r"^/api/submissions(?:/(s\d{8}t\d{6}-[0-9a-f]{8})/(files|remove-file|submit|self-assessment|model-review))?$")
 CARD_VIEW = re.compile(r"/cards/([a-z0-9][a-z0-9-]{0,40})/([a-z0-9][a-z0-9-]{0,70})/(.*)")
 MAX_API_BYTES = 64_000
 MAX_ANKI_STATS_BYTES = 41_000_000   # base64 of an Anki export up to anki_stats.MAX_FILE_BYTES plus the JSON envelope
@@ -112,6 +114,8 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/anki-stats":
             from . import anki_stats
             return self._send(200, {"stats": anki_stats.load(self.server.root)})
+        if path == "/api/submissions/task" or SUB_GET.match(path):
+            return self._submissions_get(path)
         cards = CARD_VIEW.fullmatch(path)
         if cards:
             return self._cards(*cards.groups())
@@ -177,6 +181,11 @@ class Handler(BaseHTTPRequestHandler):
         if origin is not None and origin not in {"http://" + h for h in self._hosts()}:
             return self._send(403, {"error": "origin"})
         path = urlsplit(self.path).path
+        submission = SUB_POST.match(path)
+        if submission:
+            if not self.headers.get("Content-Type", "").startswith("application/json"):
+                return self._send(415, {"error": "json only"})
+            return self._submissions_post(*submission.groups())
         course = COURSE_POST.match(path)
         if path not in ("/api/state", "/api/anki-stats", "/api/anki-stats/forget") and not course:
             return self._send(404, {"error": "not found"})
@@ -198,6 +207,48 @@ class Handler(BaseHTTPRequestHandler):
         except (ValueError, MasteryError, UnicodeDecodeError) as exc:
             return self._send(400, {"error": str(exc)[:200]})
         return self._send(200, {"ok": True, "received_at": received})
+
+    def _submissions_get(self, path):
+        """Written-solution submissions (em-submission-v1): list, task view, detail, stored files."""
+        from urllib.parse import parse_qs
+        from . import submissions as S
+        root = self.server.root
+        try:
+            if path == "/api/submissions/task":
+                q = parse_qs(urlsplit(self.path).query)
+                return self._send(200, S.task_view(root, (q.get("unit") or [""])[0], (q.get("task") or [""])[0]))
+            sid, name = SUB_GET.match(path).groups()
+            if not sid:
+                return self._send(200, S.store(root))
+            if not name:
+                return self._send(200, S.detail(root, sid))
+            target, ctype = S.file_path(root, sid, name)
+            return self._send(200, target.read_bytes(), ctype,
+                              {"Content-Security-Policy": "default-src 'none'; sandbox", "Content-Disposition": "inline"})
+        except (MasteryError, OSError) as exc:
+            return self._send(404, {"error": str(exc)[:300]})
+
+    def _submissions_post(self, sid, action):
+        from . import submissions as S
+        try:
+            length = int(self.headers.get("Content-Length", "-1"))
+        except ValueError:
+            length = -1
+        if length < 0 or length > (S.MAX_UPLOAD_BODY if action == "files" else MAX_API_BYTES):
+            return self._send(413, {"error": f"Datei zu groß (höchstens {S.MAX_FILE_BYTES // 1_000_000} MB)."})
+        try:
+            body = json.loads(self.rfile.read(length).decode("utf-8") or "{}")
+            root = self.server.root
+            if sid is None:
+                return self._send(200, S.start(root, body))
+            handler = {"files": S.add_file, "remove-file": S.remove_file, "submit": S.submit,
+                       "self-assessment": S.self_assess, "model-review": S.model_review}[action]
+            handler(root, sid, body)
+            return self._send(200, S.detail(root, sid))
+        except (ValueError, MasteryError, UnicodeDecodeError) as exc:
+            return self._send(400, {"error": str(exc)[:400]})
+        except Exception as exc:  # report, never crash the server
+            return self._send(500, {"error": f"{type(exc).__name__}: {str(exc)[:300]}"})
 
     def _anki_stats_post(self, path):
         """Permission-gated Anki statistics: only an export file the learner chose, only after consent: true."""
