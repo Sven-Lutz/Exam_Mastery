@@ -1,5 +1,5 @@
 """Mastery V1 command line: start | build | status | export, and the course import: import | courses | course | plan |
-packet | build-chapter | quality | reimport. build-chapter and quality exit with 3 when the machine quality gates
+packet | build-chapter | quality | reimport | audio. build-chapter and quality exit with 3 when the machine quality gates
 (mastery-quality-v1) find a blocker, unless --allow-blockers. German user messages; no network beyond 127.0.0.1 (exception: `--materialize` asks
 iCloud to download the user's own placeholder files, with that explicit consent)."""
 from __future__ import annotations
@@ -154,6 +154,38 @@ def cmd_card_feedback(args):
     return 0
 
 
+def _audio_options(args):
+    return {k: v for k, v in (("command", args.tts_command), ("piper_binary", args.piper_binary)) if v}
+
+
+def _print_audio(r, port=DEFAULT_PORT):
+    for e in r["episodes"]:
+        if e["status"] == "SKIPPED":
+            print(f"  {e['format']}: übersprungen ({e['reason']})")
+        else:
+            audio = e.get("audio") or "kein Audio (nur Skript und Transkript)"
+            extra = f", {e['synthesized']} Segmente neu gesprochen" if e["status"] == "BUILT" else ""
+            print(f"  {e['slug']}: {'neu' if e['status'] == 'BUILT' else 'unverändert'}, {e['segments']} Segmente, "
+                  f"{audio}{extra}")
+    print(f"Sprachausgabe: {r['backend']}; neu gesprochen {r['synthesized_segments']}, aus dem Cache {r['reused_segments']}; "
+          "Modellaufrufe 0.")
+    print(f"Player: http://127.0.0.1:{port}/{r['url_path']}  (Datei: {r['player']})")
+    print("Hinweis: Zuhören ist kein Kompetenznachweis; der Player schreibt nichts in den Lernstand.")
+
+
+def cmd_audio(args):
+    from ..audio.chapter import chapter_audio
+    from ..audio.tts import TTSUnavailable
+    try:
+        r = chapter_audio(args.slug, args.chapter, args.home, formats=args.formats, backend=args.backend,
+                          voice=args.voice, rate=args.rate, options=_audio_options(args), log=print)
+    except TTSUnavailable as exc:
+        print(f"Mastery: Sprachausgabe nicht verfügbar – {exc}", file=sys.stderr)
+        return 2
+    _print_audio(r)
+    return 0
+
+
 def cmd_build_chapter(args):
     from .courses import build_chapter
     r = build_chapter(args.slug, args.chapter, args.home)
@@ -168,6 +200,13 @@ def cmd_build_chapter(args):
         print(f"  Neu gestempelt: {key}")
     for k, v in r["products"].items():
         print(f"  {k}: {v}")
+    if args.audio:      # only on explicit request; default backend 'none' writes scripts, transcripts and the player
+        print("Audio (auf Wunsch):")
+        code = cmd_audio(argparse.Namespace(slug=args.slug, chapter=args.chapter, home=args.home, formats=None,
+                                            backend=args.audio_backend, voice=args.voice, rate=args.rate,
+                                            tts_command=args.tts_command, piper_binary=args.piper_binary))
+        if code:
+            return code
     return _print_quality(r["quality"], args.allow_blockers)
 
 
@@ -292,6 +331,22 @@ def main(argv=None):
     bc.add_argument("chapter")
     bc.add_argument("--allow-blockers", action="store_true",
                     help="trotz Blockern der Qualitätsprüfung mit Exit-Code 0 enden (Bericht bleibt)")
+    bc.add_argument("--audio", action="store_true", help="danach auch Audio-Episoden und Player erzeugen (mastery audio)")
+    bc.add_argument("--audio-backend", default="none", choices=["none", "macos_say", "piper", "command"])
+    au_audio = sub.add_parser("audio", help="Audio-Episoden (Vorschau, Wiederholung, Fehlvorstellungen, mündliche "
+                                            "Prüfung) und Offline-Player eines Kapitels erzeugen; ohne Modellaufrufe")
+    au_audio.add_argument("slug")
+    au_audio.add_argument("chapter")
+    au_audio.add_argument("--format", dest="formats", action="append",
+                          choices=["preview", "recap", "misconceptions", "oral_exam", "authored"],
+                          help="nur dieses Format (mehrfach möglich; Standard: alle)")
+    au_audio.add_argument("--backend", default="none", choices=["none", "macos_say", "piper", "command"],
+                          help="Sprachausgabe (Standard none: nur Skript, Transkript, Kapitelmarken und Player)")
+    for parser_ in (au_audio, bc):
+        parser_.add_argument("--voice", help="Stimme (macos_say: z. B. Anna; piper: Pfad zum Stimmenmodell .onnx)")
+        parser_.add_argument("--rate", help="Sprechtempo (macos_say: Wörter/Minute; piper: length_scale)")
+        parser_.add_argument("--tts-command", help="Backend command: lokales Programm mit {text_file} und {output}")
+        parser_.add_argument("--piper-binary", help="Backend piper: Pfad zum piper-Programm")
     qc = sub.add_parser("quality", help="Qualitätsprüfung (mastery-quality-v1) eines Kapitels ohne Neubau")
     qc.add_argument("slug")
     qc.add_argument("chapter")
@@ -331,7 +386,8 @@ def main(argv=None):
         return {"start": cmd_start, "build": cmd_build, "status": cmd_status, "export": cmd_export,
                 "import": cmd_import, "courses": cmd_courses, "course": cmd_course, "plan": cmd_plan,
                 "card-feedback": cmd_card_feedback, "packet": cmd_packet, "build-chapter": cmd_build_chapter,
-                "reimport": cmd_reimport, "quality": cmd_quality, "author": cmd_author}[args.cmd](args)
+                "reimport": cmd_reimport, "quality": cmd_quality, "author": cmd_author,
+                "audio": cmd_audio}[args.cmd](args)
     except MasteryError as exc:
         print(f"Mastery: {exc}", file=sys.stderr)
         return 1

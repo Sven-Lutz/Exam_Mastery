@@ -32,7 +32,8 @@ ALLOWED = re.compile(
     r"|Interaktiv/index\.html"
     r"|tracks/[A-Za-z0-9_.-]+\.(?:html|json))"
     r"|courses/[a-z0-9][a-z0-9-]*/chapters/[a-z0-9][a-z0-9-]*/build/(?:Lehrbuch\.pdf|Arbeitsbuch\.pdf|Anki\.apkg"
-    r"|anki_report\.json|quality\.(?:html|json)|Interaktiv/index\.html|tracks/[A-Za-z0-9_.-]+\.(?:html|json)))$")
+    r"|anki_report\.json|quality\.(?:html|json)|Interaktiv/index\.html|tracks/[A-Za-z0-9_.-]+\.(?:html|json)"
+    r"|Audio/[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:html|js|css|json|md|vtt|wav|m4a)))$")
 COURSE_GET = re.compile(r"^/api/courses(?:/([a-z0-9][a-z0-9-]{0,40}))?$")
 COURSE_POST = re.compile(r"^/api/(?:import|courses/([a-z0-9][a-z0-9-]{0,40})/(reimport|materialize|plan|author"
                          r"|chapters/([a-z0-9][a-z0-9-]{0,70})/(packet|build|feedback)))$")
@@ -41,7 +42,8 @@ MAX_API_BYTES = 64_000
 MAX_ANKI_STATS_BYTES = 41_000_000   # base64 of an Anki export up to anki_stats.MAX_FILE_BYTES plus the JSON envelope
 TYPES = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".pdf": "application/pdf",
-         ".apkg": "application/octet-stream"}
+         ".apkg": "application/octet-stream", ".vtt": "text/vtt; charset=utf-8", ".md": "text/markdown; charset=utf-8",
+         ".wav": "audio/wav", ".m4a": "audio/mp4"}
 
 
 @contextmanager

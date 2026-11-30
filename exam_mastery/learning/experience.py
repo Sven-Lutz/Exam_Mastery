@@ -376,6 +376,13 @@ def validate(unit):
         from .guided import validate_lessons
         errors.extend("lessons: " + p for p in validate_lessons(unit, "unit"))
 
+    if "audio" in unit:   # optional authored audio episodes (exam_mastery/audio/authored.py); backward compatible
+        from ..audio.authored import validate_audio
+        errors.extend(validate_audio(unit, {
+            "claims": claim_ids, "competencies": skill_ids, "cards": {c.get("key") for c in cards},
+            "assessments": task_ids, "sources": source_ids, "teaching": teaching_ids,
+            "misconceptions": {m.get("id") for m in unit.get("misconceptions", []) or [] if isinstance(m, dict)}}))
+
     from .experience_misconceptions import validate_patterns
     errors.extend(validate_patterns(
         unit, skill_ids=skill_ids, claim_ids=claim_ids,
