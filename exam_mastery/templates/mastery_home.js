@@ -554,7 +554,7 @@ function reload(hash) {
 }
 
 /* ------------------------------------------------------------ backup: file export/import and local server copy */
-function snapshot() { return { schema: 'mastery-state-v1', saved_at: new Date().toISOString(), origin: location.origin, storage: { [TKEY]: readJSON(TKEY), [PKEY]: readJSON(PKEY), [MKEY]: readJSON(MKEY), [LKEY]: readJSON(LKEY) } }; }
+function snapshot() { const a = readJSON('em-audio-v1'); return { schema: 'mastery-state-v1', saved_at: new Date().toISOString(), origin: location.origin, storage: Object.assign({ [TKEY]: readJSON(TKEY), [PKEY]: readJSON(PKEY), [MKEY]: readJSON(MKEY), [LKEY]: readJSON(LKEY) }, a && a.schema === 1 ? { 'em-audio-v1': a } : {}) }; }
 /* File export: the raw stores (re-importable) plus the derived ledger and summary for reading; import ignores `derived`. */
 function exportFile() { const snap = snapshot(), led = window.MasteryLedger.buildLedger(snap.storage, LIB); return Object.assign(snap, { derived: { note: 'Abgeleitet aus storage, beim Import ignoriert und neu berechnet.', ledger: led, progress: window.MasteryLedger.summarize(led, LIB) } }); }
 function mergeState(o) {
@@ -576,6 +576,9 @@ function mergeState(o) {
     const key = e => [e.t, e.type, e.item || '', e.section || '', e.card || '', e.result || ''].join('|'), have = new Set(d.events.map(key));
     for (const e of l.events) if (e && typeof e === 'object' && typeof e.t === 'string' && typeof e.type === 'string' && Date.parse(e.t) <= Date.now() + 3e5 && !have.has(key(e))) { d.events.push(e); have.add(key(e)); n++; }
     d.events.sort((x, y) => x.t < y.t ? -1 : x.t > y.t ? 1 : 0); writeJSON(LKEY, d); }
+  const au = o.storage['em-audio-v1']; if (au && au.schema === 1 && au.episodes && typeof au.episodes === 'object') { const d = readJSON('em-audio-v1') || { schema: 1, episodes: {}, last: {} }; d.episodes = d.episodes || {};   /* playback positions only: newer wins, no evidence */
+    for (const [k, r] of Object.entries(au.episodes)) { const c = d.episodes[k]; if (r && typeof r.hash === 'string' && typeof r.position === 'number' && (!c || String(r.updated || '') > String(c.updated || ''))) d.episodes[k] = r; }
+    writeJSON('em-audio-v1', d); }
   return n;
 }
 function postState(msg) {

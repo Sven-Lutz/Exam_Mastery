@@ -31,7 +31,7 @@ LIBRARY_SCHEMA = "mastery-library-v1"
 STATE_SCHEMA = "mastery-state-v1"
 BACKUP_SCHEMA = "mastery-backup-v1"
 STORE_CONTEXT = "mastery"          # workbench storage namespace: localStorage em-tutor-v1, key "mastery|<track id>"
-STORAGE_KEYS = ("em-tutor-v1", "em-practice-v1", "em-motion-v1", "em-learn-v2")  # em-motion-v1: Mastery Motion predictions (no evidence); em-learn-v2: chapter app
+STORAGE_KEYS = ("em-tutor-v1", "em-practice-v1", "em-motion-v1", "em-learn-v2", "em-audio-v1")  # em-motion-v1: Mastery Motion predictions (no evidence); em-learn-v2: chapter app; em-audio-v1: audio playback positions (never evidence)
 MOTION_EVENTS = {"predict", "reveal", "task_attempt"}
 MAX_STATE_BYTES = 4_000_000
 MAX_EVENTS = 20_000
@@ -448,6 +448,21 @@ def validate_state(obj):
         if not isinstance(learn, dict) or learn.get("schema") != 2:
             raise MasteryError("em-learn-v2: invalid")
         _check_events(learn.get("events", []), "em-learn-v2")
+    audio = storage.get("em-audio-v1")   # playback positions only; no events, never read by the ledger
+    if audio is not None:
+        if (not isinstance(audio, dict) or audio.get("schema") != 1 or set(audio) - {"schema", "episodes", "last"}
+                or not isinstance(audio.get("episodes", {}), dict) or not isinstance(audio.get("last", {}), dict)
+                or len(audio.get("episodes", {})) > 2000 or len(audio.get("last", {})) > 2000):
+            raise MasteryError("em-audio-v1: invalid")
+        for key, rec in audio.get("episodes", {}).items():
+            pos = rec.get("position") if isinstance(rec, dict) else None
+            if (not isinstance(rec, dict) or set(rec) - {"hash", "position", "updated"} or len(key) > 200
+                    or not isinstance(rec.get("hash"), str) or len(rec["hash"]) > 128
+                    or type(pos) not in (int, float) or not 0 <= pos <= 1e6
+                    or not isinstance(rec.get("updated", ""), str) or len(rec.get("updated", "")) > 40):
+                raise MasteryError("em-audio-v1: invalid playback record")
+        if any(not isinstance(v, str) or len(v) > 100 for v in audio.get("last", {}).values()):
+            raise MasteryError("em-audio-v1: invalid last episode")
     return obj
 
 

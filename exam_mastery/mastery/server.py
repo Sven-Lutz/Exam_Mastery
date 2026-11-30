@@ -32,7 +32,8 @@ ALLOWED = re.compile(
     r"|Interaktiv/index\.html"
     r"|tracks/[A-Za-z0-9_.-]+\.(?:html|json))"
     r"|courses/[a-z0-9][a-z0-9-]*/chapters/[a-z0-9][a-z0-9-]*/build/(?:Lehrbuch\.pdf|Arbeitsbuch\.pdf|Anki\.apkg"
-    r"|anki_report\.json|quality\.(?:html|json)|Interaktiv/index\.html|tracks/[A-Za-z0-9_.-]+\.(?:html|json)))$")
+    r"|anki_report\.json|quality\.(?:html|json)|Interaktiv/index\.html|tracks/[A-Za-z0-9_.-]+\.(?:html|json)"
+    r"|Audio/[A-Za-z0-9_][A-Za-z0-9_.-]*\.(?:html|js|css|json|md|vtt|wav|m4a)))$")
 COURSE_GET = re.compile(r"^/api/courses(?:/([a-z0-9][a-z0-9-]{0,40}))?$")
 COURSE_POST = re.compile(r"^/api/(?:import|courses/([a-z0-9][a-z0-9-]{0,40})/(reimport|materialize|plan|author"
                          r"|chapters/([a-z0-9][a-z0-9-]{0,70})/(packet|build|feedback)))$")
@@ -41,7 +42,8 @@ MAX_API_BYTES = 64_000
 MAX_ANKI_STATS_BYTES = 41_000_000   # base64 of an Anki export up to anki_stats.MAX_FILE_BYTES plus the JSON envelope
 TYPES = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".pdf": "application/pdf",
-         ".apkg": "application/octet-stream"}
+         ".apkg": "application/octet-stream", ".vtt": "text/vtt; charset=utf-8", ".md": "text/markdown; charset=utf-8",
+         ".wav": "audio/wav", ".m4a": "audio/mp4"}
 
 
 @contextmanager
@@ -136,6 +138,26 @@ class Handler(BaseHTTPRequestHandler):
                 stream, length = stack.enter_context(_open_product(self.server.root, target))
             except OSError:
                 return self._send(404, {"error": "not found"})
+            if ctype.startswith("audio/"):   # media seeking (and Safari playback at all) needs single byte ranges
+                extra["Accept-Ranges"] = "bytes"
+                wanted = re.fullmatch(r"bytes=(\d*)-(\d*)", self.headers.get("Range", "").strip())
+                if wanted and (wanted[1] or wanted[2]):
+                    first = int(wanted[1]) if wanted[1] else max(0, length - int(wanted[2]))
+                    last = min(length - 1, int(wanted[2])) if wanted[1] and wanted[2] else length - 1
+                    if first > last or first >= length:
+                        return self._send(416, b"", "text/plain", {"Content-Range": f"bytes */{length}"})
+                    extra["Content-Range"] = f"bytes {first}-{last}/{length}"
+                    self._headers(206, last - first + 1, ctype, extra)
+                    if self.command != "HEAD":
+                        stream.seek(first)
+                        remaining = last - first + 1
+                        while remaining > 0:
+                            block = stream.read(min(1 << 16, remaining))
+                            if not block:
+                                break
+                            self.wfile.write(block)
+                            remaining -= len(block)
+                    return None
             self._headers(200, length, ctype, extra)
             if self.command != "HEAD":
                 shutil.copyfileobj(stream, self.wfile)
