@@ -98,11 +98,12 @@ def test_audio_player_pause_reveal_chapters_and_position(tmp_path):
             pg.keyboard.press("l")
             assert pg.evaluate("document.querySelector('audio').currentTime") == pytest.approx(
                 min(duration, max(0, t1 - 10) + 10), abs=0.3)
-            t1 = pg.evaluate("document.querySelector('audio').currentTime")
             starts = [float(b) for b in pg.eval_on_selector_all(".au-ch", "bs => bs.map(b => b.dataset.start)")]
+            pg.eval_on_selector(".au-pos", "e => { e.value = '0'; e.dispatchEvent(new Event('input')); }")
+            pg.focus(".au-h1")
             pg.keyboard.press("n")
             now = pg.evaluate("document.querySelector('audio').currentTime")
-            assert now == pytest.approx(min(s for s in starts if s > t1 + 0.5), abs=0.3)
+            assert now == pytest.approx(starts[1], abs=0.3) and starts[1] > 0.5
 
             # position persists per episode, bound to the content hash; reload resumes there
             store = json.loads(pg.evaluate("localStorage.getItem('em-audio-v1')"))
