@@ -111,7 +111,8 @@ class Submissions(unittest.TestCase):
         rec = S.add_file(self.home, sid, {"filename": "IMG_0001.HEIC", "mime": "", "data_base64": b64(HEIC)})
         self.assertEqual(rec["files"][2]["mime"], "image/heic")
         jpeg = b"\xff\xd8\xff\xe0" + b"\x00" * 32
-        self.assertEqual(S.add_file(self.home, sid, {"filename": "scan.jpg", "mime": "image/jpeg", "data_base64": b64(jpeg)})["files"][3]["ext"], "jpg")
+        rec = S.add_file(self.home, sid, {"filename": "scan.jpg", "mime": "image/jpeg", "data_base64": b64(jpeg)})
+        self.assertEqual(rec["files"][3]["ext"], "jpg")
         bad = [({"filename": "x.txt", "mime": "text/plain", "data_base64": b64(b"hello")}, "Nur PDF"),
                ({"filename": "x.pdf", "mime": "application/pdf", "data_base64": b64(png_bytes(shade=1))}, "passt nicht"),
                ({"filename": "x.svg", "mime": "image/svg+xml", "data_base64": b64(png_bytes(shade=2))}, "passt nicht"),
