@@ -92,10 +92,13 @@ def test_audio_player_pause_reveal_chapters_and_position(tmp_path):
             pg.keyboard.press("Space")
             pg.wait_for_function("() => document.querySelector('audio').paused")
             t1 = pg.evaluate("document.querySelector('audio').currentTime")
-            pg.keyboard.press("l")
-            assert pg.evaluate("document.querySelector('audio').currentTime") == pytest.approx(t1 + 10, abs=0.3)
+            duration = pg.evaluate("document.querySelector('audio').duration")
             pg.keyboard.press("j")
-            assert pg.evaluate("document.querySelector('audio').currentTime") == pytest.approx(t1, abs=0.3)
+            assert pg.evaluate("document.querySelector('audio').currentTime") == pytest.approx(max(0, t1 - 10), abs=0.3)
+            pg.keyboard.press("l")
+            assert pg.evaluate("document.querySelector('audio').currentTime") == pytest.approx(
+                min(duration, max(0, t1 - 10) + 10), abs=0.3)
+            t1 = pg.evaluate("document.querySelector('audio').currentTime")
             starts = [float(b) for b in pg.eval_on_selector_all(".au-ch", "bs => bs.map(b => b.dataset.start)")]
             pg.keyboard.press("n")
             now = pg.evaluate("document.querySelector('audio').currentTime")
