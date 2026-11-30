@@ -40,7 +40,34 @@ Checkouts, sonst `python3` (benötigt die Engine-Abhängigkeiten inkl. Node-Math
 Paket zu schreiben. **Port:** Der Browser speichert den Lernstand pro Adresse. Ein anderer Port (`--port`) zeigt einen
 anderen, meist leeren Lernstand; Wechsel über *Sicherung → exportieren/importieren*.
 
-## 2. Täglicher Ablauf
+## 2a. Lernraum (ersetzt die Startseite, 2026-11-30)
+
+`#start` heißt jetzt **Lernraum** (Route unverändert). Er ist durchgehend: kein Tagesziel, keine Quote, kein Zurücksetzen
+um Mitternacht. Inhalt, alles aus dem Lernstand-Register (`mastery_ledger.js`) dieses Browsers:
+
+- **Weiter, wo Sie aufgehört haben:** *alle* begonnenen, noch nicht ohne Hilfe gelösten Aufgaben (Übungsstrecke,
+  Interaktiv, Motion-Szene ohne erreichten Auftrag), neueste zuerst. Die Liste hängt nicht von der Uhrzeit ab.
+- **Beobachtete Lücken:** Kompetenzen im Zustand „begonnen“ oder „mit Hilfe gelöst“, mit dem letzten Versuch und der
+  letzten Fehlerkategorie als Beobachtung.
+- **Empfehlung je Lernmodus** mit „Warum?“ (Modus, Begründung, Regel, Engine-Regel) und immer sichtbarem „Selbst
+  wählen“ (jede Aufgabe, Übungsstrecke, jedes Produkt). Modi: **Adaptiv** (Standard, Regeln `M1`–`M3` wie oben),
+  **Freies Lernen** (`F0`: kein Vorschlag, nur Aufzeichnung), **Prüfungsvorbereitung** (`P1` fällige spätere Prüfung
+  inkl. `RETEST_DUE`, `P2` noch nicht bearbeitete Transfer-/Kontrastaufgabe bzw. offene Übungsstrecke, `P3`
+  Arbeitsbuch unter Prüfungsbedingungen – eine Probeklausur gibt es in der Einheit nicht; Kurse mit dem nächsten
+  Prüfungstermin zuerst).
+- **Prüfungen und Ziele:** je Kurs optional Prüfungstermin, Format, Ziel (`course.json` `goal`, bearbeitbar unter
+  *Kurse*, `POST /api/courses/<slug>/goal`), angezeigt mit verbleibenden Tagen. Daraus folgt keine Tagesquote.
+- **Anki:** fällig / überfällig / später aus dem freigegebenen Export (`anki_stats.py` liest `cards.queue/due/odue`
+  und `col.crt` nur lesend; Stand des Exports), beschriftet als Planungsdaten, kein Kompetenznachweis.
+- **Nachweise vorhanden/fehlend** je Kurs bzw. Einheit nach Stufen (geöffnet, Anki-Abruf, mit Hilfe, selbstständig,
+  später selbstständig, Transfer, ungeprüfte Urteile); „fehlt“ nur bei Kompetenznachweisen.
+
+Ansicht: Darstellung automatisch/hell/dunkel, **Fokus** (blendet Navigation und Nebenspalten aus), Sprunglink, beim
+Routenwechsel Fokus auf die Überschrift und passender Seitentitel; Schriften lokal (`assets/fonts`, `mastery_fonts.css`).
+Modus, Darstellung und Fokus liegen in `em-home-v1` (Teil der Sicherung, kein Nachweis). Tests:
+`tests/test_mastery_study_space.py`.
+
+## 2. Ablauf (Stand V1)
 
 1. `bin/mastery` – die Startseite öffnet sich.
 2. **Weiter, wo Sie aufgehört haben:** letzte Lernhandlung (Übungsstrecke oder Explorable) mit Direktlink.
@@ -120,7 +147,7 @@ siehe `docs/COURSE_IMPORT.md`.
    oben, Aufgabe, Ihre Versuche, *keine* Musterlösung.
 7. Interaktiv: eine Übungsaufgabe unten frei beantworten, Hinweis und Musterlösung öffnen, dann die Seite neu laden.
    Erwartet: Versuch, Hinweis und „Musterlösung eingesehen“ sind wiederhergestellt.
-8. Startseite → **Lernstand**: Sigmoid-Ableitung „heute ohne Hilfe gelöst / selbst erzeugte Lösung geprüft“,
+8. Startseite → **Lernstand**: Sigmoid-Ableitung „ohne Hilfe gelöst (noch kein späterer Nachweis) / selbst erzeugte Lösung geprüft“,
    Kettenregel „mit Hilfe gelöst“, Explorable-Aufgabe als Freitext (unbewertet) gezählt; kein Prozentwert.
 9. **Sicherung**: „Am lokalen Server gesichert“ erscheint; im Terminal `bin/mastery export` schreibt eine Datei.
 10. `Anki.apkg` in ein **Test-Profil** von Anki importieren (Datei → Importieren, Voreinstellungen lassen); 16 Notizen
