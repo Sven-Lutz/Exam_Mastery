@@ -5,7 +5,7 @@ shows a different (empty) learner state. POST /api/state accepts a size-limited,
 browser state as a backup into MASTERY_HOME/state; requests from other hosts or origins are refused (DNS rebinding,
 cross-site POST).
 
-Course import (wizard): GET /api/courses[/<slug>] and POST /api/import, /api/courses/<slug>/{reimport,materialize,plan,author},
+Course import (wizard): GET /api/courses[/<slug>] and POST /api/import, /api/courses/<slug>/{reimport,materialize,plan,goal,author},
 /api/courses/<slug>/chapters/<id>/{packet,build}. Import accepts only absolute folders strictly inside the user's home
 folder, outside the repository and the library; source folders are only read. Operations run one at a time.
 """
@@ -28,20 +28,21 @@ from . import TEMPLATES, MAX_STATE_BYTES, MasteryError, state_meta, store_state
 
 ALLOWED = re.compile(
     r"^/(index\.html|library\.json|assets/[A-Za-z0-9_.-]+\.(?:css|js)|motion/[a-z0-9][a-z0-9-]{0,60}\.html"
+    r"|assets/fonts/[a-z0-9-]+\.woff2"
     r"|units/[a-z0-9][a-z0-9-]*/(?:Lehrbuch\.pdf|Arbeitsbuch\.pdf|Anki\.apkg|anki_report\.json|quality\.(?:html|json)"
     r"|Interaktiv/index\.html"
     r"|tracks/[A-Za-z0-9_.-]+\.(?:html|json))"
     r"|courses/[a-z0-9][a-z0-9-]*/chapters/[a-z0-9][a-z0-9-]*/build/(?:Lehrbuch\.pdf|Arbeitsbuch\.pdf|Anki\.apkg"
     r"|anki_report\.json|quality\.(?:html|json)|Interaktiv/index\.html|tracks/[A-Za-z0-9_.-]+\.(?:html|json)))$")
 COURSE_GET = re.compile(r"^/api/courses(?:/([a-z0-9][a-z0-9-]{0,40}))?$")
-COURSE_POST = re.compile(r"^/api/(?:import|courses/([a-z0-9][a-z0-9-]{0,40})/(reimport|materialize|plan|author"
+COURSE_POST = re.compile(r"^/api/(?:import|courses/([a-z0-9][a-z0-9-]{0,40})/(reimport|materialize|plan|goal|author"
                          r"|chapters/([a-z0-9][a-z0-9-]{0,70})/(packet|build|feedback)))$")
 CARD_VIEW = re.compile(r"/cards/([a-z0-9][a-z0-9-]{0,40})/([a-z0-9][a-z0-9-]{0,70})/(.*)")
 MAX_API_BYTES = 64_000
 MAX_ANKI_STATS_BYTES = 41_000_000   # base64 of an Anki export up to anki_stats.MAX_FILE_BYTES plus the JSON envelope
 TYPES = {".html": "text/html; charset=utf-8", ".json": "application/json; charset=utf-8",
          ".css": "text/css; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".pdf": "application/pdf",
-         ".apkg": "application/octet-stream"}
+         ".apkg": "application/octet-stream", ".woff2": "font/woff2"}
 
 
 @contextmanager
@@ -262,6 +263,10 @@ class Handler(BaseHTTPRequestHandler):
                     return self._send(200, C.reimport(slug, root, materialize_files=True, log=log))
                 if action == "plan":
                     return self._send(200, C.set_overrides(slug, body.get("overrides") or {}, root))
+                if action == "goal":   # learner's exam date / format / target: information only, no quotas
+                    if set(body) != {"goal"}:
+                        raise MasteryError("Erwartet: {goal: {exam_date?, exam_format?, target?}}")
+                    return self._send(200, C.set_goal(slug, body["goal"], root))
                 if action == "author":
                     return self._send(200, self._author(slug, body, root))
                 if chapter_action == "feedback":

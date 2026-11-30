@@ -24,6 +24,7 @@ import subprocess
 import time
 import unicodedata
 from collections import Counter
+from datetime import datetime as _dt
 from pathlib import Path
 
 from . import (REPO, SLUG, SPEC_SCHEMA, MasteryError, _check_entry, _inside_engine_checkout, _read_json,
@@ -1190,6 +1191,47 @@ def set_overrides(slug, overrides, home=None):
     return summary(cdir, course)
 
 
+GOAL_FIELDS = {"exam_date": 10, "exam_format": 120, "target": 200}
+DATE = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def validate_goal(obj):
+    """Optional course goal (course.json 'goal'): exam date (YYYY-MM-DD), exam format, target - each optional text.
+    Information for the learner only: Mastery derives no daily quota, reminder or schedule from it."""
+    if not isinstance(obj, dict) or set(obj) - set(GOAL_FIELDS):
+        raise MasteryError("Ziel: {exam_date?, exam_format?, target?} erwartet")
+    clean = {}
+    for key, limit in GOAL_FIELDS.items():
+        value = obj.get(key)
+        if value is None or value == "":
+            continue
+        if not isinstance(value, str) or len(value.strip()) > limit or any(ch in value for ch in "\r\n"):
+            raise MasteryError(f"{key}: einzeiliger Text bis {limit} Zeichen")
+        value = value.strip()
+        if key == "exam_date":
+            if not DATE.match(value):
+                raise MasteryError("exam_date: Datum im Format JJJJ-MM-TT")
+            try:
+                _dt.strptime(value, "%Y-%m-%d")
+            except ValueError as exc:
+                raise MasteryError("exam_date: kein gültiges Datum") from exc
+        if value:
+            clean[key] = value
+    return clean
+
+
+def set_goal(slug, goal, home=None):
+    """Store (or clear, with an empty object) the learner's course goal; returns the course summary."""
+    cdir, course = load_course(slug, home)
+    clean = validate_goal(goal)
+    if clean:
+        course["goal"] = {**clean, "updated_at": now()}
+    else:
+        course.pop("goal", None)
+    _save(cdir, course)
+    return summary(cdir, course, home)
+
+
 def plan(slug, home=None):
     """Re-plan from the stored inventory and the user's edits in course.json (plan_overrides)."""
     cdir, course = load_course(slug, home)
@@ -1453,6 +1495,7 @@ def summary(cdir, course, home=None):
             for cid, st in course.get("chapter_state", {}).items() if st.get("render_warning")],
         "chapters": chapters,
         "plan_overrides": course.get("plan_overrides", {"chapters": {}}),
+        "goal": course.get("goal") if isinstance(course.get("goal"), dict) else None,
         "pipeline": list(STATUSES),
         "model_calls": 0,
         "authoring": _authoring_overview(cdir),

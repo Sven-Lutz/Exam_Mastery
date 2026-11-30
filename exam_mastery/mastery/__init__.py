@@ -31,7 +31,9 @@ LIBRARY_SCHEMA = "mastery-library-v1"
 STATE_SCHEMA = "mastery-state-v1"
 BACKUP_SCHEMA = "mastery-backup-v1"
 STORE_CONTEXT = "mastery"          # workbench storage namespace: localStorage em-tutor-v1, key "mastery|<track id>"
-STORAGE_KEYS = ("em-tutor-v1", "em-practice-v1", "em-motion-v1", "em-learn-v2")  # em-motion-v1: Mastery Motion predictions (no evidence); em-learn-v2: chapter app
+STORAGE_KEYS = ("em-tutor-v1", "em-practice-v1", "em-motion-v1", "em-learn-v2", "em-home-v1")  # em-motion-v1: Mastery Motion predictions (no evidence); em-learn-v2: chapter app; em-home-v1: Lernraum preferences (mode, theme, focus; no evidence)
+HOME_MODES = ("adaptive", "free", "exam")
+HOME_THEMES = ("auto", "light", "dark")
 MOTION_EVENTS = {"predict", "reveal", "task_attempt"}
 MAX_STATE_BYTES = 4_000_000
 MAX_EVENTS = 20_000
@@ -286,21 +288,49 @@ def _build_unit(root, item, log):
     }
 
 
+def _write_fonts(assets):
+    """Copy the local fontsource files (installed at build time, see typeset.NODE) next to the home and write
+    @font-face rules for the ones present. Offline: no font is ever fetched at runtime; missing files fall back to the
+    system stack in em_tokens.css."""
+    from ..typeset import FONTS, NODE
+    fonts = Path(assets) / "fonts"
+    fonts.mkdir(parents=True, exist_ok=True)
+    rules = []
+    for family, pkg, variants in FONTS:
+        for variant in variants:
+            src = NODE / "@fontsource" / pkg / "files" / f"{pkg}-latin-{variant}.woff2"
+            if not src.is_file():
+                continue
+            shutil.copyfile(src, fonts / src.name)
+            weight, style = variant.split("-")
+            rules.append(f"@font-face{{font-family:'{family}';font-style:{style};font-weight:{weight};font-display:swap;"
+                         f"src:url('fonts/{src.name}') format('woff2')}}")
+    (Path(assets) / "mastery_fonts.css").write_text(
+        "/* Local fontsource files (OFL), copied at build time; " + str(len(rules)) + " faces. */\n"
+        + "\n".join(rules) + "\n", encoding="utf-8")
+    return len(rules)
+
+
 def _write_shell(root):
     assets = Path(root) / "assets"
     assets.mkdir(parents=True, exist_ok=True)
     for name in ASSETS:
         shutil.copyfile(TEMPLATES / name, assets / name)
+    _write_fonts(assets)
     csp = ("default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self' data:; "
            "connect-src 'self'; base-uri 'none'; form-action 'none'")
     html = ('<!doctype html><html lang="de"><head><meta charset="utf-8">'
             '<meta name="viewport" content="width=device-width,initial-scale=1">'
             f'<meta http-equiv="Content-Security-Policy" content="{csp}"><meta name="referrer" content="no-referrer">'
-            '<title>Mastery</title><link rel="stylesheet" href="assets/em_tokens.css">'
+            '<title>Mastery</title><link rel="stylesheet" href="assets/mastery_fonts.css">'
+            '<link rel="stylesheet" href="assets/em_tokens.css">'
             '<link rel="stylesheet" href="assets/mastery_home.css"></head><body>'
+            '<a class="m-skip" id="skip-link" href="#app">Zum Inhalt springen</a>'
             '<header class="m-top"><a class="m-brand" href="#start">Mastery</a><nav class="m-nav" aria-label="Bereiche">'
-            '<a href="#start">Start</a><a href="#kurse">Kurse</a><a href="#lernstand">Lernstand</a><a href="#tutor">Tutor</a>'
-            '<a href="#sicherung">Sicherung</a></nav></header>'
+            '<a href="#start">Lernraum</a><a href="#kurse">Kurse</a><a href="#lernstand">Lernstand</a><a href="#tutor">Tutor</a>'
+            '<a href="#sicherung">Sicherung</a></nav><div class="m-tools" role="group" aria-label="Ansicht">'
+            '<button type="button" class="m-tool" id="theme-toggle">Darstellung: automatisch</button>'
+            '<button type="button" class="m-tool" id="focus-toggle" aria-pressed="false">Fokus</button></div></header>'
             '<main id="app" class="m-shell"><noscript><p>Mastery braucht JavaScript. Die PDFs liegen im Ordner units/.</p>'
             '</noscript><p class="m-loading">Bibliothek wird geladen …</p></main>'
             '<script src="assets/em_tutor.js"></script><script src="assets/mastery_ledger.js"></script>'
@@ -347,7 +377,7 @@ def is_outdated(home=None):
     lib = _read_json(root / "library.json")
     if not lib or lib.get("schema") != LIBRARY_SCHEMA or not (root / "index.html").is_file():
         return True
-    if any(not (root / "assets" / a).is_file() for a in ASSETS):
+    if any(not (root / "assets" / a).is_file() for a in (*ASSETS, "mastery_fonts.css")):
         return True
     from ..motion.embed import ASSETS as MOTION_ASSETS
     if "motion_demos" not in lib or any(not (root / "assets" / a).is_file() for a in MOTION_ASSETS):
@@ -403,7 +433,7 @@ def _check_events(events, where):
 
 
 def validate_state(obj):
-    """Schema check of a browser state snapshot. Only the two known storage keys, only lists of event objects."""
+    """Schema check of a browser state snapshot. Only the known storage keys, only lists of event objects."""
     if not isinstance(obj, dict) or obj.get("schema") != STATE_SCHEMA or set(obj) - {"schema", "saved_at", "origin", "storage"}:
         raise MasteryError("Expected mastery-state-v1 with keys schema, saved_at, origin, storage")
     if not isinstance(obj.get("saved_at"), str) or len(obj["saved_at"]) > 40:
@@ -448,6 +478,14 @@ def validate_state(obj):
         if not isinstance(learn, dict) or learn.get("schema") != 2:
             raise MasteryError("em-learn-v2: invalid")
         _check_events(learn.get("events", []), "em-learn-v2")
+    home = storage.get("em-home-v1")
+    if home is not None:   # Lernraum preferences only: learning mode, theme, focus view. Never evidence.
+        if (not isinstance(home, dict) or home.get("schema") != 1
+                or set(home) - {"schema", "mode", "theme", "focus", "updated_at"}
+                or home.get("mode", "adaptive") not in HOME_MODES or home.get("theme", "auto") not in HOME_THEMES
+                or not isinstance(home.get("focus", False), bool)
+                or not isinstance(home.get("updated_at", ""), str) or len(home.get("updated_at", "")) > 40):
+            raise MasteryError("em-home-v1: invalid (schema 1; mode adaptive|free|exam; theme auto|light|dark; focus bool)")
     return obj
 
 
