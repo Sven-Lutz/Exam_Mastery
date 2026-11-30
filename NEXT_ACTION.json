@@ -8,12 +8,12 @@
     "all_previous_products": "HUMAN_REJECTED or HUMAN_REVIEW_PENDING (see docs/programme on ops/programme-control-20261127)",
     "learning_effect": "NOT_RUN"
   },
-  "state": "A consolidated; B: follow-up branches merged; D/E generic Entrepreneurship readiness in progress",
-  "next_action": "Roadmap D (generic, no private data): business subject profile, business interactives, business card types, synthetic Entrepreneurship unit, submission workflow, Study Space, audio modality. Then on the owner's Mac: mastery import <Entrepreneurship folder> and a one-chapter authoring pilot.",
+  "state": "A done; B: streams merged (business profile, interactives, rich Anki, Study Space, submissions, audio, R10) and tested (Linux: CI list green, unittest discover 1145 OK); D: real Entrepreneurship course imported locally (7 lectures + question catalogue), 7 chapters being authored/reviewed in English",
+  "next_action": "Merge English i18n engine branch; final consolidated build of the 7 real Entrepreneurship chapters (all four products + audio + Obsidian) in one private Mastery home; human review by the owner. Then roadmap F (RL, patent law).",
   "blockers": [
-    "Entrepreneurship, RL and patent-law course folders are not on the development machine (Windows); they live on the owner's Mac",
+    "Course material is on the development machine only under the private Mastery folder (never in git); RL and patent-law course folders not available here",
     "Reference decks Nederlands.apkg and DL4CV.apkg not available locally; not inspected",
-    "Newest RL pilot state (10 unpushed commits on feat/rl-engine-pilot) only on the owner's Mac"
+    "Newest RL pilot state (unpushed commits on feat/rl-engine-pilot) only on the owner's Mac"
   ],
   "open_decisions_for_owner": [
     "Merge consolidation/PR #50 into main",
@@ -21,5 +21,13 @@
     "Authorise a model-call budget for authoring the Entrepreneurship course (claude_code_cli subscription runs, --max-runs)",
     "Comment on #57/#58 that docs/ROADMAP.md supersedes their milestone lists"
   ],
-  "budget": {"paid_calls_authorised": 0, "note": "No paid API calls. Local development work uses the interactive Claude Code session only."}
+  "budget": {
+    "paid_calls_authorised": 0,
+    "note": "No paid API calls. Local development work uses the interactive Claude Code session only."
+  },
+  "owner_decisions_2026_11_30": [
+    "Entrepreneurship products completely in English (exam is English)",
+    "Write access granted; consolidation pushed as draft PR #68"
+  ],
+  "pr": 68
 }
