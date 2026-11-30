@@ -285,6 +285,8 @@ class StudySpaceEndToEnd(unittest.TestCase):
                 self.assertEqual(ev.locator('tr[data-level="retrieval"]').get_attribute("data-count"), "")   # no Anki data yet
                 self.assertEqual(ev.locator('tr[data-level="transfer"]').get_attribute("data-count"), "0")
                 self.assertIn("fehlt", ev.locator('tr[data-level="transfer"]').inner_text())
+                self.assertNotIn("fehlt", ev.locator('tr[data-level="consumed"]').inner_text())   # consumed content is never evidence
+                self.assertEqual(pg.locator('#choose a[data-choose="motion"]').first.inner_text().startswith("http"), False)
                 text = pg.inner_text("#start")
                 self.assertNotIn("%", text)
                 for word in ("Tagesziel", "Serie", "Streak", "heute", "Heute"):
@@ -439,9 +441,8 @@ class StudySpaceEndToEnd(unittest.TestCase):
                 pg.goto(self.base + "#start")
                 pg.reload(); pg.wait_for_selector('#app[data-ready="1"]')
                 pg.wait_for_timeout(300)
-                pg.screenshot(path=str(out / f"lernraum-{theme}-{width}.png"), full_page=width < 1000)
-                if width == 1440:
-                    pg.screenshot(path=str(out / f"lernraum-{theme}-{width}-full.png"), full_page=True)
+                pg.screenshot(path=str(out / f"lernraum-{theme}-{width}.png"))
+                pg.screenshot(path=str(out / f"lernraum-{theme}-{width}-full.png"), full_page=True)
         pg.set_viewport_size({"width": 1440, "height": 1000})
         pg.evaluate("() => { const p = JSON.parse(localStorage.getItem('em-home-v1')); p.theme = 'dark'; localStorage.setItem('em-home-v1', JSON.stringify(p)); }")
         pg.evaluate("s => fetch('api/courses/' + s + '/goal', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({goal: {}})})", self.slug)

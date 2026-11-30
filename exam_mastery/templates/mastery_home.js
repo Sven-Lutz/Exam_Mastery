@@ -239,6 +239,7 @@ const LEVELS = [
   ['delayed', 'später selbstständig richtig', 'Kompetenzen', 'Andere Aufgabe, ≥ 20 Stunden nach der ersten selbstständigen Lösung.'],
   ['transfer', 'Transfer selbstständig richtig', 'Kompetenzen', 'Transferaufgabe ohne Hilfe regelbasiert richtig.'],
   ['unverified', 'ungeprüfte Urteile', 'Einträge', 'Freitext, Selbsteinschätzung, Probeklausur-Selbstbewertung: nicht geprüft.']];
+const COMPETENCE_LEVELS = ['independent', 'delayed', 'transfer'];   // only missing competence evidence is flagged
 function evidenceByCourse(lib, led, prog, anki) {
   const idx = scopeIndex(lib), byId = Object.fromEntries(led.events.map(e => [e.id, e])), groups = [];
   for (const u of lib.units) {
@@ -343,7 +344,7 @@ function evidenceCard(groups) {
   return el('article', { class: 'm-card m-side-card', id: 'evidence', 'aria-labelledby': 'h-evidence' }, el('h2', { class: 'm-h3', id: 'h-evidence' }, 'Nachweise: vorhanden und fehlend'),
     groups.map(g => el('section', { class: 'm-ev', 'data-evidence-group': g.key }, el('h3', { class: 'm-h4' }, g.kind + ': ' + g.title),
       el('table', { class: 'm-evtable' }, el('caption', { class: 'ds-sr' }, 'Nachweisstufen für ' + g.title),
-        el('tbody', {}, LEVELS.map(([k, label, unit, note]) => { const v = g.counts[k], missing = v === 0;
+        el('tbody', {}, LEVELS.map(([k, label, unit, note]) => { const v = g.counts[k], missing = v === 0 && COMPETENCE_LEVELS.includes(k);
           return el('tr', { 'data-level': k, 'data-count': v === null ? '' : String(v), class: missing ? 'm-missing' : v === null ? 'm-unknown' : '' },
             el('th', { scope: 'row', title: note }, label), el('td', {}, v === null ? '–' : String(v), unit === 'Kompetenzen' && g.total ? el('small', {}, ' von ' + g.total) : el('small', {}, ' ' + unit)),
             el('td', {}, missing ? el('span', { class: 'm-miss' }, 'fehlt') : v === null ? el('small', {}, 'keine Daten') : '')); }))))),
@@ -360,7 +361,7 @@ function chooseCard(lib) {
         el('li', {}, el('a', { href: u.products.textbook, 'data-choose': 'textbook' }, 'Lehrbuch (PDF)'), ' · ', el('a', { href: u.products.workbook, 'data-choose': 'workbook' }, 'Arbeitsbuch (PDF)'))),
       el('details', { class: 'm-more' }, el('summary', {}, u.assessments.length + ' Aufgaben im Interaktiv'),
         el('ul', { class: 'm-choose-list' }, u.assessments.map(a => el('li', {}, el('a', { href: u.products.interactive + '#' + a.anchor, 'data-choose': 'task', 'data-task': a.id }, a.title), el('small', { class: 'm-note' }, ' ' + (ROLE_DE[a.role] || a.role))))))))),
-    (lib.motion_demos || []).length ? el('p', { class: 'm-choose-motion' }, el('span', { class: 'm-label' }, 'Mastery Motion: '), lib.motion_demos.map((d, i) => [i ? ' · ' : '', el('a', { href: d.href, 'data-choose': 'motion' }, d.title)])) : null);
+    (lib.motion_demos || []).length ? el('p', { class: 'm-choose-motion' }, el('span', { class: 'm-label' }, 'Mastery Motion: '), lib.motion_demos.flatMap((d, i) => [i ? ' · ' : '', el('a', { href: d.href, 'data-choose': 'motion' }, d.title)])) : null);
 }
 const ROLE_DE = { core: 'Kernaufgabe', transfer: 'Transfer', contrast: 'Kontrast', similar: 'ähnliche Aufgabe', retest: 'spätere Prüfung', practice: 'Übung' };
 function libraryCards(lib) {

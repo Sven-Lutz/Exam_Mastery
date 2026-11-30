@@ -194,3 +194,4 @@ h1[tabindex="-1"]:focus:not(:focus-visible){outline:none}
 @media (max-width:1000px){.m-space-grid{grid-template-columns:minmax(0,1fr)}.m-space-head{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:560px){.m-display{font-size:2rem}.m-space .m-card{padding:16px}.m-seg{display:flex}.m-seg-opt{flex:1 1 auto}.m-seg-opt span{width:100%;text-align:center;padding:8px 8px}
  .m-item{grid-template-columns:minmax(0,1fr)}.m-item-state{justify-self:start;text-align:left}.m-goal-grid{grid-template-columns:minmax(0,1fr)}.m-nav a{padding:6px 7px}}
+.m-side-card .m-h3{margin-top:0}
