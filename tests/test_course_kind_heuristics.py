@@ -24,3 +24,15 @@ def test_real_solution_and_exam_titles_still_recognised():
     assert classify_kind("x.pdf", ".pdf", _page("Klausur Wintersemester"), {}, None)[0] == "exam"
     assert classify_kind("exam_2023.pdf", ".pdf", _page("Questions"), {}, None)[0] == "exam"
     assert classify_kind("Loesungen_Blatt_1.pdf", ".pdf", _page(""), {}, None)[0] == "solution"
+
+
+def test_question_catalogue_is_exam_material():
+    assert classify_kind("Question Catalogue_Entrepreneurship.pdf", ".pdf", _page("Question Catalogue"), {}, None)[0] == "exam"
+    assert classify_kind("Fragenkatalog.pdf", ".pdf", _page(""), {}, None)[0] == "exam"
+
+
+def test_download_mangled_ampersand_in_titles():
+    from exam_mastery.mastery.courses import display_title
+    assert display_title("04 IP aamp; Technology Push") == "04 IP & Technology Push"
+    assert display_title("07 Business Planning &amp; Effectuation") == "07 Business Planning & Effectuation"
+    assert display_title("Lamp; Light") == "Lamp; Light"

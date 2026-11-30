@@ -58,7 +58,8 @@ PRODUCTS = {"textbook": "Lehrbuch.pdf", "workbook": "Arbeitsbuch.pdf", "anki": "
 SKIP_DIRS = {"__pycache__", ".ipynb_checkpoints", "node_modules", ".git", ".svn"}
 KIND_PATTERNS = [
     ("solution", r"musterl(ö|oe)sung|(^|[^a-zäöüß])l(ö|oe)sung|solution|answer[ _-]?key|(^|[^a-z])sol([^a-z]|$)"),  # not "Auflösung"
-    ("exam", r"klausur|pr(ü|ue)fung|(^|[^a-z])exams?([^a-z]|$)|midterm|final[ _-]?exam"),
+    ("exam", r"klausur|pr(ü|ue)fung|(^|[^a-z])exams?([^a-z]|$)|midterm|final[ _-]?exam"
+             r"|question[ _-]?catalog|fragenkatalog|question[ _-]?bank|fragensammlung"),
     ("exercise", r"(ü|ue)bung|exercise|(^|[^a-z])ex[ _-]?\d|aufgabe|(^|[^a-z])blatt|sheet|assignment|homework|tutori"),
     ("literature", r"literatur|paper|(^|[^a-z])book|(^|[^a-z])buch|reading|survey|article"),
     ("script", r"skript|script|lecture[ _-]?notes|vorlesungsnotizen"),
@@ -132,6 +133,7 @@ def _brctl_download(path):
 def display_title(stem):
     """'07_20-_20Graph_20Search' -> '07 - Graph Search'; 'MarkovChains' -> 'Markov Chains'."""
     t = re.sub(r"%20|_20(?=[A-Za-z0-9-])", " ", stem).replace("_", " ")
+    t = re.sub(r"(?:&|a)amp;|%26", "&", t)        # '&' mangled by a download ('IP &amp; Technology' -> 'IP aamp; ...')
     t = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", t)
     return re.sub(r"\s+", " ", t).strip(" -")
 
