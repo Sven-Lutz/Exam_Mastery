@@ -1,6 +1,6 @@
-# Learning-product acceptance contract (target; not yet implemented)
+# Learning-product acceptance contract
 
-**Status:** Requirement baseline. The legacy local engine and outputs have not yet been imported; no item here is a statement of current implementation.
+**Status:** Acceptance baseline subordinate to [`PRODUCT_CONTRACT.md`](PRODUCT_CONTRACT.md) (Constitution and binding decisions). The engine is imported; implementation status is tracked in [`ROADMAP.md`](ROADMAP.md). No item here is a statement of current implementation, and nothing is accepted until the owner says so.
 
 ## 1. Learning outcome
 
@@ -31,6 +31,10 @@ Trace claims to original course material versus external sources; cite real and 
 ## 6. Release mechanism
 
 A release needs successful relevant technical checks, academic spot-checks where applicable and explicit human acceptance of a representative complete learning experience. A critical correctness error forces FAIL regardless of numerical score. Current releases are `HUMAN_REJECTED`; they must not be silently changed to PASS.
+
+## 6a. Evidence levels and modalities
+
+Every learner record carries exactly one evidence level: consumed, retrieval (incl. Anki), assisted, independent immediate, independent delayed, transfer, or unverified judgement (self-assessment, model review, untranscribed handwriting). Only independent delayed and transfer evidence on new tasks can establish retention or mastery. Listening to audio, reading a page or watching an animation is *consumed*. A model's assessment of a handwritten submission is *unverified* until checked deterministically or by a human. Audio and other modalities pass the same gates as their source unit (correctness, sources, no answer leakage in recall prompts) and are acceptable only when they add an active learning function (retrieval pause, prediction, spoken self-explanation), not only playback.
 
 ## 7. Evaluation and efficiency
 

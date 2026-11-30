@@ -1,12 +1,14 @@
-# Agent instructions: Exam Mastery
+# Agent instructions: Mastery (formerly Exam Mastery)
 
-These are persistent project instructions for Claude Code and other coding agents. Read the repository implementation and actual course artifacts before claiming anything is working.
+These are persistent project instructions for Claude Code, Codex, Gemini and other agents. The **Mastery Constitution and all binding product decisions** are in `docs/PRODUCT_CONTRACT.md` (Part I is owner text: never edit it); the only roadmap is `docs/ROADMAP.md`. Read the repository implementation and actual course artifacts before claiming anything is working.
+
+Roles (owner decision 2026-11-30): Claude Code is lead developer (architecture, UI/UX, product, integration). Codex takes small, clearly bounded tasks and independent reviews. Gemini does independent scientific research and isolated audits. Coordinate through issues and separate branches/worktrees; never overwrite another agent's branch; no agent committees.
 
 ## Mission and priorities
 
 The objective is not document generation for its own sake. Produce **independently usable, book-quality, academically precise learning resources** and a real learning environment that develops deep understanding, independent transfer and long-term retention while preparing for top exam performance. No grade guarantee. A passing test suite is not an academic release.
 
-**Existing human acceptance: FAIL.** Previous NLP output was rejected, and no automation can promote that rejected version to an approved learning product.
+**Existing human acceptance: FAIL.** Previous NLP, RL and Attention outputs were rejected or are pending; no automation can promote them to an approved learning product. Reference courses: I Entrepreneurship (top priority), II Reinforcement Learning, III Patent law.
 
 Priorities: correctness and user learning > depth and representation > source provenance > interaction/UX > cost efficiency > automation breadth > quantity of output.
 
@@ -28,7 +30,8 @@ Priorities: correctness and user learning > depth and representation > source pr
 - Maintain one canonical implementation, clear module boundaries, reproducible builds and representative end-to-end tests. Do not claim tests ran if they did not.
 - GitHub is public. Do not commit raw lecture content, textbooks, learning records, secrets, logs or generated mass artifacts. Follow `docs/MIGRATION_AND_RETENTION.md`.
 - Work autonomously on routine decisions; do not ask users to approve each intermediate step. Stop for irreversible ambiguous deletion, unauthorized spending or human academic sign-off.
-- Prioritize a **real, independently learnable reference chapter** with strong visuals and mathematics over additional generic engine infrastructure.
+- Prioritize **real, independently learnable learning flows** (first: Entrepreneurship) over additional generic engine infrastructure; never special-case the engine for one course.
+- Reuse before rebuild: check the reference registries in `docs/research/` and existing modules before writing new ones.
 - Preserve previously rejected outputs as compact benchmark evidence, not as approved material.
 
 ## Required report when doing product work

@@ -1,5 +1,8 @@
 # Mastery V1 – lokale Lernumgebung
 
+> **Historical (2026-11-30):** superseded for planning by [`ROADMAP.md`](ROADMAP.md) and [`PRODUCT_CONTRACT.md`](PRODUCT_CONTRACT.md); kept as a record. Identifiers used in code (e.g. rule labels M1–M3) are unchanged.
+
+
 Stand 2026-11-27 · Auftrag: Issue #49 · Architektur H-AB (deterministischer Evidenzkern, Vorlagen als Daten, kein
 Laufzeit-Agent, kein Knowledge Tracing, kein eigener Scheduler, keine bezahlten Modellaufrufe).
 

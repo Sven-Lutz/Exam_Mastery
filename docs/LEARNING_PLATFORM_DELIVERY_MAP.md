@@ -1,5 +1,8 @@
 # Exam Mastery — capability delivery map (20 November 2026)
 
+> **Historical (2026-11-30):** superseded for planning by [`ROADMAP.md`](ROADMAP.md) and [`PRODUCT_CONTRACT.md`](PRODUCT_CONTRACT.md); kept as a record. Identifiers used in code (e.g. rule labels M1–M3) are unchanged.
+
+
 **Status: executable roadmap, NOT evidence of implementation.**
 This maps research and owner's decisions to actual engine capability, independent acceptance and first release gates. It supplements `docs/PRODUCT_CONTRACT.md` and `docs/TARGET_ARCHITECTURE.md`; it does not replace them or create an additional user-facing product.
 
