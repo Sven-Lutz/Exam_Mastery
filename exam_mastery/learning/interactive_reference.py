@@ -470,7 +470,7 @@ textarea { min-height:90px; }
 .bm-table caption, .stage figcaption { text-align:left; font-weight:700; font-size:.84rem; color:#c0d6f8; padding:.15rem 0 .3rem; }
 .bm-table th, .bm-table td { padding:.28rem .5rem; border-bottom:1px solid #2b3d58; text-align:left; white-space:nowrap; }
 .bm-table thead th { color:#c0d6f8; font-weight:650; }
-.bm-table tbody th { font-weight:600; }
+.bm-table tbody th { font-weight:600; white-space:normal; min-width:7.5rem; }
 .bm-table .num { text-align:right; }
 .bm-table tr.is-focus { background:#1f3a5c; } .bm-table tr.is-focus > th { box-shadow:inset 3px 0 #ffd166; }
 .bm-table .neg { color:#ffb3a7; }
