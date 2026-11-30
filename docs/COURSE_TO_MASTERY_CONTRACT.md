@@ -48,6 +48,36 @@ $MASTERY_HOME/library-spec.local.json   # gebaute Kapitel werden hier als privat
 4. **Interaktiv:** Explorable, in dem eine Steuergröße eine Gleichung und ein Bild gemeinsam verändert und eine Vorhersage vor dem Aufdecken verlangt wird (Prinzipien wie bei 3Blue1Brown/Mathigon, ohne deren Inhalte zu kopieren).
 5. **Kennzeichnung:** `HUMAN_REVIEW_PENDING`, nie selbst freigegeben. Lernwirkung `NOT_RUN`.
 
+### Fachprofil (formal / fallbasiert)
+
+Die Gates (`exam_mastery/mastery/quality.py`, `subject_profile`) leiten die Anforderungen aus den Angaben der Einheit
+ab, nie aus dem Kursnamen. Das optionale Feld `subject_profile` (`"formal"` | `"case_based"`) in `unit.json` hat
+Vorrang. Fehlt es, gilt `case_based`, wenn `knowledge_modes` nur Fallmodi (economic, legal_reasoning,
+clinical_reasoning, interpretative, practical, ggf. neben conceptual/procedural/experimental) und keinen formalen Modus
+(formal_reasoning, computational, spatial) nennt. Sonst gilt `formal`, das bisherige Verhalten. Der Bericht nennt das
+Profil und seine Grundlage (`quality.json` → `subject_profile`).
+
+| | formal | fallbasiert |
+|---|---|---|
+| Lernkette Schritt 4 (`TB-CHAIN`) | Herleitung/Beweis für prove, derive, calculate, explain | Herleitung/Beweis für prove, derive und für calculate mit Formelaussage; **Argumentationskette** für argue, evaluate, compare, design, classify, diagnose, interpret, subsume |
+| Interaktiv (`IA-SCENE`) | Mastery-Motion-Szene | Motion-Szene nur, wo ein mathematisches Modell sie hat; sonst eine substanzielle Interaktion `case_reasoning`, `scenario_decision`, `explorable_model` oder `simulation` |
+| `TB-FRAMEWORK` (schwer) | – | Kriterienschritt einer Argumentationskette belegt den Bezugsrahmen mit einer Kurs- oder Literaturquelle |
+| `WB-CASE` (schwer, heuristisch) | – | Fallaufgabe: Situation ≥ 30 Wörter, Auftrag, Musterantwort ≥ 40 Wörter, Rubrik ≥ 2 Kriterien |
+| `WB-ASSUMPTIONS` (leicht, heuristisch) | – | Empfehlende Musterlösung nennt Annahmen/Grenzen |
+
+`WB-FIND-ERROR` akzeptiert in beiden Profilen eine fehlerhafte Rechnung, einen fehlerhaften Beweis oder eine
+fehlerhafte Argumentation. Eine Argumentationskette steht als `teaching.<id>.derivation` mit `"kind": "argument"`; jeder
+Schritt trägt `phase`: `claim` (These), `criteria` (Kriterien/Bezugsrahmen), `application` (Anwendung auf den Fall),
+`conclusion` (Schluss/Empfehlung), `limits` (Grenzen/Gegenposition; alternativ ein Kasten `kind: "limit"`). Eine
+Literaturquelle, die nur als Abstract gelesen wurde, ist mit dem Locator „Abstract“ belegt (`TB-PROOF`). Juristische
+Subsumtion hat noch kein eigenes Profil; der Autorenauftrag bildet sie bis dahin auf die Argumentationskette ab.
+
+**Fach und Quellenregister.** `course.json` kann `subject` (Name eines Registers
+`exam_mastery/knowledge/subject/<subject>.json`) und `subject_profile` tragen, je Kapitel überschreibbar
+(`courses.set_subject`). Der Autorenauftrag (`authoring.build_prompt`) nennt dann die Quellen des Registers als
+zugelassene Literatur mit Lesestand (`access`) und erlaubter Verwendung (`use`) und wählt die Lernkette nach dem Profil.
+Ohne Einstellung bleibt der Auftrag wie bisher; bei Überarbeitung gilt das Profil der bisherigen Einheit.
+
 ### Numerische Aussagen in Musterlösungen
 
 Die Prüfung liest die **gedruckten Felder** `solution`, `solution_approach` sowie Aussage und Begründung jedes `solution_steps`-Paars. Für zuverlässig prüfbare Rechnungen jeweils eine Behauptung pro Zeile schreiben. Der JSON-Bericht `worked_coverage` nennt Aufgabe, Feld, Zeile und Ergebnis. Unverstandene Zeilen zählen als ungeprüfte Lösungsstellen; eine Zeile kann mehrere natürlichsprachliche Behauptungen enthalten.

@@ -26,6 +26,7 @@ import unicodedata
 from collections import Counter
 from pathlib import Path
 
+from ..learning.experience import SUBJECT_PROFILES
 from . import (REPO, SLUG, SPEC_SCHEMA, MasteryError, _check_entry, _inside_engine_checkout, _read_json,
                _write_json, now, resolve_home)
 
@@ -1200,6 +1201,53 @@ def plan(slug, home=None):
     return summary(cdir, course)
 
 
+# ------------------------------------------------------------------ subject (optional course/chapter setting)
+
+SUBJECT_DIR = Path(__file__).resolve().parents[1] / "knowledge" / "subject"
+
+
+def subject_registers():
+    """Names of the verified subject-source registers (exam_mastery/knowledge/subject/<name>.json)."""
+    return sorted(p.stem for p in SUBJECT_DIR.glob("*.json"))
+
+
+def subject_register(subject):
+    """The register em-subject-sources-v1 of a subject, or None. Only names from subject_registers() are read."""
+    if subject not in subject_registers():
+        return None
+    data = _read_json(SUBJECT_DIR / f"{subject}.json")
+    return data if isinstance(data, dict) and data.get("schema") == "em-subject-sources-v1" else None
+
+
+def course_subject(course, ch=None):
+    """(subject, subject_profile) of a chapter: the chapter's own setting wins over the course setting; None if unset.
+    Both are explicit settings by the owner; nothing is inferred from the course name."""
+    ch = ch or {}
+    subject = ch.get("subject") or course.get("subject")
+    profile = ch.get("subject_profile") or course.get("subject_profile")
+    return (subject if isinstance(subject, str) else None), (profile if profile in SUBJECT_PROFILES else None)
+
+
+def set_subject(slug, subject=None, profile=None, chapter=None, home=None):
+    """Set (or clear with None) the subject register and the subject profile of a course or one chapter."""
+    if subject is not None and subject not in subject_registers():
+        raise MasteryError(f"Unbekanntes Fach '{subject}'. Vorhandene Quellenregister: "
+                           + (", ".join(subject_registers()) or "keine"))
+    if profile is not None and profile not in SUBJECT_PROFILES:
+        raise MasteryError(f"Unbekanntes Fachprofil '{profile}' (erlaubt: {', '.join(SUBJECT_PROFILES)}).")
+    cdir, course = load_course(slug, home)
+    target = _chapter(course, chapter) if chapter else course
+    for key, value in (("subject", subject), ("subject_profile", profile)):
+        if value is None:
+            target.pop(key, None)
+        else:
+            target[key] = value
+    _save(cdir, course)
+    return {"subject": course.get("subject"), "subject_profile": course.get("subject_profile"),
+            **({"chapter": chapter, "chapter_subject": target.get("subject"),
+                "chapter_subject_profile": target.get("subject_profile")} if chapter else {})}
+
+
 # ------------------------------------------------------------------ authoring packets
 
 def _chapter(course, cid):
@@ -1434,6 +1482,7 @@ def summary(cdir, course, home=None):
     return {
         "slug": course["slug"], "title": course["title"], "source_root": course["source_root"],
         "imported_at": course["imported_at"], "updated_at": course.get("updated_at"),
+        "subject": course.get("subject"), "subject_profile": course.get("subject_profile"),
         "counts": {"files": len(counted), "local": sum(f["local"] for f in counted),
                    "not_local": sum(f["status"] == "not_local" for f in counted),
                    "unsupported": sum(f["status"] == "unsupported" for f in counted),
