@@ -16,6 +16,15 @@ MAX_EVENTS = 10000
 MAX_RESPONSE_CHARS = 20000
 TYPES = {"attempt", "hint", "solution_reveal", "tutor_brief", "guided_help"}  # a prepared tutor brief is help (CD-7);
 # guided_help = a prerequisite lesson or a worked misconception example opened for this task (guided.py, R5-POL-04)
+# Authored case practice (interactive_business.authored_case): a choice is practice, a justification stays UNVERIFIED.
+# These events name an interaction instead of an assessment and never change an assessment's status.
+CASE_TYPES = {"case_choice", "case_justification"}
+
+
+def _cases(unit):
+    """Authored case interactions of a unit: {interaction_id: [case parameters per variant]}."""
+    return {i["id"]: [v.get("parameters") if isinstance(v, dict) else None for v in i.get("variants", [])]
+            for i in unit.get("interactions", []) if isinstance(i, dict) and i.get("model_ref") == "authored_case"}
 
 
 class EvidenceError(ValueError):
@@ -34,6 +43,9 @@ def assessment_revision(unit):
                "assessments": sorted(items, key=lambda t: t["id"]),
                "misconceptions": sorted(unit.get("misconceptions", []),
                                         key=lambda t: t["id"])}
+    cases = _cases(unit)
+    if cases:   # only units with authored cases: every other revision stays byte-identical
+        payload["cases"] = [{"id": k, "variants": cases[k]} for k in sorted(cases)]
     encoded = json.dumps(payload, ensure_ascii=False, sort_keys=True,
                          separators=(",", ":")).encode("utf-8")
     return hashlib.sha256(encoded).hexdigest()
@@ -83,10 +95,17 @@ def summarize(log, unit):
         }
         for key in tasks
     }
+    cases = _cases(unit)
+    case_state = {key: {"choices": 0, "paths_completed": 0, "justifications": 0, "status": "NOT_STARTED",
+                        "evidence": "PRACTICE_ONLY"} for key in cases}
+    position = {}
     for index, event in enumerate(events):
         if not isinstance(event, dict):
             raise EvidenceError(f"events[{index}]: expected object")
         kind = event.get("type")
+        if kind in CASE_TYPES:
+            _case_event(index, event, cases, case_state, position)
+            continue
         if kind not in TYPES:
             raise EvidenceError(f"events[{index}]: unknown event type")
         permitted = {"type", "task_id", "at"}
@@ -146,7 +165,7 @@ def summarize(log, unit):
             else "HINT_USED_UNVERIFIED"
         )
 
-    return {
+    summary = {
         "schema": "em-practice-summary-v1",
         "unit_id": unit["unit_id"],
         "events_checked": len(events),
@@ -159,3 +178,46 @@ def summarize(log, unit):
         ),
         "review_scheduler": "ANKI_ONLY",
     }
+    if cases:
+        summary["cases"] = case_state
+    return summary
+
+
+def _case_event(index, event, cases, case_state, position):
+    """Check one authored-case event: known case, option on the current path, justification only after a full path."""
+    kind = event["type"]
+    permitted = ({"type", "interaction_id", "variant", "node_id", "option_id", "at"} if kind == "case_choice"
+                 else {"type", "interaction_id", "variant", "response_chars", "at"})
+    if set(event) != permitted:
+        raise EvidenceError(f"events[{index}]: unknown or missing fields")
+    key, variant = event["interaction_id"], event["variant"]
+    if not isinstance(key, str) or key not in cases:
+        raise EvidenceError(f"events[{index}]: unknown authored case")
+    if type(variant) is not int or not 0 <= variant < len(cases[key]) or not isinstance(cases[key][variant], dict):
+        raise EvidenceError(f"events[{index}]: unknown case variant")
+    _timestamp(event["at"])
+    case = cases[key][variant]
+    state, here = case_state[key], (key, variant)
+    if kind == "case_choice":
+        nodes = {n.get("id"): n for n in case.get("nodes", []) if isinstance(n, dict)}
+        node = nodes.get(event["node_id"])
+        option = next((o for o in (node or {}).get("options", [])
+                       if isinstance(o, dict) and o.get("id") == event["option_id"]), None)
+        if option is None:
+            raise EvidenceError(f"events[{index}]: unknown case node or option")
+        if event["node_id"] != case.get("start") and event["node_id"] != position.get(here):
+            raise EvidenceError(f"events[{index}]: choice is not on the current case path")
+        position[here] = option.get("next")
+        state["choices"] += 1
+        if option.get("next") is None:
+            state["paths_completed"] += 1
+        if state["status"] == "NOT_STARTED":
+            state["status"] = "PRACTICE_ONLY"
+        return
+    length = event["response_chars"]
+    if type(length) is not int or not 1 <= length <= MAX_RESPONSE_CHARS:
+        raise EvidenceError(f"events[{index}]: invalid response length")
+    if here not in position or position[here] is not None:
+        raise EvidenceError(f"events[{index}]: justification before the case path is complete")
+    state["justifications"] += 1
+    state["status"] = "JUSTIFICATION_UNVERIFIED"

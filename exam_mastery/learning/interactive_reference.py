@@ -20,8 +20,7 @@ import tempfile
 SCHEMA = "em-interactive-v1"
 
 
-class InteractionError(ValueError):
-    pass
+from .interactive_errors import InteractionError  # noqa: E402  (shared with interactive_business)
 
 
 def _number(v, name):
@@ -297,15 +296,30 @@ MODELS = {
     "softmax_policy_gradient": policy_gradient_trace,
     "plane_linear_map": plane_map_trace,
 }
+# Business models (cap table, unit economics, liquidity plan) and the authored case renderer.
+from .interactive_business import CASE_TYPES, MODELS as _BUSINESS_MODELS, authored_case  # noqa: E402
+MODELS.update(_BUSINESS_MODELS)
+MODELS["authored_case"] = authored_case
 
 
-def build_interaction(interaction):
-    """Compile one declarative interaction into bounded, checked trace variants."""
+def build_interaction(interaction, unit=None):
+    """Compile one declarative interaction into bounded, checked trace variants.
+
+    unit (optional): the learning unit; authored cases then check that their competency and misconception links
+    resolve inside it.
+    """
     ref = interaction.get("model_ref")
     if ref not in MODELS:
         raise InteractionError(f"Unsupported executable model {ref!r}; refusing invented feedback")
     if (interaction.get("type") == "code_parsons") != (ref == "parsons_reference"):
         raise InteractionError("parsons model requires code_parsons interaction type")
+    if (interaction.get("type") in CASE_TYPES) != (ref == "authored_case"):
+        raise InteractionError("authored_case model requires a case_reasoning or scenario_decision interaction, "
+                               "and these types require the authored_case model")
+    context = None
+    if unit is not None:
+        context = {"competency_ids": {c.get("id") for c in unit.get("competencies", []) if isinstance(c, dict)},
+                   "misconception_ids": {m.get("id") for m in unit.get("misconceptions", []) if isinstance(m, dict)}}
     variants = interaction.get("variants")
     if not isinstance(variants, list) or not (1 <= len(variants) <= 12):
         raise InteractionError("interaction.variants: 1..12 variants required")
@@ -320,7 +334,8 @@ def build_interaction(interaction):
         if name in seen:
             raise InteractionError(f"variant {idx}: duplicate label")
         seen.add(name)
-        data = MODELS[ref](candidate.get("parameters"))
+        data = (authored_case(candidate.get("parameters"), context) if ref == "authored_case"
+                else MODELS[ref](candidate.get("parameters")))
         outputs.append({"label": name, "parameters": candidate["parameters"], **data})
     return {
         "id": interaction["id"], "type": interaction["type"],
@@ -332,8 +347,8 @@ def build_interaction(interaction):
 
 
 STYLES = r"""
-.attention-graphic {overflow-x:auto} .attention-graphic svg{min-width:640px} .attention-alternative dl{padding:.7rem;background:#f2f7fc;border-radius:8px} .attention-alternative dt{font-weight:650} .attention-alternative dd{margin:0 0 .4rem} .semantic-figure{overflow-x:auto} .semantic-figure svg{min-width:580px} .task-prompt {font-weight:650;font-size:1.1rem} .attention-editors {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem} .attention-editors fieldset {border:1px solid #cad5e3;border-radius:8px} .attention-editors label {display:inline-block;width:45%;margin:.3rem} .attention-lab input[type=checkbox] {width:auto} .attention-lab svg,.semantic-figure svg {height:auto;max-width:100%} .semantic-figure {margin:1.5rem 0;padding:1rem;background:white;border:1px solid #d9e2ef;border-radius:12px} .semantic-figure figcaption {font-size:.9rem;color:#405778}
-.pg-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.3rem 1rem} .pg-control {font-weight:600;font-size:.9rem} .pg-control input[type=range]{padding:0} .pg-control output{font-variant-numeric:tabular-nums;color:var(--muted)} .pg-equations{font-family:ui-monospace,Menlo,monospace;font-size:.86rem;background:#f2f7fc;border-radius:10px;padding:.7rem .9rem;margin:.8rem 0;overflow-x:auto;white-space:pre-wrap} .pg-choice{display:inline-block;border:1px solid var(--line);border-radius:8px;margin:.2rem .4rem .2rem 0} .pg-choice label{display:inline;font-weight:500;margin-right:.6rem} .pg-choice input{width:auto} .pg-feedback div{font-family:ui-monospace,Menlo,monospace;font-size:.85rem} .pg-plot svg{width:100%;height:auto;background:white;border:1px solid var(--line);border-radius:10px} .pg-plot text{font-size:11px;fill:#1d2a3a} .pg-plot .pg-title{font-weight:700;font-size:12px} .pg-error{color:#a3341f}
+.attention-graphic {overflow-x:auto} .attention-graphic svg{min-width:640px} .attention-alternative dl{padding:.7rem;background:var(--soft);border-radius:8px} .attention-alternative dt{font-weight:650} .attention-alternative dd{margin:0 0 .4rem} .semantic-figure{overflow-x:auto} .semantic-figure svg{min-width:580px} .task-prompt {font-weight:650;font-size:1.1rem} .attention-editors {display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1rem} .attention-editors fieldset {border:1px solid var(--line);border-radius:8px} .attention-editors label {display:inline-block;width:45%;margin:.3rem} .attention-lab input[type=checkbox] {width:auto} .attention-lab svg,.semantic-figure svg {height:auto;max-width:100%} .semantic-figure {margin:1.5rem 0;padding:1rem;background:var(--figure-bg);color:var(--figure-ink);border:1px solid var(--line);border-radius:12px} .semantic-figure figcaption {font-size:.9rem;color:#405778}
+.pg-controls {display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:.3rem 1rem} .pg-control {font-weight:600;font-size:.9rem} .pg-control input[type=range]{padding:0} .pg-control output{font-variant-numeric:tabular-nums;color:var(--muted)} .pg-equations{font-family:ui-monospace,Menlo,monospace;font-size:.86rem;background:var(--soft);border-radius:10px;padding:.7rem .9rem;margin:.8rem 0;overflow-x:auto;white-space:pre-wrap} .pg-choice{display:inline-block;border:1px solid var(--line);border-radius:8px;margin:.2rem .4rem .2rem 0} .pg-choice label{display:inline;font-weight:500;margin-right:.6rem} .pg-choice input{width:auto} .pg-feedback div{font-family:ui-monospace,Menlo,monospace;font-size:.85rem} .pg-plot svg{width:100%;height:auto;background:var(--figure-bg);border:1px solid var(--line);border-radius:10px} .pg-plot text{font-size:11px;fill:#1d2a3a} .pg-plot .pg-title{font-weight:700;font-size:12px} .pg-error{color:var(--error)}
 .plane-lab .mm-scene{border:0;padding:0;margin:.6rem 0 0}
 .em-math { display:inline-block; max-width:100%; overflow-x:auto; vertical-align:middle; }
 .em-math svg { max-width:none; }
@@ -341,7 +356,26 @@ STYLES = r"""
 
 :root { color-scheme: light; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
   --ink:#14243a; --muted:#50647a; --line:#d9e2ec; --paper:#f7f9fc; --blue:#155ee7;
-  --accent:#0d7a70; background:var(--paper); color:var(--ink); }
+  --accent:#0d7a70; --card:#ffffff; --soft:#f2f7fc; --soft-2:#eaf1ff; --btn-ink:#ffffff;
+  --btn2:#e8efff; --btn2-ink:#183b78; --field-line:#94a5ba; --field-bg:#ffffff; --field-ink:#162c48;
+  --ok:#1d7a46; --ok-soft:#e8f6ee; --bad:#b3261e; --bad-soft:#fdecea; --warn:#b77900; --warn-soft:#fff6e5;
+  --answer-soft:#effaf6; --code-ink:#173554; --figure-bg:#ffffff; --figure-ink:#1d2a3a; --error:#a3341f;
+  --focus:#f7a941; background:var(--paper); color:var(--ink); }
+/* Dark mode: same roles, values aligned with templates/em_tokens.css. Figures keep a light plate because their
+   SVGs are drawn with dark ink; the stage is a dark instrument canvas in both modes. */
+@media (prefers-color-scheme:dark) { :root:not([data-theme=light]) { color-scheme:dark;
+  --ink:#e7ecf2; --muted:#95a2b1; --line:#2b3949; --paper:#0b1016; --blue:#8cc3ff; --accent:#6fd7a8;
+  --card:#121922; --soft:#16202c; --soft-2:#16283b; --btn-ink:#0b1016; --btn2:#1a2a40; --btn2-ink:#cfe3ff;
+  --field-line:#4a5a6e; --field-bg:#0f161f; --field-ink:#e7ecf2; --ok:#6fd7a8; --ok-soft:#12302a; --bad:#ff9a8c;
+  --bad-soft:#3b1d1a; --warn:#eccb73; --warn-soft:#352c16; --answer-soft:#12302a; --code-ink:#cfe3ff;
+  --error:#ff9a8c; --focus:#f0bb55; } }
+:root[data-theme=dark] { color-scheme:dark;
+  --ink:#e7ecf2; --muted:#95a2b1; --line:#2b3949; --paper:#0b1016; --blue:#8cc3ff; --accent:#6fd7a8;
+  --card:#121922; --soft:#16202c; --soft-2:#16283b; --btn-ink:#0b1016; --btn2:#1a2a40; --btn2-ink:#cfe3ff;
+  --field-line:#4a5a6e; --field-bg:#0f161f; --field-ink:#e7ecf2; --ok:#6fd7a8; --ok-soft:#12302a; --bad:#ff9a8c;
+  --bad-soft:#3b1d1a; --warn:#eccb73; --warn-soft:#352c16; --answer-soft:#12302a; --code-ink:#cfe3ff;
+  --error:#ff9a8c; --focus:#f0bb55; }
+body { background:var(--paper); color:var(--ink); }
 * { box-sizing:border-box; }
 body { margin:0; line-height:1.65; }
 main { max-width:1120px; margin:auto; padding:clamp(1rem,4vw,3rem); }
@@ -350,15 +384,15 @@ h2 { font-size:clamp(1.4rem,3vw,2rem); line-height:1.2; }
 p { max-width:70ch; }
 .subtitle { color:var(--muted); max-width:66ch; }
 .eyebrow { font-size:.78rem; font-weight:750; letter-spacing:.13em; text-transform:uppercase; color:var(--blue); }
-.card { background:white; border:1px solid var(--line); border-radius:17px; padding:clamp(1rem,2.5vw,1.7rem); margin:1rem 0; }
+.card { background:var(--card); border:1px solid var(--line); border-radius:17px; padding:clamp(1rem,2.5vw,1.7rem); margin:1rem 0; }
 .badge { display:inline-block; border:1px solid var(--line); background:var(--paper); border-radius:100px; padding:.1rem .6rem; font-size:.78rem; color:var(--muted); }
 .experience { margin-top:3rem; border-top:2px solid var(--line); padding-top:2rem; }
 .experience-grid { display:grid; grid-template-columns:minmax(0,1fr) minmax(280px,.9fr); gap:2rem; }
 .story-scenes { min-width:0; }
-.scene { margin:0 0:1.5rem; min-height:clamp(180px,38vh,360px); padding:1.5rem; border-left:4px solid var(--line);
+.scene { margin:0 0 1.5rem; min-height:clamp(180px,38vh,360px); padding:1.5rem; border-left:4px solid var(--line);
   transition:border-color .2s,background .2s; border-radius:0 12px 12px 0; }
-.scene.is-active { border-color:var(--blue); background:#eaf1ff; }
-.stage { position:sticky; top:1rem; align-self:start; background:#11223a; color:#f1f6ff; border-radius:18px; padding:1.4rem; }
+.scene.is-active { border-color:var(--blue); background:var(--soft-2); }
+.stage { position:sticky; top:1rem; align-self:start; min-width:0; border:1px solid var(--line); background:#11223a; color:#f1f6ff; border-radius:18px; padding:1.4rem; }
 .stage .visual { display:flex; flex-wrap:wrap; gap:.4rem; margin:1rem 0; min-height:58px; }
 .cell { padding:.5rem .7rem; min-width:2.5rem; text-align:center; border:1px solid #6c809f; border-radius:8px; }
 .cell.inside { border-color:#91adf5; }
@@ -374,34 +408,34 @@ p { max-width:70ch; }
 .area-guide { font-size:.82rem; color:#c0d6f8; }
 .controls { display:flex; gap:.6rem; flex-wrap:wrap; margin:.8rem 0; }
 button,select,input,textarea { font:inherit; }
-button { background:var(--blue); color:white; border:0; padding:.6rem .9rem; border-radius:10px; cursor:pointer; }
-button.secondary { background:#e8efff; color:#183b78; }
+button { background:var(--blue); color:var(--btn-ink); border:0; padding:.6rem .9rem; border-radius:10px; cursor:pointer; }
+button.secondary { background:var(--btn2); color:var(--btn2-ink); }
 button:disabled { cursor:not-allowed; opacity:.5; }
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible { outline:3px solid #f7a941; outline-offset:3px; }
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible { outline:3px solid var(--focus); outline-offset:3px; }
 label { display:block; margin:.5rem 0; font-weight:650; }
-input,select,textarea { border:1px solid #94a5ba; border-radius:8px; background:white; color:#162c48; padding:.6rem; width:100%; }
+input,select,textarea { border:1px solid var(--field-line); border-radius:8px; background:var(--field-bg); color:var(--field-ink); padding:.6rem; width:100%; }
 textarea { min-height:90px; }
 .help { color:var(--muted); font-size:.9rem; }
-.answer { margin-top:.75rem; border-left:4px solid var(--accent); padding:.65rem 1rem; background:#effaf6; }
+.answer { margin-top:.75rem; border-left:4px solid var(--accent); padding:.65rem 1rem; background:var(--answer-soft); }
 .attempt-status { color:var(--muted); font-size:.9rem; }
-.adaptive-guidance { background:#f2f7fc; border-left:3px solid var(--blue); padding:.65rem .85rem; margin:.8rem 0; font-size:.94rem; }
+.adaptive-guidance { background:var(--soft); border-left:3px solid var(--blue); padding:.65rem .85rem; margin:.8rem 0; font-size:.94rem; }
 .adaptive-guidance a { color:var(--blue); text-decoration:underline; }
-.misconception-example { margin-top:.85rem; padding:.75rem; border:1px solid var(--line); border-radius:10px; background:white; }
+.misconception-example { margin-top:.85rem; padding:.75rem; border:1px solid var(--line); border-radius:10px; background:var(--card); }
 .misconception-example details { margin-top:.65rem; }
 .misconception-example summary { cursor:pointer; font-weight:650; }
 .misconception-example p { margin:.55rem 0; }
 .misconception-actions { display:flex; flex-wrap:wrap; gap:1rem; margin-top:.7rem; }
-.hint-text { border-left:3px solid var(--blue); padding:.6rem 1rem; background:#edf3ff; }
+.hint-text { border-left:3px solid var(--blue); padding:.6rem 1rem; background:var(--soft); }
 .proof-steps { padding-left:1.4rem; }
 .proof-steps li { padding:.4rem 0; }
 .proof-statement { font-weight:650; margin-bottom:.25rem; }
-.proof-equation { display:block; font-size:1.08rem; white-space:normal; overflow-wrap:anywhere; padding:.4rem .65rem; background:#edf4fd; border-radius:8px; margin:.35rem 0; }
+.proof-equation { display:block; font-size:1.08rem; white-space:normal; overflow-wrap:anywhere; padding:.4rem .65rem; background:var(--soft); border-radius:8px; margin:.35rem 0; }
 .proof-verification { display:block; font-size:.78rem; color:var(--muted); margin-bottom:.35rem; }
 .proof-steps summary { cursor:pointer; color:var(--blue); font-size:.93rem; }
 .proof-steps details[open] { border-left:3px solid var(--accent); padding-left:.75rem; }
 .parsons-lines { padding-left:1.5rem; }
-.parsons-lines li { background:#f0f5fc; margin:.5rem 0; padding:.6rem .8rem; border:1px solid var(--line); border-radius:10px; }
-.parsons-lines code { display:block; white-space:pre-wrap; overflow-wrap:anywhere; color:#173554; }
+.parsons-lines li { background:var(--soft); margin:.5rem 0; padding:.6rem .8rem; border:1px solid var(--line); border-radius:10px; }
+.parsons-lines code { display:block; white-space:pre-wrap; overflow-wrap:anywhere; color:var(--code-ink); }
 .parsons-lines .controls { margin-bottom:0; }
 .parsons-reasons li { margin:.5rem 0; }
 .parsons-reasons code { font-size:.9rem; }
@@ -409,25 +443,80 @@ textarea { min-height:90px; }
 .tutor-panel { margin:.6rem 0; } .tutor-panel summary { cursor:pointer; color:var(--blue); }
 .guide-panel:empty { display:none; } .guide-panel { margin:.8rem 0; padding:.7rem .9rem; border:1px solid var(--line); border-radius:10px; }
 .guide-panel .guide-chips { display:flex; flex-wrap:wrap; gap:.4rem; align-items:center; margin:.4rem 0; }
-.guide-panel .guide-offer { background:#fff6e5; border-left:3px solid #b77900; padding:.5rem .75rem; margin:.5rem 0; }
-.guide-panel .ds-btn:not(.ds-btn-primary), .guide-panel .guide-chip { background:#e8efff; color:#183b78; }
-.wb-lesson { border-left:3px solid var(--blue); background:#f2f7fc; padding:.7rem .9rem; margin:.6rem 0; border-radius:0 8px 8px 0; }
+.guide-panel .guide-offer { background:var(--warn-soft); border-left:3px solid var(--warn); padding:.5rem .75rem; margin:.5rem 0; }
+.guide-panel .ds-btn:not(.ds-btn-primary), .guide-panel .guide-chip { background:var(--btn2); color:var(--btn2-ink); }
+.wb-lesson { border-left:3px solid var(--blue); background:var(--soft); padding:.7rem .9rem; margin:.6rem 0; border-radius:0 8px 8px 0; }
 .wb-lesson h3 { margin:.1rem 0 .4rem; } .wb-lesson ol { padding-left:1.3em; }
 .wb-role, .wb-step-l { font-size:.78rem; font-weight:700; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); margin:.4rem 0 .2rem; }
-.wb-formula { font-family:ui-monospace,Menlo,monospace; font-weight:650; background:white; padding:.35rem .6rem; border-radius:6px; overflow-x:auto; }
-.wb-lesson-check { border-top:1px dashed #94a5ba; margin-top:.6rem; padding-top:.5rem; } .wb-lesson-check input[type=text] { max-width:14rem; }
+.wb-formula { font-family:ui-monospace,Menlo,monospace; font-weight:650; background:var(--card); padding:.35rem .6rem; border-radius:6px; overflow-x:auto; }
+.wb-lesson-check { border-top:1px dashed var(--field-line); margin-top:.6rem; padding-top:.5rem; } .wb-lesson-check input[type=text] { max-width:14rem; }
 .wb-row { display:flex; flex-wrap:wrap; gap:.5rem; margin:.5rem 0; } .wb-choices { border:0; padding:0; margin:.3rem 0; }
 .wb-choice { display:flex; gap:.5rem; align-items:center; } .wb-choice input { width:auto; }
-.wb-res { margin:.3rem 0; padding:.45rem .7rem; border-left:3px solid; border-radius:0 6px 6px 0; } .wb-res.ok { background:#e8f6ee; border-color:#1d7a46; }
-.wb-res.bad { background:#fdecea; border-color:#b3261e; } .wb-res.warn { background:#fff6e5; border-color:#b77900; }
+.wb-res { margin:.3rem 0; padding:.45rem .7rem; border-left:3px solid; border-radius:0 6px 6px 0; } .wb-res.ok { background:var(--ok-soft); border-color:var(--ok); }
+.wb-res.bad { background:var(--bad-soft); border-color:var(--bad); } .wb-res.warn { background:var(--warn-soft); border-color:var(--warn); }
 .wb-evid { font-size:.82rem; color:var(--muted); margin:.2rem 0; } .wb-lesson-src { font-size:.9rem; color:var(--muted); }
 .wb-lesson-src a { color:var(--blue); } .wb-lesson-more summary { cursor:pointer; color:var(--blue); }
 .ds-sr { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
-.tutor-brief { white-space:pre-wrap; max-height:16rem; overflow:auto; font-size:.8rem; background:#f4f6f9; padding:.6rem; border-radius:6px; }
-.file-button { display:inline-block; padding:.45rem .8rem; border-radius:6px; background:#e8efff; color:#183b78; cursor:pointer; }
+.tutor-brief { white-space:pre-wrap; max-height:16rem; overflow:auto; font-size:.8rem; background:var(--soft); padding:.6rem; border-radius:6px; }
+.file-button { display:inline-block; padding:.45rem .8rem; border-radius:6px; background:var(--btn2); color:var(--btn2-ink); cursor:pointer; }
 .file-button input { position:absolute; width:1px; height:1px; opacity:0; }
 .small { font-size:.85rem; color:#c0d6f8; }
-@media (max-width:800px) { .experience-grid { grid-template-columns:1fr; } .stage { top:.5rem; order:-1; }
+/* business models (stage views) and authored cases */
+.variant-question { margin:.9rem 0 .2rem; }
+.stage .visual > figure, .stage .visual > .bm-table-wrap { flex:1 1 100%; min-width:0; margin:.3rem 0; }
+.bm-table-wrap { overflow-x:auto; max-width:100%; }
+.bm-table-wrap:focus-visible { outline:3px solid var(--focus); }
+.bm-table { border-collapse:collapse; width:100%; font-size:.84rem; font-variant-numeric:tabular-nums; }
+.bm-table caption, .stage figcaption { text-align:left; font-weight:700; font-size:.84rem; color:#c0d6f8; padding:.15rem 0 .3rem; }
+.bm-table th, .bm-table td { padding:.28rem .5rem; border-bottom:1px solid #2b3d58; text-align:left; white-space:nowrap; }
+.bm-table thead th { color:#c0d6f8; font-weight:650; }
+.bm-table tbody th { font-weight:600; white-space:normal; min-width:7.5rem; }
+.bm-table .num { text-align:right; }
+.bm-table tr.is-focus { background:#1f3a5c; } .bm-table tr.is-focus > th { box-shadow:inset 3px 0 #ffd166; }
+.bm-table .neg { color:#ffb3a7; }
+.bm-stack-bar { display:flex; height:30px; border-radius:6px; overflow:hidden; border:1px solid #6c809f; }
+.bm-seg { min-width:3px; } .bm-seg + .bm-seg { border-left:2px solid #11223a; }
+.bm-founder.bm-k0, .bm-founder.bm-k2 { background:#96bff8; } .bm-founder.bm-k1, .bm-founder.bm-k3 { background:#5f8fdc; }
+.bm-pool { background:#ffd166; }
+.bm-investor.bm-k0, .bm-investor.bm-k2 { background:#3ed6b5; } .bm-investor.bm-k1, .bm-investor.bm-k3 { background:#1f9e8a; }
+.bm-legend { list-style:none; padding:0; margin:.45rem 0 0; display:flex; flex-wrap:wrap; gap:.25rem 1rem; font-size:.82rem; }
+.bm-swatch { display:inline-block; width:.8rem; height:.8rem; border-radius:3px; margin-right:.35rem; vertical-align:-1px; }
+.bm-bar-list { list-style:none; padding:0; margin:.2rem 0; }
+.bm-bar-list li { display:grid; grid-template-columns:2.4rem minmax(0,1fr) auto; gap:.5rem; align-items:center; font-size:.82rem; margin:.18rem 0; }
+.bm-track { position:relative; height:12px; background:#1a2c45; border-radius:3px; }
+.bm-fill { position:absolute; top:0; bottom:0; left:0; background:#8cc8ff; border-radius:3px; }
+.bm-bar-list li.neg .bm-fill { background:#ff7a62; }
+.bm-bar-list.two-sided li.pos .bm-fill { left:50%; } .bm-bar-list.two-sided li.neg .bm-fill { left:auto; right:50%; }
+.bm-bar-list.neg-only li .bm-fill { left:auto; right:0; }
+.bm-bar-list.two-sided .bm-track::after { content:""; position:absolute; left:50%; top:-3px; bottom:-3px; border-left:1px solid #c0d6f8; }
+.bm-bar-value { font-variant-numeric:tabular-nums; text-align:right; min-width:6.2rem; }
+.bm-bar-list li.is-focus .bm-bar-label, .bm-bar-list li.is-focus .bm-bar-value { color:#ffd166; font-weight:800; }
+.case-situation { max-width:none; background:var(--soft); border-left:4px solid var(--blue); padding:.8rem 1rem; border-radius:0 10px 10px 0; }
+.case-path { padding-left:1.4rem; margin:.8rem 0; }
+.case-step { margin:.45rem 0; }
+.case-step-q { display:block; color:var(--muted); font-size:.88rem; }
+.case-step-a { font-weight:650; margin-right:.5rem; }
+.case-node { border:1px solid var(--line); border-radius:12px; padding:.6rem 1rem .8rem; margin:.8rem 0; min-width:0; }
+.case-node legend { font-weight:700; padding:0 .3rem; }
+.case-option { display:flex; gap:.6rem; align-items:flex-start; font-weight:500; padding:.55rem .75rem; border:1px solid var(--line);
+  border-radius:10px; margin:.45rem 0; cursor:pointer; background:var(--card); }
+.case-option input { width:auto; margin:.35rem 0 0; flex:none; }
+.case-option:has(input:checked) { border-color:var(--blue); background:var(--soft-2); }
+.case-node:disabled .case-option { cursor:default; }
+.case-feedback:focus { outline:none; }
+.case-fb { margin:.6rem 0; border-left:4px solid var(--muted); padding:.65rem 1rem; border-radius:0 10px 10px 0; background:var(--soft); }
+.case-fb.d-best { border-color:var(--ok); background:var(--ok-soft); }
+.case-fb.d-defensible { border-color:var(--warn); background:var(--warn-soft); }
+.case-fb.d-weak { border-color:var(--bad); background:var(--bad-soft); }
+.case-links { margin:.45rem 0 0; padding-left:1.2rem; font-size:.9rem; color:var(--muted); }
+.case-badge.d-best { color:var(--ok); border-color:var(--ok); } .case-badge.d-defensible { color:var(--warn); border-color:var(--warn); }
+.case-badge.d-weak { color:var(--bad); border-color:var(--bad); }
+.case-rubric { border:1px dashed var(--field-line); border-radius:10px; padding:.5rem 1rem .7rem; margin-top:.6rem; }
+.case-rubric legend { font-weight:650; font-size:.92rem; padding:0 .3rem; }
+.case-criterion { display:flex; gap:.55rem; align-items:flex-start; font-weight:500; }
+.case-criterion input { width:auto; margin-top:.35rem; flex:none; }
+@media (max-width:800px) { .stage:has(.bm-table-wrap), .stage:has(.bm-bars) { position:relative; top:0; } }
+@media (max-width:800px) { .experience-grid { grid-template-columns:minmax(0,1fr); } .stage { top:.5rem; order:-1; }
  .scene { min-height:180px; } }
 @media (prefers-reduced-motion:reduce) { *,*::before,*::after { transition:none!important; scroll-behavior:auto!important; } }
 """
@@ -495,7 +584,9 @@ document.getElementById("practice-backup-export").addEventListener("click", () =
     unit_id:model.unit_id, assessment_revision:model.assessment_revision, exported:new Date().toISOString(),
     events:record.events, policy:record.policy}, null, 1) + "\n");
 });
-const PRACTICE_TYPES = ["attempt","hint","solution_reveal","tutor_brief","guided_help"], POLICY_TYPES = ["attempt","hint","solution","tutor","guided"];
+const PRACTICE_TYPES = ["attempt","hint","solution_reveal","tutor_brief","guided_help","case_choice","case_justification"], POLICY_TYPES = ["attempt","hint","solution","tutor","guided"];
+const CASE_EVENTS = ["case_choice","case_justification"];
+const knownCases = new Set(model.interactions.filter(s => s.type === "case_reasoning" || s.type === "scenario_decision").map(s => s.id));
 document.getElementById("practice-backup-import").addEventListener("change", ev => {
   const file = ev.target.files[0];
   if (!file || file.size > 4e6) return;
@@ -506,9 +597,10 @@ document.getElementById("practice-backup-import").addEventListener("change", ev 
       throw new Error("Keine Sicherung dieser Einheit und Aufgabenfassung (em-practice-backup-v1).");
     }
     const merge = (cur, add, types, taskKey, timeKey) => {
-      const key = e => [e[timeKey], e.type, e[taskKey]].join("|"), have = new Set(cur.map(key)); let n = 0;
+      const key = e => [e[timeKey], e.type, e[taskKey], e.interaction_id, e.node_id, e.option_id].join("|"), have = new Set(cur.map(key)); let n = 0;
+      const target = e => CASE_EVENTS.includes(e.type) ? knownCases.has(e.interaction_id) : known.has(e[taskKey]);
       for (const e of add) {
-        if (!e || typeof e !== "object" || !types.includes(e.type) || !known.has(e[taskKey])
+        if (!e || typeof e !== "object" || !types.includes(e.type) || !target(e)
             || typeof e[timeKey] !== "string" || !(Date.parse(e[timeKey]) <= latest) || have.has(key(e))) continue;
         cur.push(e); have.add(key(e)); n++;
       }
@@ -587,7 +679,16 @@ function draw(stage, step) {
       cell.setAttribute("aria-label", "reward t=" + i + ": " + v);
       visual.append(cell);
     });
+  } else if (window.EMI) {
+    window.EMI.draw(visual, s);   // business tables, ownership stack, balance bars (interactive_business.js)
   }
+}
+function parsePrediction(text) {
+  // Accepts 62,5 / 62.5 / 1.234,56 / −3 / "12 %" / "4.000 €"; thousands dots only together with a decimal comma.
+  let t = String(text).trim().replace(/[\s €%]/g, "").replace(/−/g, "-");
+  if (t.includes(",") && t.includes(".")) t = t.replace(/\./g, "").replace(",", ".");
+  else t = t.replace(",", ".");
+  return t ? Number(t) : NaN;
 }
 function setup(spec) {
   const root = document.getElementById("interaction-" + spec.id.replace(/[^a-z0-9_-]/g, "-"));
@@ -650,13 +751,18 @@ function setup(spec) {
     result.replaceChildren();
     result.classList.add("hidden");
     reveal.disabled = true;
+    const question = root.querySelector(".variant-question");
+    if (question) {   // model-computed question of this variant (business models); authored prompt stays above
+      question.textContent = current.question || "";
+      question.classList.toggle("hidden", !current.question);
+    }
     draw(stage, {title:"Prediction first",
-      body:spec.prediction_prompt,
+      body:current.question || spec.prediction_prompt,
       state:{kind:"empty"}});
   }
   picker.addEventListener("change",reset);
   check.addEventListener("click",() => {
-    const n = Number(String(input.value).replace(",","."));
+    const n = parsePrediction(input.value);
     if (!input.value.trim() || !Number.isFinite(n)) {
       result.textContent = "Enter a finite numerical prediction first.";
       result.classList.remove("hidden");
@@ -671,10 +777,12 @@ function setup(spec) {
   next.addEventListener("click",()=>show(stepIndex+1,true));
   reveal.addEventListener("click",()=> {
     if (predicted === null) return;
-    const correct = Math.abs(predicted-current.result) <=
-      1e-8*Math.max(1, Math.abs(current.result));
+    // Business models declare an answer tolerance (rounding of %, cents, months); others compare exactly.
+    const tolerance = typeof current.tolerance === "number" ? current.tolerance + 1e-9
+      : 1e-8*Math.max(1, Math.abs(current.result));
+    const correct = Math.abs(predicted-current.result) <= tolerance;
     result.textContent = (correct ? "Prediction matches. " : "Prediction differs. ")
-      + current.result_label + " = " + fmt(current.result)
+      + current.result_label + " = " + (current.result_display || fmt(current.result))
       + ". Invariant: " + current.invariant + " " + spec.feedback_rule;
     result.classList.remove("hidden");
   });
@@ -754,6 +862,9 @@ function setupParsons(spec) {
 
 model.interactions.forEach(spec => {
   if (spec.type === "code_parsons") setupParsons(spec);
+  else if (spec.type === "case_reasoning" || spec.type === "scenario_decision")
+    window.EMI.setupCase(spec, {recordPractice, record, save, competencies:model.competencies,
+                                misconceptions:model.misconceptions});
   else setup(spec);
 });
 const byTask = new Map(model.assessments.map(x=>[x.id,x]));
@@ -1049,13 +1160,17 @@ def render_html(unit):
                 "templates" / "em_tutor.js").read_text(encoding="utf-8")
     if "</script" in tutor_js.lower():
         raise InteractionError("Unsafe script delimiter in trusted tutor runtime")
+    business_js = (Path(__file__).resolve().parents[1] /
+                   "templates" / "interactive_business.js").read_text(encoding="utf-8")
+    if "</script" in business_js.lower():
+        raise InteractionError("Unsafe script delimiter in trusted business runtime")
 
     report = validate(unit)
     if not report["valid"]:
         raise InteractionError("Invalid learning unit: " + "; ".join(report["errors"]))
     compiled = []
     for i in unit["interactions"]:
-        compiled.append(build_interaction(i))
+        compiled.append(build_interaction(i, unit))
     from .experience_proof_checks import verify as verify_polynomial
     if not compiled:
         raise InteractionError("No executable interactions; cannot claim an interactive learning product")
@@ -1151,12 +1266,43 @@ def render_html(unit):
                 _h(spec["transfer_prompt"]) + '</p></article></section>',
             ])
             continue
+        if spec["type"] in CASE_TYPES:
+            scenario = spec["type"] == "scenario_decision"
+            parts.extend([
+                '<section class="experience case-lab" id="interaction-' + slug + '">',
+                '<p class="eyebrow">' + ('Szenario · entscheiden · Folgen sehen · begründen' if scenario
+                                         else 'Fallarbeit · analysieren · entscheiden · begründen') + '</p>',
+                '<h2>' + _h(spec["prediction_prompt"]) + '</h2>',
+                '<div class="card"><label for="variant-' + slug + '">' + ('Szenario' if scenario else 'Fall') +
+                ' wählen</label>',
+                '<select class="variant-picker" id="variant-' + slug + '"></select>',
+                '<p class="case-situation"></p>',
+                '<ol class="case-path hidden" aria-label="Bisheriger Entscheidungsweg"></ol>',
+                '<fieldset class="case-node"><legend class="case-prompt"></legend>',
+                '<div class="case-options"></div></fieldset>',
+                '<div class="controls"><button type="button" class="case-commit" disabled>Entscheidung festlegen</button>',
+                '<button type="button" class="case-next secondary hidden">Nächste Entscheidung</button>',
+                '<button type="button" class="case-restart secondary">Fall neu beginnen</button></div>',
+                '<div class="case-feedback" role="status" aria-live="polite" tabindex="-1"></div>',
+                '<div class="case-final hidden"><label for="case-just-' + slug + '">' +
+                _h(spec["variants"][0]["justification_prompt"]) + '</label>',
+                '<textarea class="case-justification" id="case-just-' + slug + '" maxlength="20000"></textarea>',
+                '<div class="controls"><button type="button" class="case-save" disabled>Begründung speichern</button></div>',
+                '<p class="case-status attempt-status" role="status" aria-live="polite"></p>',
+                '<fieldset class="case-rubric hidden"><legend>Selbstcheck – nur für dich, wird nicht gespeichert '
+                'und ist kein Nachweis</legend></fieldset></div>',
+                '<p class="help">Rückmeldungen sind vom Autor hinterlegt, nicht automatisch erzeugt. Entscheidungen '
+                'zählen als Übung, die Begründung bleibt unbewertet. ' + _h(spec["feedback_rule"]) + '</p></div>',
+                '<article class="card"><h3>Transfer</h3><p>' + _h(spec["transfer_prompt"]) + '</p></article></section>',
+            ])
+            continue
         parts.extend([
             '<section class="experience" id="interaction-' + slug + '">',
             '<p class="eyebrow">Vorhersagen · experimentieren · erklären</p>',
             '<h2>' + _h(spec["prediction_prompt"]) + '</h2>',
             '<div class="card"><label for="variant-' + slug + '">Experiment wählen</label>',
             '<select class="variant-picker" id="variant-' + slug + '"></select>',
+            '<p class="variant-question task-prompt hidden" aria-live="polite"></p>',
             '<label for="prediction-' + slug + '">Deine numerische Vorhersage</label>',
             '<input id="prediction-' + slug + '" class="prediction" type="text" inputmode="decimal" ',
             'autocomplete="off" aria-describedby="prediction-help-' + slug + '">',
@@ -1297,8 +1443,9 @@ def render_html(unit):
                       "competencies": {c["id"]: c.get("description", c["id"])
                                        for c in unit["competencies"]},
                       "assessments": [_tutor_view(unit, x) for x in unit["assessments"]],
+                      "misconceptions": {m["id"]: m.get("label", m["id"]) for m in unit.get("misconceptions", [])},
                       "lessons": unit.get("lessons", [])}),
-        '</script><script>' + tutor_js + '</script><script>' + RUNTIME +
+        '</script><script>' + tutor_js + '</script><script>' + business_js + '</script><script>' + RUNTIME +
         '</script><script>' + (Path(__file__).resolve().parents[1] / 'templates/attention_math.js').read_text() + '</script><script>' + (Path(__file__).resolve().parents[1] / 'templates/attention_experience.js').read_text() + '</script><script>' + (Path(__file__).resolve().parents[1] / 'templates/policy_gradient_math.js').read_text() + '</script><script>' + (Path(__file__).resolve().parents[1] / 'templates/policy_gradient_lab.js').read_text() + '</script></main></body></html>',
     ])
     return "".join(parts)
