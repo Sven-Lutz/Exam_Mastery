@@ -89,8 +89,8 @@ Geänderte Quellen (`Neu einlesen`) ergeben den Schritt „aktualisieren“: der
 die IDs (Lernverlauf in Anki bleibt).
 
 **Fallbasierte Fächer** (z. B. Betriebswirtschaft, Entrepreneurship): In `course.json` `"subject": "<register>"` und
-`"subject_profile": "case_based"` setzen (je Kapitel überschreibbar; in Python `courses.set_subject(slug, subject,
-profile, chapter=None)`; noch kein App-/CLI-Schalter). Der Auftrag verlangt dann Argumentationsketten, Fallaufgaben,
+`"subject_profile": "case_based"` setzen (je Kapitel überschreibbar: `bin/mastery subject <kurs> entrepreneurship --profile case_based
+[--chapter <id>]`; `--list` zeigt die Register, `--clear` entfernt die Einstellung). Der Auftrag verlangt dann Argumentationsketten, Fallaufgaben,
 Bezugsrahmen mit Quelle und geprüfte Rechnungen statt Beweisen und listet die Quellen des Registers mit ihrer erlaubten
 Verwendung; die Gates prüfen nach demselben Profil (docs/COURSE_TO_MASTERY_CONTRACT.md, „Fachprofil“), so dass keine
 Überarbeitung für unbehebbare Mathematik-Befunde verbraucht wird. Grenze: Fall- und Entscheidungsinteraktionen

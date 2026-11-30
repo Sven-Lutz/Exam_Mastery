@@ -339,6 +339,14 @@ class SubjectSetting(unittest.TestCase):
         C.set_subject("kurs", None, None, home=self.home)
         _, course = C.load_course("kurs", self.home)
         self.assertEqual(C.course_subject(course), (None, None))
+        from exam_mastery.mastery.__main__ import main
+        self.assertEqual(main(["--home", str(self.home), "subject", "kurs", "entrepreneurship", "--profile", "case_based"]), 0)
+        _, course = C.load_course("kurs", self.home)
+        self.assertEqual(C.course_subject(course), ("entrepreneurship", "case_based"))
+        self.assertEqual(main(["--home", str(self.home), "subject", "kurs", "--clear"]), 0)
+        _, course = C.load_course("kurs", self.home)
+        self.assertEqual(C.course_subject(course), (None, None))
+        self.assertEqual(main(["--home", str(self.home), "subject", "kurs", "unbekannt"]), 1)
 
 
 class Prompt(unittest.TestCase):

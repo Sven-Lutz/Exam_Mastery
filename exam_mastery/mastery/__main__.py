@@ -234,6 +234,17 @@ def cmd_quality(args):
     return _print_quality(q, args.allow_blockers)
 
 
+def cmd_subject(args):
+    from .courses import set_subject, subject_registers
+    if args.list:
+        print("Quellenregister: " + (", ".join(subject_registers()) or "keine"))
+        return 0
+    r = set_subject(args.slug, None if args.clear else args.subject, None if args.clear else args.profile,
+                    chapter=args.chapter, home=args.home)
+    print(json.dumps(r, ensure_ascii=False))
+    return 0
+
+
 def cmd_reimport(args):
     from .courses import reimport
     s = reimport(args.slug, args.home, materialize_files=args.materialize)
@@ -352,6 +363,13 @@ def main(argv=None):
     qc.add_argument("chapter")
     qc.add_argument("--json", action="store_true", help="vollständigen Bericht als JSON ausgeben")
     qc.add_argument("--allow-blockers", action="store_true", help="trotz Blockern mit Exit-Code 0 enden")
+    sj = sub.add_parser("subject", help="Fach (Quellenregister) und Fachprofil eines Kurses oder Kapitels setzen")
+    sj.add_argument("slug", nargs="?")
+    sj.add_argument("subject", nargs="?", help="Name eines Registers in exam_mastery/knowledge/subject/")
+    sj.add_argument("--profile", choices=["formal", "case_based"], help="Fachprofil der Gates und des Autorenauftrags")
+    sj.add_argument("--chapter", help="nur dieses Kapitel")
+    sj.add_argument("--clear", action="store_true", help="Einstellung entfernen")
+    sj.add_argument("--list", action="store_true", help="vorhandene Register anzeigen")
     r = sub.add_parser("reimport", help="Kursordner neu inventarisieren; betroffene Kapitel als veraltet markieren")
     r.add_argument("slug")
     r.add_argument("--materialize", action="store_true", help="Zustimmung: iCloud-Platzhalter herunterladen")
@@ -386,7 +404,7 @@ def main(argv=None):
         return {"start": cmd_start, "build": cmd_build, "status": cmd_status, "export": cmd_export,
                 "import": cmd_import, "courses": cmd_courses, "course": cmd_course, "plan": cmd_plan,
                 "card-feedback": cmd_card_feedback, "packet": cmd_packet, "build-chapter": cmd_build_chapter,
-                "reimport": cmd_reimport, "quality": cmd_quality, "author": cmd_author,
+                "reimport": cmd_reimport, "subject": cmd_subject, "quality": cmd_quality, "author": cmd_author,
                 "audio": cmd_audio}[args.cmd](args)
     except MasteryError as exc:
         print(f"Mastery: {exc}", file=sys.stderr)
