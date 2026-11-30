@@ -373,9 +373,13 @@ def validate(unit):
                     errors.append(f"cards.{key}: figure_side must be front or back")
                 if source_mode == "grounded" and not item.get("claim_ids"):
                     errors.append(f"cards.{key}: grounded card requires claim refs")
-                from ..anki_v2 import card_lint
+                if "source_ids" in item:   # rich cards (research_recall) cite unit sources by ID
+                    _references(item["source_ids"], source_ids, f"cards.{key}.source_ids", errors)
+                from ..anki_v2 import card_lint, card_warnings
                 for issue in card_lint(item):
                     errors.append(f"cards.{key}: {issue}")
+                for issue in card_warnings(item):
+                    warnings.append(f"cards.{key}: {issue}")
             elif section == "interactions":
                 _references(item.get("claim_ids", []), claim_ids, f"interactions.{key}.claim_ids", errors)
                 if source_mode == "grounded" and not item.get("claim_ids"):

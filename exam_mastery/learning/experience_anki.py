@@ -62,6 +62,9 @@ def publish(unit, output_dir, state_dir=None):
                 locator = sources[source_id]["locator"]
                 if locator not in references:
                     references.append(locator)
+        for source_id in card.get("source_ids", []):   # rich cards (research_recall) cite sources directly
+            if sources[source_id]["locator"] not in references:
+                references.append(sources[source_id]["locator"])
         if references:
             explicit_source = card.get("source", "").strip()
             card["source"] = "; ".join(([explicit_source] if explicit_source else []) + references)
@@ -102,7 +105,9 @@ def publish(unit, output_dir, state_dir=None):
         assets=fonts(NODE, [("source-sans-3", ["400-normal", "600-normal", "700-normal"])]),
         packages=["anki"], settings=[("css", anki_v2.CSS),
             ("basic_q", anki_v2.BASIC_Q), ("basic_a", anki_v2.BASIC_A),
-            ("cloze_q", anki_v2.CLOZE_Q), ("cloze_a", anki_v2.CLOZE_A)])
+            ("cloze_q", anki_v2.CLOZE_Q), ("cloze_a", anki_v2.CLOZE_A)]
+            + ([("rich_css", anki_v2.RICH_CSS), ("rich_q", anki_v2.RICH_Q), ("rich_a", anki_v2.RICH_A)]
+               if any(anki_v2.note_role(card) == "rich" for card in cards) else []))
     fingerprint = hashlib.sha256(json.dumps(
         {"cards": cards, "course": course, "chapter": chapter, "deck": deck, "notetype": "v2", "runtime": runtime,
          "figures": {k: hashlib.sha256(v.encode()).hexdigest() for k, v in sorted(figures.items())}},
