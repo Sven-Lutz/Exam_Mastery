@@ -29,7 +29,12 @@ from pathlib import Path
 
 from ..learning.publication_lock import publication_lock
 from ..learning.tutor import KEY_WITHHELD_ROLES   # CD-7: evidence roles never carry their answer key in a brief
-from . import MasteryError, SLUG, _read_json, _write_json, now
+from . import MasteryError, SLUG, _read_json, _write_json
+
+
+def now():
+    """Millisecond UTC stamp: help and submission in the same second must still be ordered (CD-9 help-before rule)."""
+    return datetime.now(timezone.utc).isoformat(timespec="milliseconds").replace("+00:00", "Z")
 from .card_feedback import confined
 
 SCHEMA = "em-submission-v1"
