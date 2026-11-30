@@ -457,7 +457,7 @@ def test_authored_case_keyboard_flow_evidence_and_restore(tmp_path):
             fb = case.locator(".case-fb")
             assert "Beste Option (Autorensicht)" in fb.inner_text()
             assert "Bewertungskriterium" in fb.inner_text()
-            assert case.locator(".case-node").is_disabled()
+            assert case.locator(".case-option input").first.is_disabled()   # committed: no silent re-choice
             case.locator(".case-next").click()
             case.locator(".case-option").nth(2).click()              # weak option, linked misconception
             case.locator(".case-commit").click()
