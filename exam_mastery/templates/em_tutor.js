@@ -177,7 +177,7 @@ function kcEvidenceBasis(tr, ev) {
 function decide(tr, ev) {
   const T = Object.fromEntries(tr.tasks.map(t => [t.id, t])), flow = tr.flow;
   const atts = ev.map((e, i) => [i, e]).filter(([, e]) => e.type === 'attempt' && e.diagnosis.result !== 'invalid');
-  const retention = { anki_tags: tr.anki_tags || [], note: 'Heute richtig gelöst heißt nicht dauerhaft behalten. Anki plant die Wiederholung; eine Prüfaufgabe mit neuen Zahlen wird frühestens am nächsten Tag angeboten.' };
+  const retention = { anki_tags: tr.anki_tags || [], note: 'Richtig gelöst heißt nicht dauerhaft behalten. Anki plant die Wiederholung; eine Prüfaufgabe mit neuen Zahlen wird frühestens 20 Stunden nach der selbstständigen Lösung angeboten.' };
   if (!atts.length) return dec('R0', 'start', flow[0], 'Noch keine Lernhandlung beobachtet.', 'Zuerst wird geprüft, ob die Voraussetzung sitzt; erst dann lohnt die Hauptaufgabe.', 'Ohne Versuch ist über den Lernstand nichts bekannt.');
   const [i, last] = atts[atts.length - 1], d = last.diagnosis, task = T[d.task_id];
   const obs = `Aufgabe „${task.title}“: Ergebnis ${d.result}` + (d.error_category ? `, Fehlerkategorie ${category(tr, d.error_category).label}` : '') + ` (Prüfverfahren ${d.method}, Evidenz ${d.evidence}).`;
@@ -195,14 +195,14 @@ function decide(tr, ev) {
   }
   const indep = !helped(ev, task.id, i);
   if (task.role === 'diagnostic' || task.role === 'prereq_retry') return dec('RP', 'next_task', role(tr, 'core', null, ev) || flow[1], obs, 'Die Voraussetzung sitzt. Weiter zur Hauptaufgabe.', 'Eine richtige Antwort zur Voraussetzung ist eine Stichprobe.');
-  if (task.role === 'retest') return dec('RE', 'done', null, obs, 'Die Prüfaufgabe an einem späteren Tag wurde ' + (indep ? 'ohne Hilfe' : 'mit Hilfe') + ' gelöst.', 'Auch das ist eine einzelne Messung; Anki übernimmt die weitere Wiederholung.', { retention });
+  if (task.role === 'retest') return dec('RE', 'done', null, obs, 'Die spätere Prüfaufgabe wurde ' + (indep ? 'ohne Hilfe' : 'mit Hilfe') + ' gelöst.', 'Auch das ist eine einzelne Messung; Anki übernimmt die weitere Wiederholung.', { retention });
   if (!indep) return dec('RF', 'similar_without_hints', role(tr, 'similar', task.kc_id, ev) || nextInFlow(tr, ev, task.id), obs + ' Mit Hilfe gelöst.', 'Mit Hilfe gelöst ist noch nicht selbstständig gelöst. Es folgt eine ähnliche Aufgabe ohne Hinweise.', 'Ob die Hilfe verstanden oder nur übernommen wurde, zeigt die nächste Aufgabe.', { hints_allowed: false });
   const nInd = atts.filter(([k, e]) => e.diagnosis.result === 'correct' && !helped(ev, e.task, k) && ['core', 'similar', 'contrast', 'transfer'].includes(T[e.task].role)).length;
-  if (['core', 'similar', 'contrast'].includes(task.role)) { const n = role(tr, 'transfer', null, ev); if (n) return dec('RD', 'transfer', n, obs + ' Ohne Hilfe gelöst.', 'Selbstständig gelöst: weitere gleichartige Übung bringt wenig. Es folgt eine Transferaufgabe mit veränderter Struktur.', 'Eine selbstständige Lösung zeigt Können heute, nicht Behalten.', { retention }); }
+  if (['core', 'similar', 'contrast'].includes(task.role)) { const n = role(tr, 'transfer', null, ev); if (n) return dec('RD', 'transfer', n, obs + ' Ohne Hilfe gelöst.', 'Selbstständig gelöst: weitere gleichartige Übung bringt wenig. Es folgt eine Transferaufgabe mit veränderter Struktur.', 'Eine selbstständige Lösung zeigt Können zu diesem Zeitpunkt, nicht Behalten.', { retention }); }
   if ((task.role === 'transfer' || task.role === 'harder') && nInd >= 2) { const n = role(tr, 'harder', null, ev); if (n) return dec('RD', 'harder_task', n, obs + ` ${nInd} selbstständige Lösungen.`, 'Mehrere Aufgaben ohne Hilfe gelöst: eine anspruchsvollere, strukturell veränderte Aufgabe.', 'Die Auswahl beruht auf einer kleinen Zahl von Aufgaben.', { retention }); }
   const n = nextInFlow(tr, ev, task.id);
   if (n) return dec(indep ? 'RD' : 'RF', 'next_task', n, obs, 'Weiter im Lernpfad.', 'Eine einzelne Lösung ist eine Stichprobe.', { retention });
-  return dec('RE', 'schedule_retrieval', role(tr, 'retest'), obs, 'Alle Aufgaben dieser Lernstrecke sind bearbeitet. Ob Sie es behalten, zeigt erst ein späterer Abruf: Anki-Karten mit den angegebenen Schlagwörtern und morgen oder später die Prüfaufgabe mit neuen Zahlen.', 'Behalten ist nicht beobachtet.', { retention });
+  return dec('RE', 'schedule_retrieval', role(tr, 'retest'), obs, 'Alle Aufgaben dieser Lernstrecke sind bearbeitet. Ob Sie es behalten, zeigt erst ein späterer Abruf: Anki-Karten mit den angegebenen Schlagwörtern und frühestens 20 Stunden später die Prüfaufgabe mit neuen Zahlen.', 'Behalten ist nicht beobachtet.', { retention });
 }
 EMT.decide = decide; EMT.kcStatus = kcStatus; EMT.kcEvidenceBasis = kcEvidenceBasis;
 // Assisted for evidence: help on this task, or on any task of the same competency within the help window (CD-7/CD-9).
@@ -377,7 +377,7 @@ const NS = 'http://www.w3.org/2000/svg';
 const sv = (tag, attrs, text) => { const e = document.createElementNS(NS, tag); for (const [k, v] of Object.entries(attrs || {})) if (v !== null && v !== undefined) e.setAttribute(k, v); if (text !== undefined) e.textContent = text; return e; };
 const fmt = (x, d = 0) => { if (!Number.isFinite(x)) return '–'; const s = x.toLocaleString('de-DE', { minimumFractionDigits: d, maximumFractionDigits: d }); return s === '-0' ? '0' : s.replace('-', '−'); };
 function download(name, text, type) { const a = el('a', { href: URL.createObjectURL(new Blob([text], { type: type || 'application/json' })), download: name }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); }
-const STATUS = { NOT_ASSESSED: 'noch nicht bearbeitet', INDEPENDENT_PARTIAL: 'begonnen, noch nicht gelöst', ASSISTED: 'mit Hilfe gelöst', INDEPENDENT_PASS: 'heute ohne Hilfe gelöst', RETEST_DUE: 'spätere Prüfung fällig', RETAINED_ON_LATER_DAY: 'an einem späteren Tag erneut ohne Hilfe gelöst' };
+const STATUS = { NOT_ASSESSED: 'noch nicht bearbeitet', INDEPENDENT_PARTIAL: 'begonnen, noch nicht gelöst', ASSISTED: 'mit Hilfe gelöst', INDEPENDENT_PASS: 'ohne Hilfe gelöst (noch kein späterer Nachweis)', RETEST_DUE: 'spätere Prüfung fällig', RETAINED_ON_LATER_DAY: 'später erneut ohne Hilfe gelöst (≥ 20 h, andere Aufgabe)' };
 const RESULT = { correct: ['Richtig.', 'ok'], incorrect: ['Noch nicht richtig.', 'bad'], partial: ['Teilweise richtig.', 'warn'], unverified: ['Gespeichert – nicht automatisch bewertet.', 'note'], invalid: ['Eingabe nicht lesbar.', 'warn'] };
 const EVID = { DETERMINISTIC: 'exakte Regel', RANDOMIZED_IDENTITY_TEST: 'Ausdruck an 12 Zufallspunkten verglichen', UNVERIFIED: 'nicht geprüft' };
 /* what the verdict rests on, in the learner's words: never call a sample test a symbolic proof */
@@ -576,7 +576,7 @@ function boot() {
     }));
     side.replaceChildren(el('h2', { class: 'wb-h3' }, 'Beobachteter Lernstand'),
       el('ul', { class: 'wb-status' }, tr.kcs.map(k => el('li', { 'data-kc': k.id, 'data-status': st[k.id], 'data-basis': basis[k.id] }, el('span', {}, k.label), el('small', {}, label(k))))),
-      el('p', { class: 'wb-note' }, 'Kein Prozentwert: Angezeigt wird nur, was beobachtet wurde. „Heute ohne Hilfe gelöst“ sagt nichts über Behalten – dafür gibt es die spätere Prüfung und Anki.'));
+      el('p', { class: 'wb-note' }, 'Kein Prozentwert: Angezeigt wird nur, was beobachtet wurde. „Ohne Hilfe gelöst“ sagt nichts über Behalten – dafür gibt es die spätere Prüfung und Anki.'));
   }
   function drawFigure(task) { figure.replaceChildren(el('p', { class: 'wb-hud' }, el('span', {}, ROLE[task.role] || ''), el('span', {}, focus ? 'Fokus: Ihre Antwort' : 'Ausgangsbild'))); vizFor(tr)(figure, tr, task, focus); figCap.textContent = focus ? 'Die Darstellung zeigt den Teil, auf den sich die Rückmeldung bezieht.' : 'Ausgangsbild der Aufgabe.'; figure.append(figCap); }
 

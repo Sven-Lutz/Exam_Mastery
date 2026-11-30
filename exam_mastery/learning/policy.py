@@ -157,7 +157,7 @@ def decide(track, events, now=None):
     T = {t['id']: t for t in track['tasks']}
     flow = track['flow']
     atts = [(i, e) for i, e in enumerate(events) if e['type'] == 'attempt' and e['diagnosis']['result'] != 'invalid']
-    retention = {'anki_tags': track.get('anki_tags', []), 'note': 'Heute richtig gelöst heißt nicht dauerhaft behalten. Anki plant die Wiederholung; eine Prüfaufgabe mit neuen Zahlen wird frühestens am nächsten Tag angeboten.'}
+    retention = {'anki_tags': track.get('anki_tags', []), 'note': 'Richtig gelöst heißt nicht dauerhaft behalten. Anki plant die Wiederholung; eine Prüfaufgabe mit neuen Zahlen wird frühestens 20 Stunden nach der selbstständigen Lösung angeboten.'}
     if not atts:
         return _dec('R0', 'start', flow[0], 'Noch keine Lernhandlung beobachtet.',
                     'Zuerst wird geprüft, ob die Voraussetzung sitzt; erst dann lohnt die Hauptaufgabe.', 'Ohne Versuch ist über den Lernstand nichts bekannt.')
@@ -197,7 +197,7 @@ def decide(track, events, now=None):
     if task['role'] in ('diagnostic', 'prereq_retry'):
         return _dec('RP', 'next_task', _role(track, 'core', exclude_solved=events) or flow[1], obs, 'Die Voraussetzung sitzt. Weiter zur Hauptaufgabe.', 'Eine richtige Antwort zur Voraussetzung ist eine Stichprobe.')
     if task['role'] == 'retest':
-        return _dec('RE', 'done', None, obs, 'Die Prüfaufgabe an einem späteren Tag wurde ' + ('ohne Hilfe' if indep else 'mit Hilfe') + ' gelöst.',
+        return _dec('RE', 'done', None, obs, 'Die spätere Prüfaufgabe wurde ' + ('ohne Hilfe' if indep else 'mit Hilfe') + ' gelöst.',
                     'Auch das ist eine einzelne Messung; Anki übernimmt die weitere Wiederholung.', retention=retention)
     if not indep:
         nxt = _role(track, 'similar', task['kc_id'], exclude_solved=events) or _next_in_flow(track, events, task['id'])
@@ -208,7 +208,7 @@ def decide(track, events, now=None):
         nxt = _role(track, 'transfer', exclude_solved=events)
         if nxt:
             return _dec('RD', 'transfer', nxt, obs + ' Ohne Hilfe gelöst.', 'Selbstständig gelöst: weitere gleichartige Übung bringt wenig. Es folgt eine Transferaufgabe mit veränderter Struktur.',
-                        'Eine selbstständige Lösung zeigt Können heute, nicht Behalten.', retention=retention)
+                        'Eine selbstständige Lösung zeigt Können zu diesem Zeitpunkt, nicht Behalten.', retention=retention)
     if task['role'] in ('transfer', 'harder') and n_indep >= 2:
         nxt = _role(track, 'harder', exclude_solved=events)
         if nxt:
@@ -217,7 +217,7 @@ def decide(track, events, now=None):
     nxt = _next_in_flow(track, events, task['id'])
     if nxt:
         return _dec('RF' if not indep else 'RD', 'next_task', nxt, obs, 'Weiter im Lernpfad.', 'Eine einzelne Lösung ist eine Stichprobe.', retention=retention)
-    return _dec('RE', 'schedule_retrieval', _role(track, 'retest'), obs, 'Alle Aufgaben dieser Lernstrecke sind bearbeitet. Ob Sie es behalten, zeigt erst ein späterer Abruf: Anki-Karten mit den angegebenen Schlagwörtern und morgen oder später die Prüfaufgabe mit neuen Zahlen.',
+    return _dec('RE', 'schedule_retrieval', _role(track, 'retest'), obs, 'Alle Aufgaben dieser Lernstrecke sind bearbeitet. Ob Sie es behalten, zeigt erst ein späterer Abruf: Anki-Karten mit den angegebenen Schlagwörtern und frühestens 20 Stunden später die Prüfaufgabe mit neuen Zahlen.',
                 'Behalten ist nicht beobachtet.', retention=retention)
 
 

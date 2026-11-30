@@ -4,15 +4,37 @@
 (() => {
 'use strict';
 const EMT = window.EMT;
-const TKEY = 'em-tutor-v1', PKEY = 'em-practice-v1', MKEY = 'em-motion-v1', LKEY = 'em-learn-v2';
+const TKEY = 'em-tutor-v1', PKEY = 'em-practice-v1', MKEY = 'em-motion-v1', LKEY = 'em-learn-v2', HKEY = 'em-home-v1';
 const app = document.getElementById('app');
 const el = (tag, attrs, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs || {})) { if (v === null || v === undefined || v === false) continue; if (k === 'class') e.className = v; else if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v === true ? '' : v); } for (const c of kids.flat()) if (c !== null && c !== undefined && c !== false) e.append(c.nodeType ? c : document.createTextNode(String(c))); return e; };
 const readJSON = k => { try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch (e) { return null; } };
 const writeJSON = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
 const when = t => { const d = new Date(t); return Number.isFinite(d.getTime()) ? d.toLocaleString('de-DE', { dateStyle: 'medium', timeStyle: 'short' }) : '–'; };
-const STATUS = { NOT_ASSESSED: 'noch nicht geprüft', INDEPENDENT_PARTIAL: 'begonnen, noch nicht gelöst', ASSISTED: 'mit Hilfe gelöst', INDEPENDENT_PASS: 'heute ohne Hilfe gelöst', RETEST_DUE: 'spätere Prüfung fällig', RETAINED_ON_LATER_DAY: 'an einem späteren Tag erneut ohne Hilfe gelöst' };
+const STATUS = { NOT_ASSESSED: 'noch nicht geprüft', INDEPENDENT_PARTIAL: 'begonnen, noch nicht gelöst', ASSISTED: 'mit Hilfe gelöst', INDEPENDENT_PASS: 'ohne Hilfe gelöst (noch kein späterer Nachweis)', RETEST_DUE: 'spätere Prüfung fällig', RETAINED_ON_LATER_DAY: 'später erneut ohne Hilfe gelöst (≥ 20 h, andere Aufgabe)' };
 const BASIS = { none: 'keine selbstständige richtige Lösung', recognition_only: 'nur Wiedererkennen (Auswahl) geprüft', production: 'selbst erzeugte Lösung geprüft' };
 const PRODUCTS = [['interactive', 'Interaktiv', 'Erklären, vorhersagen, experimentieren, üben – im Browser'], ['textbook', 'Lehrbuch (PDF)', 'Herleitungen und Erklärungen zum Lesen'], ['workbook', 'Arbeitsbuch (PDF)', 'Aufgaben mit Lösungen zum Ausdrucken'], ['anki', 'Anki-Paket', 'Karten für Anki – Anki plant die Wiederholung']];
+
+/* ------------------------------------------------------------ Lernraum preferences (em-home-v1: mode, theme, focus view; never evidence) */
+const MODES = {
+  adaptive: ['Adaptiv', 'Mastery schlägt den nächsten Schritt nach den Regeln M1–M3 vor und begründet ihn. Sie können jederzeit etwas anderes wählen.'],
+  free: ['Freies Lernen', 'Kein Vorschlag, kein Anschieben: Sie wählen frei, Mastery zeichnet nur auf.'],
+  exam: ['Prüfungsvorbereitung', 'Zuerst fällige spätere Prüfungen, dann prüfungsnahe Aufgaben ohne Hilfe, dann das Arbeitsbuch unter Prüfungsbedingungen – Kurse mit dem nächsten Prüfungstermin zuerst.'] };
+const THEMES = { auto: 'automatisch', light: 'hell', dark: 'dunkel' };
+function prefs() {
+  const p = readJSON(HKEY), out = { schema: 1, mode: 'adaptive', theme: 'auto', focus: false };
+  if (p && p.schema === 1) { if (MODES[p.mode]) out.mode = p.mode; if (THEMES[p.theme]) out.theme = p.theme; out.focus = p.focus === true; if (typeof p.updated_at === 'string') out.updated_at = p.updated_at; }
+  return out;
+}
+function setPref(key, value) { const p = prefs(); p[key] = value; p.updated_at = new Date().toISOString(); writeJSON(HKEY, p); applyPrefs(); return p; }
+function applyPrefs() {
+  const p = prefs(), root = document.documentElement;
+  if (p.theme === 'auto') root.removeAttribute('data-theme'); else root.setAttribute('data-theme', p.theme);
+  root.dataset.focus = p.focus ? 'on' : 'off';
+  const t = document.getElementById('theme-toggle');
+  if (t) { t.textContent = 'Darstellung: ' + THEMES[p.theme]; t.dataset.theme = p.theme; t.title = 'Wechselt automatisch → hell → dunkel'; }
+  const f = document.getElementById('focus-toggle');
+  if (f) { f.setAttribute('aria-pressed', p.focus ? 'true' : 'false'); f.textContent = p.focus ? 'Fokus beenden' : 'Fokus'; f.title = 'Fokus: Navigation und Nebenspalten ausblenden'; }
+}
 
 /* ------------------------------------------------------------ learner state of this origin */
 const workbenchEvents = tr => (((readJSON(TKEY) || {}).tracks || {})[tr.store_key] || { events: [] }).events.filter(e => e.type !== 'decision');
@@ -20,12 +42,113 @@ function practiceRecord(u) {
   const rec = (((readJSON(PKEY) || {}).units) || {})[u.practice_store.unit_id];
   return rec && rec.assessment_revision === u.practice_store.assessment_revision ? rec : { events: [], policy: [] };
 }
-/* ------------------------------------------------------------ rules M1-M3 (ordering only; decisions are EMT.decide) */
-function recommend(lib) {
+const cmpStr = (a, b) => a < b ? -1 : a > b ? 1 : 0;
+/* Where a ledger record lives in this library: a practice track (em-tutor-v1) or a unit's explorable (em-practice-v1). */
+function scopeIndex(lib) {
+  const tracks = {}, units = {};
+  for (const u of lib.units) { for (const tr of u.tracks) tracks[tr.store_key] = { u, tr }; units[u.practice_store.unit_id] = u; }
+  return { tracks, units, motion: Object.fromEntries((lib.motion_demos || []).map(d => [d.id, d])) };
+}
+function taskRef(idx, store, record, task) {
+  if (store === 'em-tutor-v1' && idx.tracks[record]) {
+    const { u, tr } = idx.tracks[record], t = tr.data.tasks.find(x => x.id === task);
+    return { unit: u, where: tr.label, title: t ? t.title : task, href: tr.href, role: t ? t.role : null, product: 'workbench' };
+  }
+  if (store === 'em-practice-v1' && idx.units[record]) {
+    const u = idx.units[record], a = u.assessments.find(x => x.id === task);
+    return { unit: u, where: u.title + ' · Interaktiv', title: a ? a.title : task, href: u.products.interactive + (a ? '#' + a.anchor : ''), role: a ? a.role : null, product: 'explorable' };
+  }
+  return null;
+}
+
+/* ------------------------------------------------------------ where the learner stopped: every task with activity that is
+   not yet solved without help. Pure function of the ledger: no date, no quota, no reset – an item stays until it is solved. */
+const OPEN_STATE = { assisted: 'mit Hilfe gelöst – ohne Hilfe noch offen', partial: 'versucht, noch nicht gelöst', unverified: 'Freitext abgegeben, nicht automatisch bewertet – mit der Musterlösung vergleichen', started: 'begonnen', help_only: 'Hilfe geöffnet, noch kein eigener Versuch', scene: 'Szene begonnen, Auftrag noch nicht erreicht' };
+function inProgress(lib, led, prog) {
+  const idx = scopeIndex(lib), by = new Map();
+  for (const e of led.events) {
+    if (e.archived || !e.task || !e.at || e.t_quality === 'future' || e.t_quality === 'invalid' || !['attempt', 'help'].includes(e.kind) || !['em-tutor-v1', 'em-practice-v1'].includes(e.store)) continue;
+    const key = e.store + '|' + e.record + '|' + e.task;
+    const it = by.get(key) || { key, store: e.store, record: e.record, task: e.task, attempts: 0, wrong: 0, unverified: 0, assisted_ok: 0, solved: false, helps: 0, last: '' };
+    if (e.kind === 'attempt') {
+      it.attempts++;
+      if (e.result === 'correct' && e.assist === 'unassisted') it.solved = true;
+      else if (e.result === 'correct') it.assisted_ok++;
+      else if (e.result === 'unverified') it.unverified++;
+      else if (e.result && e.result !== 'invalid') it.wrong++;
+    } else it.helps++;
+    if (e.at > it.last) it.last = e.at;
+    by.set(key, it);
+  }
+  const out = [];
+  for (const it of by.values()) {
+    if (it.solved) continue;
+    const ref = taskRef(idx, it.store, it.record, it.task); if (!ref) continue;
+    const state = it.assisted_ok ? 'assisted' : it.wrong ? 'partial' : it.unverified ? 'unverified' : it.attempts ? 'started' : 'help_only';
+    out.push(Object.assign({}, it, ref, { state }));
+  }
+  for (const m of prog.motion) {
+    const ids = m.predictions.concat(m.reveals, m.missions), demo = idx.motion[m.scene];
+    if (!ids.length || m.missions_met.length || !demo) continue;
+    const last = led.events.filter(e => ids.includes(e.id) && e.at && e.t_quality !== 'future').map(e => e.at).sort().pop();
+    if (last) out.push({ key: 'motion|' + m.scene, store: 'em-motion-v1', last, where: 'Mastery Motion', title: demo.title, href: demo.href, state: 'scene', attempts: m.missions.length, helps: 0 });
+  }
+  return out.sort((a, b) => cmpStr(b.last, a.last) || cmpStr(a.key, b.key));
+}
+
+/* ------------------------------------------------------------ observed gaps: competencies whose observed state is
+   "begonnen" or "nur mit Hilfe", each with the observation that produced it (latest attempt, error category). */
+const GENERIC_CAT = { sign_error: 'Vorzeichen', unit_scale: 'Einheit / Größenordnung', rounding: 'Rundung', constant_factor: 'konstanter Faktor', unclassified: 'Ursache nicht erkannt' };
+function lastCategory(idx, c) {
+  let raw = [], track = null;
+  if (c.scope.startsWith('workbench:')) { const x = idx.tracks[c.scope.slice(10)]; if (x) { raw = workbenchEvents(x.tr); track = x.tr.data; } }
+  else if (c.scope.startsWith('explorable:')) { const u = idx.units[c.scope.slice(11)]; if (u) { raw = practiceRecord(u).policy; track = u.adaptive_track; } }
+  if (!track) return null;
+  const T = Object.fromEntries(track.tasks.map(t => [t.id, t]));
+  for (let i = raw.length - 1; i >= 0; i--) {
+    const e = raw[i], d = e && e.diagnosis;
+    if (e && e.type === 'attempt' && T[e.task] && T[e.task].kc_id === c.competency && d && d.error_category && d.result !== 'correct')
+      return { id: d.error_category, label: ((track.categories || {})[d.error_category] || {}).label || GENERIC_CAT[d.error_category] || d.error_category, t: e.t };
+  }
+  return null;
+}
+function observedGaps(lib, led, prog) {
+  const idx = scopeIndex(lib), byId = Object.fromEntries(led.events.map(e => [e.id, e])), out = [];
+  for (const c of prog.competencies) {
+    if (c.status !== 'INDEPENDENT_PARTIAL' && c.status !== 'ASSISTED') continue;
+    const evs = c.refs.assisted.concat(c.refs.unassisted).map(id => byId[id]).filter(e => e && e.at).sort((a, b) => cmpStr(a.at, b.at));
+    const last = evs[evs.length - 1] || null, ref = last ? taskRef(idx, last.store, last.record, last.task) : null;
+    out.push({ c, last, ref, cat: lastCategory(idx, c), helps: ['hint', 'solution', 'tutor', 'guided', 'support'].reduce((n, h) => n + c.counts[h], 0) });
+  }
+  return out.sort((a, b) => cmpStr(b.last ? b.last.at : '', a.last ? a.last.at : ''));
+}
+
+/* ------------------------------------------------------------ exams and goals (course.json 'goal'; information only) */
+let GOALS = {};
+function daysUntil(isoDate, now) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || ''); if (!m) return null;
+  return Math.round((Date.UTC(+m[1], +m[2] - 1, +m[3]) - Date.UTC(now.getFullYear(), now.getMonth(), now.getDate())) / 864e5);
+}
+const dateDE = isoDate => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(isoDate || ''); return m ? new Date(Date.UTC(+m[1], +m[2] - 1, +m[3], 12)).toLocaleDateString('de-DE', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }) : '–'; };
+function distance(days) { return days === null ? '' : days > 1 ? 'noch ' + days + ' Tage' : days === 1 ? 'noch 1 Tag' : days === 0 ? 'Prüfungstag' : 'liegt ' + (-days) + (days === -1 ? ' Tag' : ' Tage') + ' zurück'; }
+function examNote(u, now) {
+  if (!u.course) return ' Diese Einheit gehört zu keinem Kurs; Prüfungstermine stehen je Kurs (unter Kurse).';
+  const g = GOALS[u.course.slug], d = g && g.exam_date ? daysUntil(g.exam_date, now) : null;
+  return d === null ? ' Für „' + u.course.title + '“ ist kein Prüfungstermin hinterlegt (unter Kurse eintragen).' : ' Prüfung „' + u.course.title + '“: ' + dateDE(g.exam_date) + ' (' + distance(d) + ').';
+}
+function examOrder(lib, now) {
+  const days = u => { const g = u.course && GOALS[u.course.slug], d = g && g.exam_date ? daysUntil(g.exam_date, now) : null; return d !== null && d >= 0 ? d : 1e9; };
+  return lib.units.map((u, i) => [u, i]).sort((a, b) => (days(a[0]) - days(b[0])) || a[1] - b[1]).map(x => x[0]);
+}
+
+/* ------------------------------------------------------------ recommendation per mode (ordering only; decisions are EMT.decide).
+   Rule ids are stable: M1-M3 adaptive, P1-P3 exam preparation, F0 free study. */
+const DONE = ['INDEPENDENT_PASS', 'RETEST_DUE', 'RETAINED_ON_LATER_DAY'];
+function recommendAdaptive(lib) {
   for (const u of lib.units) {
     for (const tr of u.tracks.filter(t => t.relation === 'prerequisite')) {
       const ev = workbenchEvents(tr), st = EMT.kcStatus(tr.data, ev), d = EMT.decide(tr.data, ev);
-      const open = Object.values(st).some(s => !['INDEPENDENT_PASS', 'RETEST_DUE', 'RETAINED_ON_LATER_DAY'].includes(s));
+      const open = Object.values(st).some(s => !DONE.includes(s));
       const task = d.next_task && tr.data.tasks.find(t => t.id === d.next_task);
       if (open && task && task.role !== 'retest') return { rule: 'M1', engine_rule: d.rule, href: tr.href, title: tr.label, task: task.title,
         why: 'Die Voraussetzung (Übungsstrecke) ist noch nicht ohne Hilfe gelöst. Die Übungsstrecke prüft regelbasiert und wählt die nächste Aufgabe selbst.', rationale: d.rationale };
@@ -40,18 +163,45 @@ function recommend(lib) {
   return { rule: 'M3', engine_rule: 'RE', href: '#lernstand', title: 'Lernstand', task: 'Alle Aufgaben einmal bearbeitet',
     why: 'Alles einmal bearbeitet. Behalten zeigt erst ein späterer Abruf: Anki-Karten wiederholen; fällige Prüfaufgaben stehen unten (nur zur Information).', rationale: '' };
 }
-
-function lastActivity(lib) {
-  let best = null;
-  for (const u of lib.units) {
-    for (const tr of u.tracks) for (const e of workbenchEvents(tr)) if (!best || e.t > best.t) {
-      const task = tr.data.tasks.find(t => t.id === e.task); best = { t: e.t, where: tr.label, task: task ? task.title : e.task, href: tr.href, type: e.type };
+function recommendExam(lib, now) {
+  const order = examOrder(lib, now);
+  for (const u of order) {   // P1: a delayed check is due – the strongest evidence Mastery can observe
+    for (const tr of u.tracks) {
+      const st = EMT.kcStatus(tr.data, workbenchEvents(tr));
+      for (const kc of tr.data.kcs) if (st[kc.id] === 'RETEST_DUE') {
+        const task = tr.data.tasks.find(t => t.role === 'retest' && t.kc_id === kc.id) || tr.data.tasks.find(t => t.role === 'retest');
+        return { rule: 'P1', engine_rule: 'RETEST_DUE', href: tr.href, title: tr.label, task: task ? 'Prüfaufgabe „' + task.title + '“' : kc.label,
+          why: 'Eine spätere Prüfung ist fällig: Ihre erste selbstständige Lösung liegt mindestens 20 Stunden zurück. Eine neue Aufgabe jetzt ohne Hinweise zu lösen ist der stärkste Nachweis, den Mastery beobachten kann.' + examNote(u, now), rationale: '' };
+      }
     }
-    for (const e of practiceRecord(u).policy) if (!best || e.t > best.t) {
-      const a = u.assessments.find(x => x.id === e.task); best = { t: e.t, where: u.title + ' (Interaktiv)', task: a ? a.title : e.task, href: u.products.interactive + (a ? '#' + a.anchor : ''), type: e.type };
+    const rec = practiceRecord(u), st = EMT.kcStatus(u.adaptive_track, rec.policy), tried = new Set(rec.policy.filter(e => e.type === 'attempt').map(e => e.task));
+    for (const kc of u.adaptive_track.kcs) if (st[kc.id] === 'RETEST_DUE') {
+      const a = u.assessments.find(x => x.competency_ids[0] === kc.id && !tried.has(x.id));
+      if (a) return { rule: 'P1', engine_rule: 'RETEST_DUE', href: u.products.interactive + '#' + a.anchor, title: u.title + ' · Interaktiv', task: a.title,
+        why: 'Eine spätere Prüfung ist fällig (≥ 20 Stunden nach der ersten selbstständigen Lösung). Diese noch nicht bearbeitete Aufgabe derselben Kompetenz ohne Hinweise lösen.' + examNote(u, now), rationale: '' };
     }
   }
-  return best;
+  for (const u of order) {   // P2: exam-near tasks (transfer, contrast, evidence tasks) not yet attempted / not yet solved without help
+    const rec = practiceRecord(u), tried = new Set(rec.policy.filter(e => e.type === 'attempt').map(e => e.task));
+    const a = u.assessments.find(x => (x.role === 'transfer' || x.role === 'contrast') && !tried.has(x.id));
+    if (a) return { rule: 'P2', engine_rule: a.role, href: u.products.interactive + '#' + a.anchor, title: u.title + ' · Interaktiv', task: a.title,
+      why: 'Prüfungsnah: eine Transfer- oder Kontrastaufgabe, noch nicht bearbeitet. Unter Prüfungsbedingungen lösen – ohne Hinweis, ohne Lösung, ohne Tutor.' + examNote(u, now), rationale: '' };
+    for (const tr of u.tracks) {
+      const ev = workbenchEvents(tr), st = EMT.kcStatus(tr.data, ev);
+      if (Object.values(st).some(s => !DONE.includes(s))) { const d = EMT.decide(tr.data, ev), t = d.next_task && tr.data.tasks.find(x => x.id === d.next_task);
+        return { rule: 'P2', engine_rule: d.rule, href: tr.href, title: tr.label, task: t ? t.title : tr.label,
+          why: 'Prüfungsnah: In dieser Übungsstrecke ist noch eine Kompetenz nicht ohne Hilfe gelöst. Versuchen Sie es zuerst ohne Hinweise.' + examNote(u, now), rationale: d.rationale }; }
+    }
+  }
+  const u = order[0];
+  return { rule: 'P3', engine_rule: 'mock', href: u ? u.products.workbook : '#lernstand', title: u ? u.title : 'Lernstand', task: 'Arbeitsbuch unter Prüfungsbedingungen',
+    why: 'Prüfungsnahe Aufgaben sind bearbeitet und keine spätere Prüfung ist fällig. Eine Probeklausur gibt es für diese Einheit nicht; nächster Ersatz: das Arbeitsbuch (PDF) mit Zeitlimit, ohne Lösungsteil, auf Papier. Mastery bewertet Papierlösungen nicht.' + (u ? examNote(u, now) : ''), rationale: '' };
+}
+function recommend(lib, mode, now) {
+  mode = MODES[mode] ? mode : 'adaptive'; now = now || new Date();
+  if (mode === 'free') return { mode, rule: 'F0', engine_rule: '–', href: null, title: 'Freies Lernen', task: 'Kein Vorschlag – Sie wählen',
+    why: 'Im freien Lernen schiebt Mastery nichts an. Wählen Sie unten unter „Selbst wählen“ eine beliebige Aufgabe, Übungsstrecke, ein Produkt oder eine Szene; Ihre Handlungen werden wie immer aufgezeichnet und im Lernstand ausgewiesen.', rationale: '' };
+  return Object.assign({ mode }, mode === 'exam' ? recommendExam(lib, now) : recommendAdaptive(lib));
 }
 
 function dueRetests(lib) {
@@ -66,44 +216,199 @@ function dueRetests(lib) {
   return out;
 }
 
+/* ------------------------------------------------------------ Anki due data (scheduling data from the learner's own export) */
+let ANKI_STATS = undefined;
+/* Same rule as anki_stats.due_counts: due once the due instant has passed, overdue when it passed more than a day ago. */
+function ankiDue(st, nowMs) {
+  const out = { due: 0, overdue: 0, later: 0, without_due: 0, known: false, decks: {} };
+  for (const c of (st && st.cards) || []) {
+    const d = out.decks[c.deck] = out.decks[c.deck] || { due: 0, overdue: 0 };
+    if (!c.due_at) { out.without_due++; continue; }
+    out.known = true; const t = Date.parse(c.due_at);
+    if (t > nowMs) out.later++; else if (nowMs - t >= 864e5) { out.overdue++; d.overdue++; } else { out.due++; d.due++; }
+  }
+  return out;
+}
+
+/* ------------------------------------------------------------ evidence present / missing per course (contract "Evidence levels") */
+const LEVELS = [
+  ['consumed', 'Inhalte geöffnet', 'Einträge', 'Lesen, Hören, Ansehen – nie ein Kompetenznachweis.'],
+  ['retrieval', 'Abruf in Anki', 'Wiederholungen', 'Abruf aus Ihrem Anki-Export; kein Nachweis komplexer Anwendung.'],
+  ['assisted', 'mit Hilfe richtig', 'Kompetenzen', 'Richtig nach Hinweis, Lösung, Tutor-Brief oder Beispiel.'],
+  ['independent', 'selbstständig richtig', 'Kompetenzen', 'Regelbasiert geprüft, ohne Hilfe, sofort.'],
+  ['delayed', 'später selbstständig richtig', 'Kompetenzen', 'Andere Aufgabe, ≥ 20 Stunden nach der ersten selbstständigen Lösung.'],
+  ['transfer', 'Transfer selbstständig richtig', 'Kompetenzen', 'Transferaufgabe ohne Hilfe regelbasiert richtig.'],
+  ['unverified', 'ungeprüfte Urteile', 'Einträge', 'Freitext, Selbsteinschätzung, Probeklausur-Selbstbewertung: nicht geprüft.']];
+const COMPETENCE_LEVELS = ['independent', 'delayed', 'transfer'];   // only missing competence evidence is flagged
+function evidenceByCourse(lib, led, prog, anki) {
+  const idx = scopeIndex(lib), byId = Object.fromEntries(led.events.map(e => [e.id, e])), groups = [];
+  for (const u of lib.units) {
+    const key = u.course ? 'course:' + u.course.slug : 'unit:' + u.slug;
+    let g = groups.find(x => x.key === key);
+    if (!g) groups.push(g = { key, title: u.course ? u.course.title : u.title, kind: u.course ? 'Kurs' : 'Einheit', units: [], comps: new Set(), sets: { assisted: new Set(), independent: new Set(), delayed: new Set(), transfer: new Set() }, consumed: 0, retrieval: anki ? 0 : null, unverified: 0 });
+    g.units.push(u.slug);
+    if (anki) for (const d of anki.decks || []) if (d.name === u.anki.deck || d.name.startsWith(u.anki.deck + '::')) g.retrieval += d.reviews;
+  }
+  const groupOf = slug => groups.find(g => g.units.includes(slug));
+  for (const c of prog.competencies) {
+    const g = groupOf(c.unit); if (!g) continue; const id = c.unit + '|' + c.competency; g.comps.add(id);
+    if (c.counts.assisted && c.refs.assisted.some(r => byId[r] && byId[r].result === 'correct')) g.sets.assisted.add(id);
+    if (c.counts.independent) g.sets.independent.add(id);
+    if (c.delayed) g.sets.delayed.add(id);
+    if (c.refs.independent.some(r => { const e = byId[r], ref = e && taskRef(idx, e.store, e.record, e.task); return ref && ref.role === 'transfer'; })) g.sets.transfer.add(id);
+  }
+  for (const e of led.events) {
+    const g = e.unit && groupOf(e.unit); if (!g || e.archived) continue;
+    if (e.kind === 'view') g.consumed++;
+    if (e.result === 'unverified' || e.kind === 'self_rating' || e.kind === 'exam') g.unverified++;
+  }
+  return groups.map(g => ({ key: g.key, title: g.title, kind: g.kind, total: g.comps.size,
+    counts: { consumed: g.consumed, retrieval: g.retrieval, assisted: g.sets.assisted.size, independent: g.sets.independent.size, delayed: g.sets.delayed.size, transfer: g.sets.transfer.size, unverified: g.unverified } }));
+}
+
 /* ------------------------------------------------------------ views */
 const ACT = { attempt: 'Versuch', hint: 'Hinweis', solution: 'Lösung angesehen', tutor: 'Tutor-Brief', guided: 'Geführte Hilfe (Voraussetzung)' };
-function viewStart(lib) {
-  const last = lastActivity(lib), rec = recommend(lib), due = dueRetests(lib);
-  const s = el('section', { id: 'start', class: 'm-view', 'aria-labelledby': 'h-start' }, el('h1', { id: 'h-start', class: 'm-h1' }, 'Mastery'),
-    el('p', { class: 'm-lead' }, 'Ihre lokale Lernumgebung: eine Einheit, vier Produkte, eine Übungsstrecke, ein Tutor-Brief und ein ehrlicher Lernstand. Alles offline auf diesem Rechner.'));
-  s.append(el('div', { class: 'm-grid2' },
-    el('article', { class: 'm-card', id: 'continue' }, el('p', { class: 'ds-eyebrow' }, 'Weiter, wo Sie aufgehört haben'),
-      last ? [el('h2', { class: 'm-h2' }, last.where), el('p', {}, (ACT[last.type] || last.type) + ' · ' + last.task), el('p', { class: 'm-note' }, when(last.t)),
-        el('a', { class: 'ds-btn ds-btn-primary', href: last.href, id: 'continue-link' }, 'Weitermachen')]
-        : [el('h2', { class: 'm-h2' }, 'Noch nichts bearbeitet'), el('p', {}, 'Beginnen Sie mit dem empfohlenen nächsten Schritt.')]),
-    el('article', { class: 'm-card m-accent', id: 'next', 'data-rule': rec.rule, 'data-engine-rule': rec.engine_rule }, el('p', { class: 'ds-eyebrow' }, 'Nächster empfohlener Schritt'),
-      el('h2', { class: 'm-h2' }, rec.task), el('p', {}, rec.title), el('p', { class: 'm-note' }, rec.why),
-      el('p', { class: 'm-rule' }, 'Regel ', el('code', {}, rec.rule), ' · Engine-Regel ', el('code', {}, rec.engine_rule), rec.rationale ? ' – ' + rec.rationale : ''),
-      el('a', { class: 'ds-btn ds-btn-primary', href: rec.href, id: 'next-link' }, 'Öffnen'))));
+function modeSwitch(mode) {
+  const note = el('p', { class: 'm-mode-note', id: 'mode-note' }, MODES[mode][1]);
+  return el('fieldset', { class: 'm-modes', id: 'mode', 'data-mode': mode }, el('legend', { class: 'm-label' }, 'Lernmodus'),
+    el('div', { class: 'm-seg' }, Object.entries(MODES).map(([k, [label]]) => el('label', { class: 'm-seg-opt' },
+      el('input', { type: 'radio', name: 'mode', value: k, checked: k === mode ? true : null, onchange: e => { if (e.target.checked) { setPref('mode', k); rerenderStart(); } } }), el('span', {}, label)))), note);
+}
+function recWhy(rec) {
+  return el('details', { class: 'm-why-rec', id: 'next-why' }, el('summary', {}, 'Warum?'),
+    el('dl', { class: 'm-dl' }, el('dt', {}, 'Modus'), el('dd', { 'data-why-mode': rec.mode }, MODES[rec.mode][0]),
+      el('dt', {}, 'Begründung'), el('dd', {}, rec.why),
+      el('dt', {}, 'Regel'), el('dd', {}, el('code', {}, rec.rule), rec.engine_rule && rec.engine_rule !== '–' ? [' · Engine-Regel ', el('code', {}, rec.engine_rule)] : null),
+      rec.rationale ? [el('dt', {}, 'Übungslogik'), el('dd', {}, rec.rationale)] : null,
+      el('dt', {}, 'Grundlage'), el('dd', {}, 'Beobachtete Lernhandlungen in diesem Browser; keine Punktzahl, keine Prognose. Der Vorschlag ist unverbindlich.')));
+}
+function nextCard(rec) {
+  return el('article', { class: 'm-card m-next', id: 'next', 'data-rule': rec.rule, 'data-engine-rule': rec.engine_rule, 'data-mode': rec.mode, 'aria-labelledby': 'h-next' },
+    el('p', { class: 'm-kicker' }, rec.mode === 'free' ? 'Freies Lernen' : 'Empfohlene nächste Lernhandlung', el('span', { class: 'm-mode-chip' }, MODES[rec.mode][0])),
+    el('h2', { class: 'm-h2 m-next-task', id: 'h-next' }, rec.task), el('p', { class: 'm-next-where' }, rec.title),
+    el('p', { class: 'm-next-why' }, rec.why),
+    recWhy(rec),
+    el('div', { class: 'm-row' }, rec.href ? el('a', { class: 'ds-btn ds-btn-primary', href: rec.href, id: 'next-link' }, 'Öffnen') : null,
+      el('button', { type: 'button', class: 'ds-btn', id: 'override', onclick: () => { const h = document.getElementById('h-choose'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); h.scrollIntoView({ block: 'start' }); } } }, 'Selbst wählen')));
+}
+function continueCard(items) {
+  const shown = items.slice(0, 6), rest = items.slice(6);
+  const li = (it, i) => el('li', { class: 'm-item', 'data-item': it.key, 'data-state': it.state },
+    el('a', { class: 'm-item-title', href: it.href, id: i === 0 ? 'continue-link' : null }, it.title),
+    el('span', { class: 'm-item-where' }, it.where),
+    el('span', { class: 'm-item-state m-st-' + it.state }, OPEN_STATE[it.state]),
+    el('span', { class: 'm-item-when' }, 'zuletzt ' + when(it.last) + (it.attempts ? ' · ' + it.attempts + (it.attempts === 1 ? ' Versuch' : ' Versuche') : '') + (it.helps ? ' · ' + it.helps + (it.helps === 1 ? ' Hilfe' : ' Hilfen') : '')));
+  return el('article', { class: 'm-card', id: 'continue', 'aria-labelledby': 'h-continue' },
+    el('p', { class: 'm-kicker' }, 'Weiter, wo Sie aufgehört haben'),
+    items.length ? [el('h2', { class: 'm-h2', id: 'h-continue' }, items.length === 1 ? 'Eine offene Aufgabe' : items.length + ' offene Aufgaben'),
+      el('p', { class: 'm-note' }, 'Begonnen, aber noch nicht ohne Hilfe gelöst – neueste zuerst. Nichts verfällt über Nacht: Eine Aufgabe bleibt hier, bis Sie sie selbstständig lösen.'),
+      el('ol', { class: 'm-items', id: 'in-progress' }, shown.map(li)),
+      rest.length ? el('details', { class: 'm-more' }, el('summary', {}, rest.length + ' weitere'), el('ol', { class: 'm-items' }, rest.map((it, i) => li(it, i + 6)))) : null]
+      : [el('h2', { class: 'm-h2', id: 'h-continue' }, 'Noch nichts bearbeitet'), el('p', {}, 'Beginnen Sie mit dem empfohlenen Schritt oder wählen Sie selbst.')]);
+}
+function gapsCard(gaps) {
+  return el('article', { class: 'm-card', id: 'gaps', 'aria-labelledby': 'h-gaps' }, el('p', { class: 'm-kicker' }, 'Beobachtete Lücken'),
+    el('h2', { class: 'm-h2', id: 'h-gaps' }, gaps.length ? gaps.length + (gaps.length === 1 ? ' Kompetenz' : ' Kompetenzen') + ' noch nicht ohne Hilfe gelöst' : 'Keine beobachteten Lücken'),
+    gaps.length ? el('ul', { class: 'm-gaps' }, gaps.map(g => el('li', { 'data-gap': g.c.competency, 'data-status': g.c.status, 'data-unit': g.c.unit },
+      el('p', { class: 'm-gap-head' }, el('strong', {}, g.c.label), el('span', { class: 'm-state-chip m-st-' + g.c.status }, STATUS[g.c.status])),
+      el('p', { class: 'm-gap-obs' }, el('span', { class: 'm-label' }, 'Beobachtung: '),
+        (g.last ? 'zuletzt ' + (g.last.result === 'correct' ? 'richtig mit Hilfe' : RESULT[g.last.result] || g.last.result || 'Versuch') + ' bei „' + (g.ref ? g.ref.title : g.last.task) + '“ am ' + when(g.last.at) : 'Versuche ohne lesbaren Zeitpunkt') +
+        (g.c.counts.unassisted + g.c.counts.assisted > 1 ? ' · ' + (g.c.counts.unassisted + g.c.counts.assisted) + ' Versuche' : '') + (g.helps ? ' · ' + g.helps + (g.helps === 1 ? ' Hilfe' : ' Hilfen') : '') + '.',
+        g.cat ? el('span', { class: 'm-gap-cat', 'data-category': g.cat.id }, ' Fehlerkategorie: „' + g.cat.label + '“.') : null),
+      el('p', { class: 'm-gap-links' }, g.ref ? el('a', { href: g.ref.href }, 'Daran arbeiten') : null, g.ref ? ' · ' : null, el('a', { href: '#lernstand' }, 'Woher? (Lernstand)')))))
+      : el('p', { class: 'm-note' }, 'Gezeigt werden nur Kompetenzen mit Versuchen, die noch nicht ohne Hilfe richtig waren. Nicht Bearbeitetes ist keine Lücke, sondern fehlender Nachweis (rechts).'));
+}
+function goalsCard(now) {
+  const list = COURSES || [], body = list.length ? el('ul', { class: 'm-goals' }, list.map(c => {
+    const g = c.goal || {}, d = g.exam_date ? daysUntil(g.exam_date, now) : null;
+    return el('li', { 'data-course-goal': c.slug, 'data-days': d === null ? '' : String(d) }, el('p', { class: 'm-goal-title' }, c.title),
+      g.exam_date ? el('p', { class: 'm-goal-date' }, el('span', { class: 'm-goal-days' }, distance(d)), ' · ' + dateDE(g.exam_date)) : el('p', { class: 'm-note' }, 'Kein Prüfungstermin hinterlegt.'),
+      g.exam_format ? el('p', { class: 'm-goal-line' }, el('span', { class: 'm-label' }, 'Format: '), g.exam_format) : null,
+      g.target ? el('p', { class: 'm-goal-line' }, el('span', { class: 'm-label' }, 'Ziel: '), g.target) : null);
+  })) : el('p', { class: 'm-note' }, 'Noch kein Kurs importiert. Prüfungstermin, Format und Ziel tragen Sie je Kurs unter Kurse ein.');
+  return el('article', { class: 'm-card m-side-card', id: 'goals', 'aria-labelledby': 'h-goals' }, el('h2', { class: 'm-h3', id: 'h-goals' }, 'Prüfungen und Ziele'), body,
+    el('p', { class: 'm-note' }, 'Nur Information. Mastery leitet daraus keine Tagesquote, keine Erinnerung und keinen Plan ab. ', el('a', { href: '#kurse' }, 'Bearbeiten unter Kurse')));
+}
+function ankiDueCard(now) {
+  const st = ANKI_STATS, card = el('article', { class: 'm-card m-side-card', id: 'anki-due', 'aria-labelledby': 'h-anki-due' }, el('h2', { class: 'm-h3', id: 'h-anki-due' }, 'Anki'));
+  if (!st) { card.append(el('p', { class: 'm-note' }, 'Keine Anki-Planungsdaten geladen. Optional: Export der Mastery-Stapel unter ', el('a', { href: '#lernstand' }, 'Lernstand'), ' freigeben. Anki plant die Wiederholungen.')); return card; }
+  const n = ankiDue(st, now.getTime());
+  card.dataset.due = String(n.due); card.dataset.overdue = String(n.overdue);
+  card.append(el('p', { class: 'm-badge', id: 'anki-due-label' }, 'Planungsdaten aus Anki, kein Kompetenznachweis'));
+  if (!n.known) card.append(el('p', { class: 'm-note' }, 'Dieser Export enthält keine Fälligkeiten (älterer Stand). Bitte erneut exportieren und unter Lernstand laden.'));
+  else card.append(el('dl', { class: 'm-figures' }, el('div', {}, el('dt', {}, 'fällig'), el('dd', { 'data-anki': 'due' }, String(n.due))), el('div', {}, el('dt', {}, 'überfällig'), el('dd', { 'data-anki': 'overdue' }, String(n.overdue))), el('div', {}, el('dt', {}, 'später'), el('dd', { 'data-anki': 'later' }, String(n.later)))),
+    el('p', { class: 'm-note' }, 'Stand Ihres Exports vom ' + when(st.imported_at) + '; was Sie seitdem in Anki wiederholt haben, fehlt hier. Wiederholen Sie in Anki – Mastery plant nichts.'));
+  return card;
+}
+function evidenceCard(groups) {
+  return el('article', { class: 'm-card m-side-card', id: 'evidence', 'aria-labelledby': 'h-evidence' }, el('h2', { class: 'm-h3', id: 'h-evidence' }, 'Nachweise: vorhanden und fehlend'),
+    groups.map(g => el('section', { class: 'm-ev', 'data-evidence-group': g.key }, el('h3', { class: 'm-h4' }, g.kind + ': ' + g.title),
+      el('table', { class: 'm-evtable' }, el('caption', { class: 'ds-sr' }, 'Nachweisstufen für ' + g.title),
+        el('tbody', {}, LEVELS.map(([k, label, unit, note]) => { const v = g.counts[k], missing = v === 0 && COMPETENCE_LEVELS.includes(k);
+          return el('tr', { 'data-level': k, 'data-count': v === null ? '' : String(v), class: missing ? 'm-missing' : v === null ? 'm-unknown' : '' },
+            el('th', { scope: 'row', title: note }, label), el('td', {}, v === null ? '–' : String(v), unit === 'Kompetenzen' && g.total ? el('small', {}, ' von ' + g.total) : el('small', {}, ' ' + unit)),
+            el('td', {}, missing ? el('span', { class: 'm-miss' }, 'fehlt') : v === null ? el('small', {}, 'keine Daten') : '')); }))))),
+    el('p', { class: 'm-note' }, 'Stufen streng getrennt; Geöffnetes und Selbsteinschätzungen sind nie Kompetenznachweis. Behalten gilt erst nach einer späteren selbstständigen Lösung einer neuen Aufgabe. ', el('a', { href: '#lernstand' }, 'Herkunft jeder Zahl im Lernstand')));
+}
+function chooseCard(lib) {
+  return el('section', { class: 'm-card m-choose', id: 'choose', 'aria-labelledby': 'h-choose' }, el('p', { class: 'm-kicker' }, 'Immer möglich'),
+    el('h2', { class: 'm-h2', id: 'h-choose' }, 'Selbst wählen'),
+    el('p', { class: 'm-note' }, 'Jede Aufgabe, jede Übungsstrecke, jedes Produkt – unabhängig vom Vorschlag und vom Modus.'),
+    el('div', { class: 'm-choose-grid' }, lib.units.map(u => el('div', { class: 'm-choose-unit', 'data-choose-unit': u.slug },
+      el('h3', { class: 'm-h4' }, u.course ? u.course.title + ' · ' + u.title : u.title),
+      el('ul', { class: 'm-choose-list' }, u.tracks.map(tr => el('li', {}, el('a', { href: tr.href, 'data-choose': 'track' }, tr.label))),
+        el('li', {}, el('a', { href: u.products.interactive, 'data-choose': 'interactive' }, 'Interaktiv (alle Abschnitte)')),
+        el('li', {}, el('a', { href: u.products.textbook, 'data-choose': 'textbook' }, 'Lehrbuch (PDF)'), ' · ', el('a', { href: u.products.workbook, 'data-choose': 'workbook' }, 'Arbeitsbuch (PDF)'))),
+      el('details', { class: 'm-more' }, el('summary', {}, u.assessments.length + ' Aufgaben im Interaktiv'),
+        el('ul', { class: 'm-choose-list' }, u.assessments.map(a => el('li', {}, el('a', { href: u.products.interactive + '#' + a.anchor, 'data-choose': 'task', 'data-task': a.id }, a.title), el('small', { class: 'm-note' }, ' ' + (ROLE_DE[a.role] || a.role))))))))),
+    (lib.motion_demos || []).length ? el('p', { class: 'm-choose-motion' }, el('span', { class: 'm-label' }, 'Mastery Motion: '), lib.motion_demos.flatMap((d, i) => [i ? ' · ' : '', el('a', { href: d.href, 'data-choose': 'motion' }, d.title)])) : null);
+}
+const ROLE_DE = { core: 'Kernaufgabe', transfer: 'Transfer', contrast: 'Kontrast', similar: 'ähnliche Aufgabe', retest: 'spätere Prüfung', practice: 'Übung' };
+function libraryCards(lib) {
+  const out = [];
   let lastCourse = null;
   const ordered = lib.units.slice().sort((a, b) => (a.course ? 1 : 0) - (b.course ? 1 : 0) || String((a.course || {}).title || '').localeCompare(String((b.course || {}).title || '')) || ((a.chapter || {}).order || 0) - ((b.chapter || {}).order || 0));
   for (const u of ordered) {
-    if (u.course && u.course.slug !== lastCourse) { lastCourse = u.course.slug; s.append(el('h2', { class: 'm-h2 m-course-head', 'data-course-head': u.course.slug }, 'Kurs: ' + u.course.title, ' ', el('a', { class: 'm-note', href: '#kurse' }, 'Kursübersicht'))); }
+    if (u.course && u.course.slug !== lastCourse) { lastCourse = u.course.slug; out.push(el('h3', { class: 'm-h3 m-course-head', 'data-course-head': u.course.slug }, 'Kurs: ' + u.course.title, ' ', el('a', { class: 'm-note', href: '#kurse' }, 'Kursübersicht'))); }
     const card = el('article', { class: 'm-card m-unit', 'data-unit': u.slug, 'data-course': u.course ? u.course.slug : null },
-      el('p', { class: 'ds-eyebrow' }, u.course ? 'Kapitel ' + u.chapter.order + ' · ' + u.course.title + ' (privat, nur auf diesem Rechner)' : u.private ? 'Private Einheit (nur auf diesem Rechner)' : 'Einheit'), el('h2', { class: 'm-h2' }, u.title),
+      el('p', { class: 'ds-eyebrow' }, u.course ? 'Kapitel ' + u.chapter.order + ' · ' + u.course.title + ' (privat, nur auf diesem Rechner)' : u.private ? 'Private Einheit (nur auf diesem Rechner)' : 'Einheit'), el('h3', { class: 'm-h2' }, u.title),
       el('p', { class: 'm-badge' }, u.source_mode === 'synthetic' ? 'Synthetische Referenzeinheit' : 'Quellengebundene Einheit', ' · fachliche Prüfung durch Menschen ausstehend'));
     card.append(el('ul', { class: 'm-products' }, PRODUCTS.map(([k, label, note]) => el('li', {},
       el('a', { href: u.products[k], 'data-product': k, download: k === 'anki' ? 'Anki.apkg' : null }, label), el('small', {}, note)))));
-    if (u.tracks.length) card.append(el('h3', { class: 'm-h3' }, 'Üben mit Rückmeldung'), el('ul', { class: 'm-products' }, u.tracks.map(tr => el('li', {},
+    if (u.tracks.length) card.append(el('h4', { class: 'm-h4' }, 'Üben mit Rückmeldung'), el('ul', { class: 'm-products' }, u.tracks.map(tr => el('li', {},
       el('a', { href: tr.href, 'data-product': 'workbench' }, tr.label), el('small', {}, 'Regelbasierte Prüfung von Zahlen, Ausdrücken und Rechenschritten; Hinweise; Tutor-Brief.')))));
-    s.append(card);
+    out.push(card);
   }
-  if ((lib.motion_demos || []).length) s.append(el('article', { class: 'm-card', id: 'motion-demos' }, el('p', { class: 'ds-eyebrow' }, 'Mastery Motion (Demo-Szenen, synthetische Zahlen)'),
-    el('h2', { class: 'm-h2' }, 'Mathematik in Bewegung'),
+  return out;
+}
+function viewStart(lib) {
+  const now = new Date(), p = prefs(), [led, prog] = ledgerNow(lib), rec = recommend(lib, p.mode, now), due = dueRetests(lib);
+  GOALS = Object.fromEntries((COURSES || []).filter(c => c.goal).map(c => [c.slug, c.goal]));
+  const s = el('section', { id: 'start', class: 'm-view m-space', 'aria-labelledby': 'h-start', 'data-mode': p.mode },
+    el('header', { class: 'm-space-head' }, el('div', {}, el('h1', { id: 'h-start', class: 'm-h1 m-display' }, 'Lernraum'),
+      el('p', { class: 'm-lead' }, 'Ihr durchgehender Arbeitsplatz: offene Aufgaben, beobachtete Lücken, Nachweise und Prüfungen an einem Ort. Kein Tagesziel, kein Zurücksetzen um Mitternacht – eine Aufgabe darf Stunden, Tage oder Wochen dauern.')),
+      modeSwitch(p.mode)));
+  s.append(el('div', { class: 'm-space-grid' },
+    el('div', { class: 'm-space-main' }, nextCard(rec), continueCard(inProgress(lib, led, prog)), gapsCard(observedGaps(lib, led, prog))),
+    el('aside', { class: 'm-side', 'aria-label': 'Prüfungen, Anki und Nachweise' }, goalsCard(now), ankiDueCard(now), evidenceCard(evidenceByCourse(lib, led, prog, ANKI_STATS)))));
+  s.append(chooseCard(lib));
+  const library = el('section', { class: 'm-library', 'aria-labelledby': 'h-library' }, el('h2', { class: 'm-h2 m-section-head', id: 'h-library' }, 'Bibliothek'), libraryCards(lib));
+  if ((lib.motion_demos || []).length) library.append(el('article', { class: 'm-card', id: 'motion-demos' }, el('p', { class: 'ds-eyebrow' }, 'Mastery Motion (Demo-Szenen, synthetische Zahlen)'),
+    el('h3', { class: 'm-h2' }, 'Mathematik in Bewegung'),
     el('p', { class: 'm-note' }, 'Schritt für Schritt oder an der Zeitachse ziehen; an Wendepunkten zuerst vorhersagen, dann aufdecken. Formelterme und Bildobjekte sind farbgleich gekoppelt.'),
     el('ul', { class: 'm-products' }, lib.motion_demos.map(d => el('li', {}, el('a', { href: d.href, 'data-motion': d.id }, d.title), el('small', {}, d.claim))))));
-  s.append(el('article', { class: 'm-card', id: 'due' }, el('p', { class: 'ds-eyebrow' }, 'Fällige spätere Prüfungen (nur zur Information)'),
+  library.append(el('article', { class: 'm-card', id: 'due' }, el('p', { class: 'ds-eyebrow' }, 'Fällige spätere Prüfungen (nur zur Information)'),
     due.length ? el('ul', {}, due.map(d => el('li', { 'data-due': d.kc }, d.kc + (d.task ? ' – Prüfaufgabe „' + d.task + '“' : '') + ' in ', el('a', { href: d.href }, d.where))))
       : el('p', {}, 'Keine. Eine Prüfaufgabe wird frühestens 20 Stunden nach einer selbstständigen Lösung fällig.'),
     el('p', { class: 'm-note' }, 'Mastery erinnert nicht und plant keine Wiederholungen. Die Wiederholung plant allein Anki (FSRS).')));
-  s.append(ankiCard(lib), limitsCard());
+  library.append(ankiCard(lib), limitsCard());
+  s.append(library);
   return s;
+}
+function rerenderStart() {
+  const old = document.getElementById('start'); if (!old || !LIB) return;
+  const fresh = viewStart(LIB); fresh.hidden = old.hidden; old.replaceWith(fresh);
+  const r = fresh.querySelector('#mode input[name="mode"]:checked'); if (r) r.focus();
 }
 
 function ankiCard(lib) {
@@ -153,7 +458,7 @@ const ROLE = { practice: 'Übung', evidence: 'Nachweisaufgabe', retest: 'später
 const TQ = { date_only: 'nur Datum bekannt', invalid: 'Zeitangabe unlesbar', missing: 'ohne Zeitangabe', future: 'Zeit liegt in der Zukunft – nicht gewertet' };
 const NOT_GENERAL = 'Gezählt werden beobachtete Handlungen in diesem Browser. Lernwirkung ist nicht gemessen (NOT_RUN); was Sie außerhalb von Mastery können, sieht Mastery nicht.';
 const WHY = {
-  unassisted: ['Versuche ohne Hilfe', 'Alle geprüften oder unbewerteten Versuche dieser Kompetenz (nicht lesbare Eingaben ausgenommen), vor denen es weder zu derselben Aufgabe eine Hilfe gab noch in den 20 Stunden davor eine Hilfe zu einer Aufgabe derselben Kompetenz. Richtig oder falsch spielt hier keine Rolle.', 'Ob der Versuch richtig war; ob Sie die Aufgabe heute ohne Mastery lösen könnten.'],
+  unassisted: ['Versuche ohne Hilfe', 'Alle geprüften oder unbewerteten Versuche dieser Kompetenz (nicht lesbare Eingaben ausgenommen), vor denen es weder zu derselben Aufgabe eine Hilfe gab noch in den 20 Stunden davor eine Hilfe zu einer Aufgabe derselben Kompetenz. Richtig oder falsch spielt hier keine Rolle.', 'Ob der Versuch richtig war; ob Sie die Aufgabe jetzt ohne Mastery lösen könnten.'],
   assisted: ['Versuche mit Hilfe', 'Versuche dieser Kompetenz, vor denen zur selben Aufgabe ein Hinweis, die Lösung, ein Tutor-Brief, eine geführte Hilfe oder ein automatisch gezeigtes Beispiel lag – oder in den 20 Stunden davor eine solche Hilfe zu einer Aufgabe derselben Kompetenz.', 'Wie viel die Hilfe beigetragen hat. Jede Hilfe macht den Versuch „mit Hilfe“, auch eine kleine.'],
   unverified: ['davon Freitext, unbewertet', 'Versuche, deren Antwort Freitext war. Mastery bewertet Freitext nicht; diese Versuche ändern keinen Zustand.', 'Ob die Antwort fachlich stimmt.'],
   retries: ['wiederholte Versuche', 'Versuche an einer Aufgabe, an der es vorher schon einen Versuch gab (Wiederholung derselben Aufgabe).', 'Ob die Wiederholung besser war.'],
@@ -164,9 +469,9 @@ const WHY = {
   support: ['Beispiele/Kontraste', 'Nach einer falschen Antwort automatisch gezeigte durchgerechnete Beispiele, Kontraste oder Schrittfokus für diese Kompetenz.', 'Ob das Beispiel gelesen wurde.'],
   independent: ['selbstständig richtig', 'Regelbasiert als richtig geprüfte Versuche ohne Hilfe (gleiche Regel wie oben), mit lesbarer Zeit, nicht in der Zukunft, aus der aktuellen Aufgabenfassung.', 'Behalten über die Zeit und Transfer auf neue Aufgabentypen.'],
   first_independent: ['erste selbstständige Lösung', 'Zeitpunkt des frühesten selbstständig richtigen Versuchs dieser Kompetenz.', 'Wie sicher die Lösung war.'],
-  latest_independent: ['letzte selbstständige Lösung', 'Zeitpunkt des jüngsten selbstständig richtigen Versuchs dieser Kompetenz.', 'Ob Sie es heute noch können.'],
+  latest_independent: ['letzte selbstständige Lösung', 'Zeitpunkt des jüngsten selbstständig richtigen Versuchs dieser Kompetenz.', 'Ob Sie es jetzt noch können.'],
   delayed: ['späterer Nachweis', 'Erste selbstständig richtige Lösung einer anderen Aufgabe derselben Kompetenz, mindestens 20 Stunden nach einer früheren selbstständigen Lösung (echte verstrichene Zeit, keine Kalendertage). Die Stunden zählen ab der frühesten passenden Lösung.', 'Langfristiges Behalten; eine einzelne spätere Lösung ist eine Stichprobe.'],
-  status: ['Zustand', 'Regel der Übungslogik (policy.kc_status, im Browser EMT.kcStatus): kein Versuch → noch nicht geprüft; nur falsch → begonnen; nur mit Hilfe richtig → mit Hilfe gelöst; selbstständig richtig → heute ohne Hilfe; ≥ 20 h danach → spätere Prüfung fällig; zwei selbstständige Lösungen verschiedener Aufgaben ≥ 20 h auseinander → an einem späteren Tag erneut gelöst.', 'Ein Zustand ist keine Note und keine Wahrscheinlichkeit, dass Sie es können.'],
+  status: ['Zustand', 'Regel der Übungslogik (policy.kc_status, im Browser EMT.kcStatus): kein Versuch → noch nicht geprüft; nur falsch → begonnen; nur mit Hilfe richtig → mit Hilfe gelöst; selbstständig richtig → ohne Hilfe gelöst; ≥ 20 h danach → spätere Prüfung fällig; zwei selbstständige Lösungen verschiedener Aufgaben ≥ 20 h auseinander → später erneut ohne Hilfe gelöst.', 'Ein Zustand ist keine Note und keine Wahrscheinlichkeit, dass Sie es können.'],
   basis: ['Evidenzbasis', 'Woraus die selbstständigen Lösungen bestehen: nur Auswahl-/Ankreuzaufgaben → nur Wiedererkennen; mindestens eine selbst erzeugte Zahl, ein Ausdruck oder Rechenschritte → Produktion.', 'Ob ein Beweis oder eine Begründung selbst konstruiert werden kann (Freitext wird nicht bewertet).'],
   store_read: ['gelesene Einträge', 'Alle Einträge dieses Speichers in diesem Browser (localStorage), unverändert gelesen.', 'Einträge in anderen Browsern, auf anderen Geräten oder unter anderen Ports.'],
   store_included: ['in der Zeitleiste', 'Einträge, die als Lernhandlung in die Zeitleiste eingehen – auch unbekannte oder alte, dann gekennzeichnet.', 'Ob die Handlung lernwirksam war.'],
@@ -329,16 +634,15 @@ function motionCard(lib, prog) {
           el('td', {}, num(m.reveals.length, 'motion_reveals', m.reveals, box)), el('td', {}, num(m.missions.length, 'motion_missions', m.missions, box)), el('td', {}, num(m.missions_met.length, 'motion_met', m.missions_met, box))); })))), box);
 }
 /* Optional Anki statistics: only from an export file the learner makes and chooses, only after an explicit consent. */
-let ANKI_STATS = undefined;
 function ankiStatsTable(st, box) {
   const label = el('p', { class: 'm-badge', id: 'anki-stats-label' }, st.label);
   return [label, el('p', { class: 'm-note' }, 'Datei ', el('code', {}, st.file.name), ' · gelesen ' + when(st.imported_at) + ' · Karten anderer Stapel nicht ausgewertet: ', num(st.other_cards_ignored, 'anki_cards', [], box)),
     el('div', { class: 'm-scroll' }, el('table', { class: 'm-table', id: 'anki-stats-decks' }, el('thead', {}, el('tr', {}, ['Stapel', 'Karten', 'Wiederholungen', 'Lapses'].map(h => el('th', { scope: 'col' }, h)))),
       el('tbody', {}, st.decks.map(d => el('tr', { 'data-deck': d.name }, el('th', { scope: 'row' }, d.name), el('td', {}, num(d.cards, 'anki_cards', [], box)), el('td', {}, num(d.reviews, 'anki_reviews', [], box)), el('td', {}, num(d.lapses, 'anki_lapses', [], box))))))),
     el('details', {}, el('summary', {}, 'Je Karte'), el('div', { class: 'm-scroll' }, el('table', { class: 'm-table', id: 'anki-stats-cards' },
-      el('thead', {}, el('tr', {}, ['Karte (Vorderseite)', 'Stapel', 'Status in Anki', 'Wiederholungen', 'Lapses', 'Intervall (Tage)', 'zuletzt wiederholt'].map(h => el('th', { scope: 'col' }, h)))),
+      el('thead', {}, el('tr', {}, ['Karte (Vorderseite)', 'Stapel', 'Status in Anki', 'Wiederholungen', 'Lapses', 'Intervall (Tage)', 'zuletzt wiederholt', 'fällig ab (Stand Export)'].map(h => el('th', { scope: 'col' }, h)))),
       el('tbody', {}, st.cards.map(c => el('tr', { 'data-guid': c.note_guid }, el('th', { scope: 'row' }, c.front || '–'), el('td', {}, c.deck), el('td', {}, c.queue),
-        el('td', {}, num(c.reviews, 'anki_reviews', [], box)), el('td', {}, num(c.lapses, 'anki_lapses', [], box)), el('td', {}, num(c.interval_days, 'anki_interval', [], box)), el('td', {}, c.last_review ? when(c.last_review) : '–'))))))),
+        el('td', {}, num(c.reviews, 'anki_reviews', [], box)), el('td', {}, num(c.lapses, 'anki_lapses', [], box)), el('td', {}, num(c.interval_days, 'anki_interval', [], box)), el('td', {}, c.last_review ? when(c.last_review) : '–'), el('td', {}, c.due_at ? when(c.due_at) : '–'))))))),
     el('p', { class: 'm-not' }, el('strong', {}, 'Was das nicht misst: '), st.not_measured)];
 }
 function ankiStatsCard() {
@@ -350,12 +654,12 @@ function ankiStatsCard() {
     msg.textContent = 'Datei wird lokal gelesen …';
     f.arrayBuffer().then(buf => { const b = new Uint8Array(buf); let s = ''; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode.apply(null, b.subarray(i, i + 32768));
       return api('api/anki-stats', { consent: true, filename: f.name, data_base64: btoa(s) }); })
-      .then(r => { ANKI_STATS = r.stats; msg.textContent = 'Gelesen. Die temporäre Kopie ist gelöscht; gespeichert sind nur die Zahlen unten.'; draw(); })
+      .then(r => { ANKI_STATS = r.stats; msg.textContent = 'Gelesen. Die temporäre Kopie ist gelöscht; gespeichert sind nur die Zahlen unten.'; draw(); rerenderStart(); })
       .catch(err => { msg.textContent = 'Nicht gelesen: ' + err.message; });
   } });
-  const forget = el('button', { type: 'button', class: 'ds-btn', id: 'anki-forget', onclick: () => api('api/anki-stats/forget').then(() => { ANKI_STATS = null; msg.textContent = 'Anki-Statistik entfernt.'; draw(); }).catch(err => { msg.textContent = 'Nicht möglich: ' + err.message; }) }, 'Anki-Statistik entfernen');
+  const forget = el('button', { type: 'button', class: 'ds-btn', id: 'anki-forget', onclick: () => api('api/anki-stats/forget').then(() => { ANKI_STATS = null; msg.textContent = 'Anki-Statistik entfernt.'; draw(); rerenderStart(); }).catch(err => { msg.textContent = 'Nicht möglich: ' + err.message; }) }, 'Anki-Statistik entfernen');
   function draw() { out.replaceChildren(...(ANKI_STATS ? ankiStatsTable(ANKI_STATS, box) : [el('p', { class: 'm-note' }, 'Keine Anki-Statistik geladen.')])); forget.hidden = !ANKI_STATS; }
-  if (ANKI_STATS === undefined) fetch('api/anki-stats', { cache: 'no-store' }).then(r => r.ok ? r.json() : { stats: null }).then(j => { ANKI_STATS = j.stats || null; draw(); }).catch(() => { ANKI_STATS = null; draw(); });
+  if (ANKI_STATS === undefined) loadAnkiStats().then(draw);
   draw();
   return el('div', { class: 'm-card', id: 'anki-stats' }, el('h2', { class: 'm-h2' }, 'Anki-Statistik (optional, nur mit Ihrer Freigabe)'),
     el('p', {}, 'Mastery öffnet Ihre Anki-Sammlung nie. Wenn Sie möchten, exportieren Sie selbst die Mastery-Stapel aus Anki und geben Mastery genau diese Datei. Sie wird lokal in einem temporären Ordner gelesen und danach gelöscht; nur Zählwerte der Stapel „Exam Mastery::…“ bleiben in Ihrer Bibliothek (anki-stats/), bis Sie sie entfernen.'),
@@ -475,6 +779,19 @@ function authorPanel(c) {
   if (running) AUTHOR_POLL = setTimeout(() => { if (location.hash === '#kurse') reload('#kurse'); }, 8000);
   return box;
 }
+/* Optional course goal: exam date, format, target. Information in the Lernraum only – no quota, reminder or plan. */
+function goalForm(c) {
+  const g = c.goal || {}, msg = el('p', { class: 'm-note', role: 'status', id: 'msg-goal-' + c.slug });
+  const date = el('input', { type: 'date', class: 'm-input', id: 'goal-date-' + c.slug, value: g.exam_date || '' });
+  const format = el('input', { type: 'text', class: 'm-input m-wide', id: 'goal-format-' + c.slug, value: g.exam_format || '', maxlength: '120', placeholder: 'z. B. 90 Minuten schriftlich, Fallaufgaben' });
+  const target = el('input', { type: 'text', class: 'm-input m-wide', id: 'goal-target-' + c.slug, value: g.target || '', maxlength: '200', placeholder: 'z. B. Fallstudien selbstständig lösen' });
+  const save = el('button', { type: 'button', class: 'ds-btn', id: 'goal-save-' + c.slug, 'data-action': 'goal', onclick: () => busy(save, msg, 'Ziel wird gespeichert …',
+    () => api('api/courses/' + c.slug + '/goal', { goal: { exam_date: date.value, exam_format: format.value.trim(), target: target.value.trim() } })) }, 'Prüfung und Ziel speichern');
+  return el('section', { class: 'm-goal', 'data-goal': c.slug, 'aria-labelledby': 'h-goal-' + c.slug }, el('h3', { class: 'm-h3', id: 'h-goal-' + c.slug }, 'Prüfung und Ziel (optional)'),
+    el('p', { class: 'm-note' }, 'Erscheint im Lernraum mit den verbleibenden Tagen. Mastery leitet daraus keine Tagesquote, keine Erinnerung und keinen Plan ab; im Modus Prüfungsvorbereitung kommt der Kurs mit dem nächsten Termin zuerst.'),
+    el('div', { class: 'm-goal-grid' }, el('label', { class: 'm-field', for: date.id }, 'Prüfungstermin', date), el('label', { class: 'm-field', for: format.id }, 'Prüfungsformat', format),
+      el('label', { class: 'm-field m-span2', for: target.id }, 'Ihr Ziel', target)), el('div', { class: 'm-row' }, save), msg);
+}
 function coursePanel(c) {
   const n = c.counts, card = el('article', { class: 'm-card m-course', 'data-course': c.slug });
   card.append(el('p', { class: 'ds-eyebrow' }, 'Kurs · importiert ' + when(c.imported_at)), el('h2', { class: 'm-h2' }, c.title),
@@ -488,7 +805,7 @@ function coursePanel(c) {
     card.append(el('div', { class: 'm-icloud', 'data-not-local': String(n.not_local) }, el('p', {}, el('strong', {}, n.not_local + ' Datei(en) nicht lokal verfügbar. '), 'Sie liegen nur als iCloud-Platzhalter vor; Mastery hat sie nicht geöffnet. Auf Ihren Klick lädt macOS sie herunter (brctl download); nichts wird gelöscht oder verändert.'), b));
   }
   const re = el('button', { type: 'button', class: 'ds-btn', 'data-action': 'reimport', onclick: () => busy(re, msg, 'Kursordner wird neu eingelesen …', () => api('api/courses/' + c.slug + '/reimport')) }, 'Neu einlesen (Änderungen erkennen)');
-  row.append(re); card.append(row, msg, authorPanel(c));
+  row.append(re); card.append(row, msg, goalForm(c), authorPanel(c));
   const main = c.warnings.filter(w => w.severity !== 'info'), info = c.warnings.filter(w => w.severity === 'info');
   card.append(el('h3', { class: 'm-h3' }, 'Vollständigkeit (' + main.length + ' Warnungen, ' + info.length + ' Hinweise)'),
     main.length ? el('ul', { class: 'm-warn' }, main.map(w => el('li', { 'data-code': w.code, class: 'sev-' + w.severity }, w.message))) : el('p', {}, 'Keine Warnungen.'),
@@ -551,13 +868,14 @@ function viewCourses() {
   return s;
 }
 function loadCourses() { return fetch('api/courses', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(j => { COURSES = j.courses; COURSE_ERR = null; }).catch(e => { COURSES = []; COURSE_ERR = e.message; }); }
+function loadAnkiStats() { return fetch('api/anki-stats', { cache: 'no-store' }).then(r => r.ok ? r.json() : { stats: null }).then(j => { ANKI_STATS = j.stats || null; }).catch(() => { ANKI_STATS = null; }); }
 function reload(hash) {
-  return Promise.all([fetch('library.json', { cache: 'no-store' }).then(r => r.json()).then(async lib => { for (const u of lib.units) for (const tr of u.tracks) tr.data = await fetch(tr.json, { cache: 'no-store' }).then(r => r.json()); LIB = lib; }), loadCourses(), window.MasterySubmit ? window.MasterySubmit.load() : null])
+  return Promise.all([ANKI_STATS === undefined ? loadAnkiStats() : null, fetch('library.json', { cache: 'no-store' }).then(r => r.json()).then(async lib => { for (const u of lib.units) for (const tr of u.tracks) tr.data = await fetch(tr.json, { cache: 'no-store' }).then(r => r.json()); LIB = lib; }), loadCourses(), window.MasterySubmit ? window.MasterySubmit.load() : null])
     .then(() => { const y = window.scrollY; render(); if (hash && location.hash !== hash) location.hash = hash; window.scrollTo(0, y); });
 }
 
 /* ------------------------------------------------------------ backup: file export/import and local server copy */
-function snapshot() { const a = readJSON('em-audio-v1'); return { schema: 'mastery-state-v1', saved_at: new Date().toISOString(), origin: location.origin, storage: Object.assign({ [TKEY]: readJSON(TKEY), [PKEY]: readJSON(PKEY), [MKEY]: readJSON(MKEY), [LKEY]: readJSON(LKEY) }, a && a.schema === 1 ? { 'em-audio-v1': a } : {}) }; }
+function snapshot() { const home = readJSON(HKEY), a = readJSON('em-audio-v1'); return { schema: 'mastery-state-v1', saved_at: new Date().toISOString(), origin: location.origin, storage: Object.assign({ [TKEY]: readJSON(TKEY), [PKEY]: readJSON(PKEY), [MKEY]: readJSON(MKEY), [LKEY]: readJSON(LKEY) }, home ? { [HKEY]: prefs() } : {}, a && a.schema === 1 ? { 'em-audio-v1': a } : {}) }; }
 /* File export: the raw stores (re-importable) plus the derived ledger and summary for reading; import ignores `derived`. */
 function exportFile() { const snap = snapshot(), led = window.MasteryLedger.buildLedger(snap.storage, LIB); return Object.assign(snap, { derived: { note: 'Abgeleitet aus storage, beim Import ignoriert und neu berechnet.', ledger: led, progress: window.MasteryLedger.summarize(led, LIB) } }); }
 function mergeState(o) {
@@ -582,6 +900,7 @@ function mergeState(o) {
   const au = o.storage['em-audio-v1']; if (au && au.schema === 1 && au.episodes && typeof au.episodes === 'object') { const d = readJSON('em-audio-v1') || { schema: 1, episodes: {}, last: {} }; d.episodes = d.episodes || {};   /* playback positions only: newer wins, no evidence */
     for (const [k, r] of Object.entries(au.episodes)) { const c = d.episodes[k]; if (r && typeof r.hash === 'string' && typeof r.position === 'number' && (!c || String(r.updated || '') > String(c.updated || ''))) d.episodes[k] = r; }
     writeJSON('em-audio-v1', d); }
+  const h = o.storage[HKEY]; if (h && h.schema === 1 && !readJSON(HKEY)) { writeJSON(HKEY, { schema: 1, mode: MODES[h.mode] ? h.mode : 'adaptive', theme: THEMES[h.theme] ? h.theme : 'auto', focus: h.focus === true }); applyPrefs(); }   // preferences: only adopted when this browser has none
   return n;
 }
 function postState(msg) {
@@ -606,13 +925,28 @@ function viewBackup() {
 
 /* ------------------------------------------------------------ boot */
 let LIB = null;
-function route() { const id = (location.hash || '#start').slice(1); for (const v of app.querySelectorAll('.m-view')) v.hidden = v.id !== (['start', 'kurse', 'lernstand', 'tutor', 'abgabe', 'sicherung'].includes(id) ? id : 'start');
-  for (const a of document.querySelectorAll('.m-nav a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + id ? 'page' : 'false'); }
+const VIEWS = ['start', 'kurse', 'lernstand', 'tutor', 'abgabe', 'sicherung'];
+/* Route change: show one view, mark the nav, name the page after its h1 and (on a real navigation) move focus to the h1. */
+function route(moveFocus) {
+  const raw = (location.hash || '#start').slice(1), id = VIEWS.includes(raw) ? raw : 'start';
+  for (const v of app.querySelectorAll('.m-view')) v.hidden = v.id !== id;
+  for (const a of document.querySelectorAll('.m-nav a')) a.setAttribute('aria-current', a.getAttribute('href') === '#' + id ? 'page' : 'false');
+  const h1 = document.querySelector('#' + id + ' h1');
+  document.title = (h1 ? h1.textContent : 'Mastery') + ' – Mastery';
+  if (moveFocus === true && h1) { h1.setAttribute('tabindex', '-1'); h1.focus(); }
+}
 function render() { app.replaceChildren(viewStart(LIB), viewCourses(), viewProgress(LIB), viewTutor(LIB), viewSubmit(), viewBackup()); route(); app.dataset.ready = '1'; }
 function viewSubmit() {   // "Lösung abgeben" lives in assets/mastery_submit.js; a change there refreshes the Lernstand view
   return window.MasterySubmit ? window.MasterySubmit.view(LIB, { onChange: () => { const old = document.getElementById('lernstand'); if (old) { old.replaceWith(viewProgress(LIB)); route(); } } }) : el('section', { id: 'abgabe', class: 'm-view' });
 }
-window.addEventListener('hashchange', route);
+window.addEventListener('hashchange', () => route(true));
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && LIB) { render(); postState(document.getElementById('backup-status')); } });
+applyPrefs();
+(() => {
+  const theme = document.getElementById('theme-toggle'), focus = document.getElementById('focus-toggle'), skip = document.getElementById('skip-link');
+  if (theme) theme.addEventListener('click', () => { const order = Object.keys(THEMES), p = prefs(); setPref('theme', order[(order.indexOf(p.theme) + 1) % order.length]); });
+  if (focus) focus.addEventListener('click', () => setPref('focus', !prefs().focus));
+  if (skip) skip.addEventListener('click', e => { e.preventDefault(); const v = app.querySelector('.m-view:not([hidden]) h1'); if (v) { v.setAttribute('tabindex', '-1'); v.focus(); } });
+})();
 reload().then(() => postState(document.getElementById('backup-status'))).catch(e => { app.replaceChildren(el('p', { class: 'm-card' }, 'Bibliothek nicht lesbar (' + e.message + '). Bitte mit `mastery start` öffnen – nicht als Datei.')); });
 })();

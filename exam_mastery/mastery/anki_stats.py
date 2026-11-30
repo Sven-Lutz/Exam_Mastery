@@ -4,7 +4,14 @@ Mastery never opens the live Anki collection. The learner exports a deck package
 or a collection package (.colpkg) in Anki and hands that one file to Mastery after an explicit consent click. The file
 is unpacked into a private temporary directory, read with SQLite in read-only mode and the temporary copy is deleted.
 Only cards of Mastery decks ("Exam Mastery::...") are reported, with descriptive counts: reviews, lapses, current
-interval, queue. These are Anki scheduling data, never evidence of competence; Anki/FSRS remains the only scheduler.
+interval, queue and the next due instant. These are Anki scheduling data, never evidence of competence; Anki/FSRS remains
+the only scheduler and Mastery never changes a due date.
+
+Due instants (read-only, from the standard card columns): review and day-learning cards (queue 2/3) store `due` as a day
+number counted from the collection creation `col.crt` (seconds, at Anki's day rollover), so they become due at
+crt + due * 86400; intraday learning cards (queue 1) store `due` as epoch seconds; new, suspended and buried cards
+have no due instant. Cards in a filtered deck use their original due (`odue`). The export is a snapshot: reviews made
+in Anki after the export are not visible here.
 
 Supported containers: legacy SQLite (collection.anki21 / collection.anki2, Anki's "support older versions" export) for
 .apkg and .colpkg; the current compressed format (collection.anki21b) for .apkg through the anki Python library, by
@@ -28,6 +35,7 @@ MAX_UNPACKED_BYTES = 400_000_000
 MASTERY_DECK = re.compile(r"^(Exam Mastery|Mastery)(::|$)")
 QUEUE = {-3: "buried", -2: "buried", -1: "suspended", 0: "new", 1: "learning", 2: "review", 3: "learning", 4: "preview"}
 TAG = re.compile(r"<[^>]*>")
+DAY_SECONDS = 86_400
 
 
 class AnkiStatsError(ValueError):
@@ -42,6 +50,37 @@ def _front(flds):
     text = TAG.sub(" ", (flds or "").split("\x1f", 1)[0]).replace("&nbsp;", " ")
     text = re.sub(r"\s+", " ", text).strip()
     return text[:80] + ("…" if len(text) > 80 else "")
+
+
+def _due_at(crt, queue, due, odid, odue):
+    """Epoch seconds at which the card is next due, or None (new, suspended, buried, preview)."""
+    if odid and odue:   # filtered deck: `due` is a position there, the original due is kept in `odue`
+        due = odue
+    if queue in (2, 3):
+        return crt + due * DAY_SECONDS
+    if queue == 1:
+        return due
+    return None
+
+
+def due_counts(stats, now=None):
+    """Due / overdue / not yet due counts at `now` (epoch seconds; default: current time). Same rule as ankiDue() in
+    mastery_home.js: due when the due instant has passed, overdue when it passed more than one day ago."""
+    now = datetime.now(timezone.utc).timestamp() if now is None else now
+    out = {"due": 0, "overdue": 0, "later": 0, "without_due": 0}
+    for c in (stats or {}).get("cards", []):
+        at = c.get("due_at")
+        if not at:
+            out["without_due"] += 1
+            continue
+        t = datetime.fromisoformat(at.replace("Z", "+00:00")).timestamp()
+        if t > now:
+            out["later"] += 1
+        elif now - t >= DAY_SECONDS:
+            out["overdue"] += 1
+        else:
+            out["due"] += 1
+    return out
 
 
 def _deck_names(db):
@@ -59,21 +98,24 @@ def _read_db(path):
         names = _deck_names(db)
         mastery = {did for did, name in names.items() if MASTERY_DECK.match(name)}
         total = db.execute("select count() from cards").fetchone()[0]
+        crt = int(db.execute("select crt from col").fetchone()[0])
         reviews = {}
         for cid, rid, ease, rtype in db.execute("select cid, id, ease, type from revlog"):
             if ease and ease > 0 and rtype != 4:
                 reviews.setdefault(cid, []).append(rid)
         cards = []
-        for cid, did, odid, ord_, queue, ivl, lapses, guid, flds in db.execute(
-                "select c.id, c.did, c.odid, c.ord, c.queue, c.ivl, c.lapses, n.guid, n.flds "
+        for cid, did, odid, ord_, queue, due, odue, ivl, lapses, guid, flds in db.execute(
+                "select c.id, c.did, c.odid, c.ord, c.queue, c.due, c.odue, c.ivl, c.lapses, n.guid, n.flds "
                 "from cards c join notes n on n.id = c.nid order by c.id"):
             deck = did if did in mastery else odid if odid in mastery else None
             if deck is None:
                 continue
             rs = sorted(reviews.get(cid, []))
+            at = _due_at(crt, queue, due, odid, odue)
             cards.append({"deck": names[deck], "note_guid": guid, "ord": ord_, "front": _front(flds),
                           "queue": QUEUE.get(queue, "unknown"), "reviews": len(rs), "lapses": lapses,
                           "interval_days": ivl if ivl > 0 else 0,
+                          "due_at": _iso_ms(at * 1000) if at else None,
                           "first_review": _iso_ms(rs[0]) if rs else None, "last_review": _iso_ms(rs[-1]) if rs else None})
     finally:
         db.close()
@@ -154,7 +196,8 @@ def parse_export(data, filename="export.apkg"):
             "imported_at": datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z"),
             "file": {"name": PurePosixPath(str(filename)).name[:120], "format": suffix[1:], "collection": kind},
             "not_measured": "Wiederholungen, Lapses und Intervalle sind Planungsdaten von Anki/FSRS. Sie zeigen, wie oft "
-                            "und mit welchem Ergebnis Karten wiederholt wurden – nicht, ob Sie eine Kompetenz beherrschen.",
+                            "und mit welchem Ergebnis Karten wiederholt wurden – nicht, ob Sie eine Kompetenz beherrschen. "
+                            "Fälligkeiten sind der Stand des Exports; was Sie danach in Anki wiederholt haben, fehlt hier.",
             **stats}
 
 

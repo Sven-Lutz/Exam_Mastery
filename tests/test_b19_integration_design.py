@@ -101,7 +101,7 @@ class Browser(unittest.TestCase):
         f.fill('#ans', str(T(ENT, 'cf-transfer')['expected'])); f.click('#check'); self.assertEqual(g('result'), 'correct')
         # stored and visible in the chapter's progress view
         pg.goto((self.out / 'index.html').as_uri() + '#/stand'); pg.wait_for_timeout(300)
-        txt = pg.inner_text('main'); self.assertIn('Lernstrecke: ' + ENT['title'], txt); self.assertIn('heute ohne Hilfe gelöst', txt)
+        txt = pg.inner_text('main'); self.assertIn('Lernstrecke: ' + ENT['title'], txt); self.assertIn('ohne Hilfe gelöst (noch kein späterer Nachweis)', txt)
         self.assertNotRegex(txt.split('Lernstrecke:')[1][:400], r'\d+ ?%')
         # later retrieval: the same history two days later offers the retest, without hints or solution shown
         pg.goto((self.out / 'index.html').as_uri() + '#/lernen/s1'); f = self.track_frame(pg)
