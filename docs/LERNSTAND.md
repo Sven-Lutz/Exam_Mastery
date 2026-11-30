@@ -20,6 +20,7 @@ daraus bei jedem Aufruf eine geordnete Liste. Es ist abgeleitet und aus jeder Si
 | `em-practice-v1` | Interaktiv (Explorable) je Einheit und Aufgabenfassung: Entscheidungsprotokoll `policy` (mit Prüfergebnis) und Aktionsprotokoll `events` (ohne Antworten; das ist der Export `em-practice-evidence-v1`) | `policy` vollständig; ein `events`-Eintrag, der dieselbe Handlung wie ein `policy`-Eintrag beschreibt (gleiche Aufgabe, gleicher Typ, ≤ 2 s), wird als `mirror_duplicate` ausgelassen; übrige `events`-Einträge bleiben, gekennzeichnet |
 | `em-motion-v1` | Mastery Motion: Vorhersagen, Aufdecken, Regler-Aufträge | alle, als Lernhandlung ohne Kompetenznachweis |
 | `em-learn-v2` | ältere Kapitel-App, falls unter dieser Adresse genutzt | alle, ohne Kompetenzzuordnung (nur Zeitleiste) |
+| `em-submission-v1` | „Lösung abgeben“ (§5): vom lokalen Server in `~/Mastery/submissions` gehalten, nicht im Browser | je Abgabe ein Eintrag pro Ebene, alle nur Zeitleiste (`state_input` immer falsch); fehlerhafte Datensätze `malformed` |
 
 **Warum war ein exportiertes `em-practice-evidence-v1` leer (`events: []`)?** Weil im Explorable dieser Einheit noch
 nichts bearbeitet war. Die Backpropagation-Übungsstrecke speichert ihren Verlauf getrennt in `em-tutor-v1`. Die Seite
@@ -73,7 +74,35 @@ Status, letzte Wiederholung. Beschriftung: **„Anki-Planungsdaten, kein Kompete
 (`mastery-progress-v1`). `mastery export` (`mastery-backup-v1`) enthält dasselbe aus der Server-Kopie plus die
 Anki-Statistik, falls geladen. Beim Import zählt nur `storage`; `derived` wird neu berechnet.
 
-## 5. Grenzen
+## 5. Lösung abgeben (handschriftliche und schriftliche Lösungen)
+
+Ansicht „Abgabe“ (`#abgabe`, `templates/mastery_submit.js`), Server `mastery/submissions.py`, Routen
+`/api/submissions…` (gleiche Host-/Origin-Prüfung wie alle Routen, nur JSON, Dateien base64). Ablauf: Aufgabe einer
+gebauten Einheit wählen → „Versuch beginnen“ (Zeitstempel; Bewertungsschema und Musterlösung bleiben serverseitig
+verborgen) → Dateien hochladen (PDF-Export aus Goodnotes/Notability, Fotos, Scans; nur PDF, PNG, JPEG, HEIC, am Inhalt
+erkannt, je ≤ 25 MB, ≤ 20 Dateien, PDF ≤ 200 Seiten, ohne Passwort; Vorschau: erste PDF-Seite lokal mit PyMuPDF
+gerendert, Bilder direkt, HEIC ohne Vorschau) → optional Endergebnis und Gleichungsschritte eintippen → „Abgeben“
+(Dateien danach unveränderlich) → Bewertungsschema und Musterlösung → Selbsteinschätzung je Kriterium → Rückmeldung und
+nächster Schritt. Dateien liegen unter `~/Mastery/submissions/<einheit>/<id>/<sha256>.<endung>`, nie im Repository.
+
+Ebenen, getrennt gespeichert und nie verrechnet: `transcription` (nur Eingetipptes; Handschrift wird nicht gelesen),
+`math_check` (PASS/FAIL/NOT_TESTED: Endergebnis gegen die `machine_check`-Kontrollzahl der Aufgabe über
+`learning/diagnose.py`, getippte Gleichungen nur auf Rechenkonsistenz über `derivation_check.py`), `self_assessment`
+(`self_report`), `model_review` (nur eingefügte Antwort, `agent_judgement`, `FEEDBACK_UNVERIFIED`), `human_review`
+(leer). Keine Ebene ändert einen Kompetenzzustand. „Mit Hilfe“: jede Hilfe vor der Abgabe zur selben Aufgabe (auch die
+nach einer früheren Abgabe gezeigte Musterlösung) oder bis 20 h vorher zur selben Kompetenz, über alle Speicher (CD-9).
+Nächster Schritt (Regeln RS0–RS4): Einschätzung fehlt → RS0; Kontrollzahl passt zu einer Fehlvorstellung → RS1
+(Erklärung, Beispiel, Kontrastaufgabe); Kriterium nicht erfüllt → RS2 (Abschnitt/Voraussetzung, dann Parallelaufgabe);
+nur teilweise → RS3; alles erfüllt → RS4 (neue Aufgabe derselben Kompetenz, bevorzugt mit Kontrollzahl) – nie
+„beherrscht“. Der Brief für eine optionale externe Prüfung enthält bei Nachweisaufgaben (similar, transfer, retest)
+keine Musterlösung (CD-7); Mastery sendet nichts.
+
+Grenzen: Die nach einer Abgabe gezeigte Musterlösung zählt im Register als Hilfe, fließt aber noch nicht in den
+Zustand der Übungsstrecke oder des Explorables ein (jede Einheit rechnet nur ihre eigenen Speicher). Die
+Server-Sicherung (`mastery export`) enthält Abgaben nur im abgeleiteten Register, die Dateien bleiben in
+`~/Mastery/submissions`. Aufgaben-TeX wird in der Abgabe-Ansicht als Text gezeigt.
+
+## 6. Grenzen
 
 Ein Browser, eine Adresse: andere Browser, Geräte oder Ports haben einen eigenen Lernstand (Sicherung nutzen). Die
 Server-Sicherung ist eine Kopie desselben Browsers, kein zweiter Bestand. Kapitel-App-Einträge haben keine
