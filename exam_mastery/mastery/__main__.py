@@ -318,10 +318,16 @@ def main(argv=None):
     au.add_argument("--background", action="store_true", help="run: im Hintergrund")
     au.add_argument("--wait-for-reset", action="store_true",
                     help="run: bei Nutzungslimit bis zur vom Anbieter gemeldeten Freigabe warten und fortsetzen")
+    knowledge = sub.add_parser("obsidian", help="vernetzten Markdown-Kursordner aktualisieren")
+    knowledge.add_argument("slug")
     args = parser.parse_args(argv)
     if not args.cmd:
         args = parser.parse_args([*(["--home", args.home] if args.home else []), "start"])
     try:
+        if args.cmd == "obsidian":
+            from .knowledge import export_course
+            print(export_course(args.slug, args.home))
+            return 0
         return {"start": cmd_start, "build": cmd_build, "status": cmd_status, "export": cmd_export,
                 "import": cmd_import, "courses": cmd_courses, "course": cmd_course, "plan": cmd_plan,
                 "card-feedback": cmd_card_feedback, "packet": cmd_packet, "build-chapter": cmd_build_chapter,
