@@ -181,7 +181,7 @@ function setupCase(spec, api) {
   commit.addEventListener("click", () => {
     if (!chosen) return;
     const n = nodeOf(nodeId), o = n.options.find(x => x.id === chosen);
-    fieldset.disabled = true; commit.disabled = true;
+    fieldset.disabled = true; commit.disabled = true; commit.classList.add("hidden");
     api.recordPractice({type: "case_choice", interaction_id: spec.id, variant: vi, node_id: n.id, option_id: o.id});
     path.push({node: n.id, option: o.id}); persist();
     drawPath(); showFeedback(o);

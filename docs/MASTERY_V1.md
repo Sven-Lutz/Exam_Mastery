@@ -177,5 +177,18 @@ siehe `docs/COURSE_IMPORT.md`.
   `EMT.assisted`, `EMT.portableBrief`).
 - Explorable (`learning/interactive_reference.py`): Zustand in `em-practice-v1`, Export des Lernprotokolls weiterhin ohne
   Antworten; neues Hilfe-Ereignis `tutor_brief` (`learning/experience_evidence.py`).
+- Wirtschaftsmodelle im Explorable (`learning/interactive_business.py`, Ansicht `templates/interactive_business.js`):
+  `cap_table_round` (Gründer, Optionspool vor/nach dem Geld, 1–4 Runden, Verwässerung, 1x nicht-partizipierende
+  Präferenz mit Wahl Präferenz/Wandlung; rechnet mit `labs/cap_table.py`), `unit_economics` (Deckungsbeitrag, LTV,
+  LTV/CAC, CAC-Payback, Break-even; Churn 0 abgelehnt, negativer Deckungsbeitrag markiert), `liquidity_plan`
+  (CCC = DSO + DIO − DPO, Kontostandspfad, erster Monat mit Lücke, Finanzierungsbedarf; rechnet mit
+  `labs/models.cashflow`). Jede Variante hat eine vom Modell berechnete Vorhersagefrage mit Toleranz; angezeigte
+  Werte werden mit exakter Bruchrechnung gegengeprüft. DIO geht nur in den CCC ein, nicht in den Zahlungspfad.
+- `authored_case` für `case_reasoning`/`scenario_decision`: Entscheidungsgraph mit Autor-Rückmeldung je Option,
+  Einstufung best/defensible/weak, Rubrik- und Kompetenz-/Fehlvorstellungsbezug; strikt geprüft (keine offenen
+  oder unerreichbaren Knoten, azyklisch, mindestens ein Weg nur über best/defensible). Ereignisse `case_choice`
+  (Übung) und `case_justification` (nur Länge, Text bleibt lokal, UNVERIFIED) im Export; der Selbstcheck wird nicht
+  gespeichert. Kein Ereignis davon ist Kompetenznachweis. Fixture: `fixtures/experience_business_reference.json`;
+  Tests: `tests/test_business_interactives.py`. Die Seite hat Farbtokens mit Dunkelmodus.
 - Tests: `tests/test_mastery_v1_app.py` (Browser-Ende-zu-Ende, Server-Schutz, Repository-Sperre, Anki-Rundweg,
   private Einheit, R9-Kopiervorlage wörtlich).
