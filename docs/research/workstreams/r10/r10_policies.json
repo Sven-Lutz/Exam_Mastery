@@ -1,0 +1,1265 @@
+{
+ "schema": "em-learning-policies/1",
+ "version": "0.1.0",
+ "status": "DESIGN_HYPOTHESIS_SET",
+ "date": "2026-11-30",
+ "baseline": {
+  "branch": "research/r10-audio-multimodal-20261130",
+  "builds_on": "feat/mastery-consolidation-20261130 (8a2df07)",
+  "kb": "exam_mastery/knowledge/{sources,principles}.json"
+ },
+ "authorship": {
+  "R10": "gezielte Erweiterung Audio/Multimodal (R10_AUDIO_MULTIMODAL.md, r10/r10_evidence.json)",
+  "independent_review": "pending: kein zweiter Reviewer, keine menschliche Fachprüfung"
+ },
+ "operations": [
+  "recall_discrimination",
+  "symbolic_procedure",
+  "formal_proof",
+  "rule_based_contextual",
+  "diagnostic_reasoning",
+  "empirical_experimental",
+  "computational_construction",
+  "spatial_design",
+  "embodied_psychomotor",
+  "open_synthesis",
+  "self_regulation"
+ ],
+ "certainty_scale": {
+  "high": "mehrere unabhängige, biasgeprüfte Belege in passender Population; Produktregel nah am Beleg",
+  "moderate": "konsistente Richtung, aber Indirektheit, Heterogenität oder Bias-Risiko",
+  "low": "indirekte oder einzelne Belege; Produktregel deutlich vom Beleg entfernt",
+  "very_low": "keine direkte Evidenz; plausibel begründete Setzung",
+  "normative": "Sicherheits-, Lizenz-, Datenschutz- oder Produktvertragsgrenze; keine empirische Sicherheit beansprucht",
+  "note": "wie R1/R7"
+ },
+ "evidence_category_scale": [
+  "EMPIRICAL_STRONG",
+  "EMPIRICAL_CONDITIONAL",
+  "THEORETICAL_MODEL",
+  "PRACTICE_REFERENCE",
+  "DESIGN_HYPOTHESIS",
+  "REJECTED"
+ ],
+ "shared_measurement_contract": {
+  "evidence_of_competence": "wie R1: nur unassistierte, verzögerte Versuche an neuen bzw. umformulierten Items; Audio liefert höchstens Abruf-Evidenz, wenn die Antwort getippt/geprüft wird",
+  "not_evidence": [
+   "Abspielen, Abspieldauer, Wiedergabeposition, abgeschlossene Episoden",
+   "gesprochene Antworten ohne Prüfung (unverifiziert)",
+   "Zufriedenheit/Attraktivität einer Episode",
+   "Selbstabgleich mit Erwartungshorizont in der mündlichen Prüfungssimulation",
+   "Nutzung des interaktiven Modus von NotebookLM"
+  ]
+ },
+ "policies": [
+  {
+   "id": "R10-POL-01",
+   "title": "Audio ist ergänzende Modalität derselben Einheit, nicht Primärpfad für neuen, schwierigen Inhalt",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-01",
+   "applies_to_operations": [
+    "recall_discrimination",
+    "rule_based_contextual",
+    "open_synthesis",
+    "diagnostic_reasoning"
+   ],
+   "not_applicable_operations": [
+    {
+     "operation": "embodied_psychomotor",
+     "reason": "Handlungskompetenz wird nicht durch Hören erworben (R4)"
+    }
+   ],
+   "context": {
+    "prior_knowledge": [
+     "any"
+    ],
+    "phase": [
+     "preview",
+     "consolidation",
+     "review"
+    ],
+    "conditions": "jede Audio-Episode; Text/Lehrbuch bleibt der kanonische Lernpfad"
+   },
+   "recommendation": "Audio-Episoden werden aus derselben Einheit, denselben Quellen und Wissenskomponenten erzeugt wie das Lehrbuch und verweisen auf Abschnitte, Karten und Aufgaben. Sie dienen Vorschau, Wiederholung und Fehlvorstellungs-Review. Neue, inferenzlastige Inhalte werden zuerst im selbstgesteuerten Text erarbeitet; eine Episode wird nicht als Ersatz für ein Kapitel angeboten oder empfohlen.",
+   "audio_affordances": {
+    "lecture_preview": "Begriffe/Gliederung vorab (Pre-Training), kurz",
+    "recap": "nach Bearbeitung des Kapitels",
+    "misconception_review": "nach diagnostizierten Fehlern",
+    "oral_exam_simulation": "nach unassistierten Aufgaben"
+   },
+   "abstain_or_fallback": [
+    "Kapitel noch nicht bearbeitet und Inhalt inferenzlastig -> nur Vorschau, kein Recap",
+    "kein Transkript erzeugbar -> keine Episode"
+   ],
+   "parameters": [],
+   "evidence": [
+    {
+     "source_id": "clintonlisell2022listening",
+     "locator": "Abstract: g = 0.07 gesamt; Lesen selbstbestimmt g = 0.13; inferenziell g = 0.36",
+     "relation": "supports"
+    },
+    {
+     "source_id": "daniel2010podcast",
+     "locator": "Abstract: Podcastgruppe schlechter als Text bei Primärquelle",
+     "relation": "supports"
+    },
+    {
+     "source_id": "tabbers2004modality",
+     "locator": "Abstract: umgekehrter Modalitätseffekt bei lernergesteuerter 1-h-Lektion",
+     "relation": "supports"
+    },
+    {
+     "source_id": "varaosousa2013mindwandering",
+     "locator": "Abstract: Zuhören -> meistes Mind Wandering, schlechteste Erinnerung",
+     "relation": "supports"
+    },
+    {
+     "source_id": "clintonlisell2022listening",
+     "locator": "Abstract: wörtliches Verstehen gleich (g = -0.01)",
+     "relation": "qualifies"
+    },
+    {
+     "source_id": "do2025paige",
+     "locator": "Sec. 5.1: generalisierter KI-Podcast in keinem Fach besser als Text",
+     "relation": "supports"
+    }
+   ],
+   "certainty": {
+    "level": "moderate",
+    "reasons": [
+     "konsistente Richtung aus Meta-Analyse und Einzelstudien",
+     "Indirektheit: Populationen gemischt, Sofort-Tests, keine Audio-Studie mit verzögertem Transfer"
+    ],
+    "sub_claims": [
+     {
+      "claim": "Hören ist bei wörtlichem Verstehen ungefähr gleichwertig zum Lesen",
+      "level": "moderate"
+     },
+     {
+      "claim": "selbstgesteuertes Lesen ist bei inferenziellem Verstehen überlegen",
+      "level": "low"
+     },
+     {
+      "claim": "Audio als Ergänzung verbessert verzögerte Leistung gegenüber nur Text",
+      "level": "very_low"
+     }
+    ]
+   },
+   "evidence_category": "EMPIRICAL_CONDITIONAL",
+   "observable": "Anteil Episoden mit Quelleinheit, Abschnittsverweisen und Transkript; Empfehlungslogik bietet Audio nie als Kapitelersatz an",
+   "independent_outcome": "verzögerter unassistierter Test an neuen Aufgaben: Text+Audio-Recap vs. Text+gleich lange Textwiederholung",
+   "failure_modes": [
+    "Lernende ersetzen Lesen dennoch durch Hören",
+    "Audio wird als \"erledigt\" empfunden"
+   ],
+   "falsifier": "Bei gleicher Gesamtzeit zeigt Audio-only als Erstzugang zu einem inferenzlastigen Kapitel im verzögerten unassistierten Test keinen Nachteil gegenüber Text innerhalb einer vorab festgelegten Äquivalenzgrenze.",
+   "kb_rule_links": [
+    {
+     "rule_id": "LS-R1",
+     "relation": "retains (Audio nach Inhalt/Phase, nicht nach Lernertyp)"
+    },
+    {
+     "rule_id": "MC-R2",
+     "relation": "retains"
+    }
+   ],
+   "sibling_policy_links": [
+    "R7-POL-06"
+   ],
+   "status": "design_hypothesis",
+   "implementation_target": "Audio-Modalität: Formatwahl und Empfehlung",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-02",
+   "title": "Nie-Evidenz-Regel: Hören, Abspieldauer und Gefallen sind nie Kompetenznachweis",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-02",
+   "applies_to_operations": [
+    "recall_discrimination",
+    "symbolic_procedure",
+    "formal_proof",
+    "rule_based_contextual",
+    "diagnostic_reasoning",
+    "empirical_experimental",
+    "computational_construction",
+    "spatial_design",
+    "embodied_psychomotor",
+    "open_synthesis",
+    "self_regulation"
+   ],
+   "not_applicable_operations": [],
+   "context": {
+    "prior_knowledge": [
+     "any"
+    ],
+    "phase": [
+     "any"
+    ],
+    "conditions": "alle Audio-/Video-Formate, auch interaktive"
+   },
+   "recommendation": "Abspielen, Abspieldauer, Wiedergabeposition, abgeschlossene Episoden und Zufriedenheit werden als konsumierter Inhalt protokolliert (Evidenzstufe \"consumed content\") und erhöhen keinen Kompetenz- oder Mastery-Status. Gesprochene Antworten in Abrufpausen sind ohne Prüfung \"unverifiziert\" (Selbsteinschätzung); erst eine getippte oder deterministisch geprüfte Antwort ist Abruf-Evidenz, und MASTERED/retained bleibt verzögerten unassistierten Aufgaben an neuer Instanz vorbehalten.",
+   "audio_affordances": {
+    "all_formats": "Ereignis consumed_audio mit Episoden-ID und Content-Hash; kein Fortschrittsbalken für Kompetenz"
+   },
+   "abstain_or_fallback": [
+    "Lernstand kann Ereignis nicht als consumed kennzeichnen -> Ereignis nicht speichern"
+   ],
+   "parameters": [],
+   "evidence": [
+    {
+     "source_id": "carpenter2013fluency",
+     "locator": "R7: flüssige Darbietung hebt Lernurteil, nicht Lernen",
+     "relation": "supports"
+    },
+    {
+     "source_id": "daniel2010podcast",
+     "locator": "Abstract: Präferenz für Podcasts kippte nach dem Quiz",
+     "relation": "supports"
+    },
+    {
+     "source_id": "do2025paige",
+     "locator": "Sec. 5.2: Podcasts attraktiver, Lernen nicht durchgängig besser",
+     "relation": "supports"
+    }
+   ],
+   "certainty": {
+    "level": "normative",
+    "reasons": [
+     "Produktvertrag (Evidence levels) + konsistente Befunde zu Lernurteilen"
+    ],
+    "sub_claims": [
+     {
+      "claim": "Gefallen/Präferenz sagt Lernen nicht vorher",
+      "level": "moderate"
+     }
+    ]
+   },
+   "evidence_category": "DESIGN_HYPOTHESIS",
+   "observable": "kein Code-Pfad, der aus Audio-Ereignissen Kompetenzstatus ableitet (Test)",
+   "independent_outcome": "not_applicable (Messregel)",
+   "failure_modes": [
+    "UI zeigt Abspielfortschritt so prominent, dass er als Lernfortschritt gelesen wird"
+   ],
+   "falsifier": "not_applicable (normative Regel)",
+   "kb_rule_links": [
+    {
+     "rule_id": "MC-R2",
+     "relation": "extends (auf Audio)"
+    },
+    {
+     "rule_id": "SE-R2",
+     "relation": "extends (gesprochene Erklärungen unverifiziert)"
+    },
+    {
+     "rule_id": "AI-R2",
+     "relation": "retains"
+    }
+   ],
+   "sibling_policy_links": [
+    "R7-POL-06"
+   ],
+   "status": "design_hypothesis",
+   "implementation_target": "Lernstand/Evidenzstufen; Tests im Audio-Stream",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-03",
+   "title": "Abrufpausen zwischen Segmenten: freie Antwort vor der Lösung, danach korrigierendes Feedback",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-03",
+   "applies_to_operations": [
+    "recall_discrimination",
+    "rule_based_contextual",
+    "diagnostic_reasoning",
+    "open_synthesis"
+   ],
+   "not_applicable_operations": [
+    {
+     "operation": "embodied_psychomotor",
+     "reason": "Handlungskompetenz wird nicht durch Hören erworben (R4)"
+    }
+   ],
+   "context": {
+    "prior_knowledge": [
+     "some"
+    ],
+    "phase": [
+     "consolidation",
+     "review"
+    ],
+    "conditions": "Recap-, Fehlvorstellungs- und Prüfungsformate; nicht im Fahrmodus (R10-POL-06)"
+   },
+   "recommendation": "Jedes Segment endet mit einer Abruffrage, die eine selbst erzeugte Antwort verlangt (frei, kurz), gefolgt von einer Pause und danach der Musterantwort mit Begründung. Die Pause ist eine echte Stille im Audio und per Pause-Taste verlängerbar; die Frage wird im Transkript markiert und als Karte/Aufgabe verlinkt. Fragen prüfen bereits vermittelten Inhalt, keine Details, die nur im Audio vorkamen. Reflexionsprompts ersetzen Abruffragen nicht.",
+   "audio_affordances": {
+    "recap": "1 Abruffrage je Segment",
+    "misconception_review": "Vorhersage-/Fehlerfrage vor der Auflösung",
+    "oral_exam_simulation": "Prüferfrage, Antwortpause, dann Erwartungshorizont"
+   },
+   "abstain_or_fallback": [
+    "Lernende*r hat Kapitel nicht bearbeitet -> Fragen auf Vorschau-Begriffe beschränken",
+    "Fahrmodus -> keine Abrufpausen"
+   ],
+   "parameters": [
+    {
+     "name": "answer_pause_seconds",
+     "default": 8,
+     "range": [
+      5,
+      20
+     ],
+     "basis": "Setzung, nicht aus Quelle; Nutzer verlängert per Pause"
+    },
+    {
+     "name": "questions_per_segment",
+     "default": 1,
+     "basis": "Setzung; szpunar2013 verwendet Tests zwischen Segmenten (Anzahl nicht gelesen)"
+    }
+   ],
+   "evidence": [
+    {
+     "source_id": "szpunar2013interpolated",
+     "locator": "Abstract: Zwischentests -> weniger Mind Wandering, besseres Lernen",
+     "relation": "supports"
+    },
+    {
+     "source_id": "jing2016interpolated",
+     "locator": "Abstract: vs. Restudy besseres Lernen und Integration",
+     "relation": "supports"
+    },
+    {
+     "source_id": "chan2018potentiation",
+     "locator": "Abstract: Abruf potenziert neues Lernen, Bedingungen moderieren",
+     "relation": "supports"
+    },
+    {
+     "source_id": "varaosousa2013mindwandering",
+     "locator": "Abstract: passives Zuhören -> meistes Mind Wandering",
+     "relation": "supports"
+    },
+    {
+     "source_id": "menon2025reflection",
+     "locator": "Abstract: Reflexionsprompts ohne Lernunterschied, geringere Attraktivität",
+     "relation": "qualifies"
+    }
+   ],
+   "certainty": {
+    "level": "moderate",
+    "reasons": [
+     "zwei Experimente mit aktiver Kontrolle (Video)",
+     "Indirektheit Video -> Audio-only; Pausendauer nicht belegt"
+    ],
+    "sub_claims": [
+     {
+      "claim": "eingestreute Tests verbessern Lernen aus Vorlesungsvideos",
+      "level": "moderate"
+     },
+     {
+      "claim": "derselbe Effekt bei reinem Audio mit stiller Antwortpause",
+      "level": "low"
+     },
+     {
+      "claim": "Pausendauer 8 s ist angemessen",
+      "level": "very_low"
+     }
+    ]
+   },
+   "evidence_category": "EMPIRICAL_CONDITIONAL",
+   "observable": "Anteil Segmente mit Abruffrage, Pause und Musterantwort; Anteil Fragen mit Karten-/Aufgabenlink",
+   "independent_outcome": "verzögerter unassistierter Test: Recap mit Abrufpausen vs. gleich langer Recap ohne Pausen (gleicher Inhalt)",
+   "failure_modes": [
+    "Lernende überspringen Pausen",
+    "Fragen prüfen Oberflächendetails",
+    "Pausen nerven -> Abbruch"
+   ],
+   "falsifier": "In einer Randomisierung gleicher Recaps mit vs. ohne Abrufpausen zeigt der verzögerte unassistierte Test keinen Vorteil oberhalb einer vorab festgelegten Mindestdifferenz.",
+   "kb_rule_links": [
+    {
+     "rule_id": "RP-R1",
+     "relation": "extends (auf Audio)"
+    },
+    {
+     "rule_id": "RP-R2",
+     "relation": "retains"
+    },
+    {
+     "rule_id": "RP-R3",
+     "relation": "retains"
+    }
+   ],
+   "sibling_policy_links": [
+    "R1-POL-B06"
+   ],
+   "status": "design_hypothesis",
+   "implementation_target": "Formate recap, misconception_review, oral_exam_simulation",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-04",
+   "title": "Kurze Segmente mit Kapitelmarken und voller Lernerkontrolle",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-04",
+   "applies_to_operations": [
+    "recall_discrimination",
+    "rule_based_contextual",
+    "diagnostic_reasoning",
+    "open_synthesis",
+    "empirical_experimental"
+   ],
+   "not_applicable_operations": [
+    {
+     "operation": "embodied_psychomotor",
+     "reason": "Handlungskompetenz wird nicht durch Hören erworben (R4)"
+    }
+   ],
+   "context": {
+    "prior_knowledge": [
+     "any"
+    ],
+    "phase": [
+     "any"
+    ],
+    "conditions": "jede Episode"
+   },
+   "recommendation": "Episoden bestehen aus kurzen, inhaltlich abgeschlossenen Segmenten mit Kapitelmarken (Titel = Aussage des Segments). Pause, Zurückspringen um ein Segment, Geschwindigkeit und persistente Wiedergabeposition sind immer verfügbar. Die Gesamtlänge folgt dem Inhalt; lange Episoden werden in Segmente geteilt, nicht gekürzt.",
+   "audio_affordances": {
+    "all_formats": "Kapitelmarken im Audio-Container und im Transkript; Positionsspeicher je Episode/Content-Hash"
+   },
+   "abstain_or_fallback": [
+    "Segment lässt sich nicht als eigene Aussage formulieren -> mit Nachbarsegment zusammenlegen"
+   ],
+   "parameters": [
+    {
+     "name": "segment_target_minutes",
+     "default": 5,
+     "range": [
+      2,
+      8
+     ],
+     "basis": "Setzung; Segmenting-Meta-Analyse nennt keine Länge (Abstract)"
+    },
+    {
+     "name": "brief_format_max_minutes",
+     "default": 3,
+     "basis": "Setzung; NotebookLM Brief < 2 min als Praxisreferenz"
+    }
+   ],
+   "evidence": [
+    {
+     "source_id": "rey2019segmenting",
+     "locator": "Abstract: kleiner bis mittlerer Segmenting-Effekt, auch systemgesteuert; mehr Lernzeit",
+     "relation": "supports"
+    },
+    {
+     "source_id": "mayer2001learnerpacing",
+     "locator": "R7: Lernertempo",
+     "relation": "supports"
+    },
+    {
+     "source_id": "wang2016modality",
+     "locator": "Abstract: Modalitätseffekt größer bei kurzem Material und Systemtempo",
+     "relation": "supports"
+    },
+    {
+     "source_id": "leahy2011transient",
+     "locator": "Abstract: lange gesprochene Texte kehren Modalitätseffekt um",
+     "relation": "supports"
+    },
+    {
+     "source_id": "google2026help_audiooverview",
+     "locator": "Hilfeseite: Längenoptionen, Brief < 2 min (Praxis, keine Wirkung)",
+     "relation": "context_only"
+    }
+   ],
+   "certainty": {
+    "level": "moderate",
+    "reasons": [
+     "Meta-Analyse Segmenting (Multimedia) + Transient-Information-Befunde",
+     "Segmentlänge selbst nicht belegt"
+    ],
+    "sub_claims": [
+     {
+      "claim": "Segmentierung verbessert Behalten/Transfer in Multimedia",
+      "level": "moderate"
+     },
+     {
+      "claim": "5-min-Segmente sind optimal",
+      "level": "very_low"
+     }
+    ]
+   },
+   "evidence_category": "EMPIRICAL_CONDITIONAL",
+   "observable": "Segmentlängenverteilung; Nutzung von Zurückspringen/Pause",
+   "independent_outcome": "wie R10-POL-03 (gemeinsamer Test)",
+   "failure_modes": [
+    "zu feine Segmentierung zerstört Erzählzusammenhang",
+    "Kapitelmarken fehlen in einzelnen Playern"
+   ],
+   "falsifier": "Gleich lange Episoden mit vs. ohne Segmentierung/Kapitelmarken zeigen im verzögerten Test keinen Unterschied oberhalb der Mindestdifferenz.",
+   "kb_rule_links": [
+    {
+     "rule_id": "CL-R2",
+     "relation": "analog (nur nötige Information je Schritt)"
+    }
+   ],
+   "sibling_policy_links": [
+    "R7-POL-03"
+   ],
+   "status": "design_hypothesis",
+   "implementation_target": "Episodenstruktur, Player-Metadaten",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-05",
+   "title": "Mathematik-, formel- und diagrammlastige Inhalte werden an Text/Visualisierung geleitet",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-05",
+   "applies_to_operations": [
+    "symbolic_procedure",
+    "formal_proof",
+    "computational_construction",
+    "spatial_design"
+   ],
+   "not_applicable_operations": [
+    {
+     "operation": "embodied_psychomotor",
+     "reason": "Handlungskompetenz wird nicht durch Hören erworben (R4)"
+    }
+   ],
+   "context": {
+    "prior_knowledge": [
+     "any"
+    ],
+    "phase": [
+     "any"
+    ],
+    "conditions": "Segmente mit Herleitungen, mehr als einem kurzen Formelausdruck, Beweisen, Code, Diagrammablesung oder hoher Elementinteraktivität"
+   },
+   "recommendation": "Solche Segmente werden nicht vorgelesen. Audio nennt höchstens Ziel, Idee und Fallstricke in Worten und verweist mit Locator auf die Lehrbuchstelle, Karte oder interaktive Herleitung (\"Herleitung: Abschnitt 3.2\"). Kurze Formeln dürfen in gesprochener Sprache genannt werden, wenn sie bereits eingeführt sind. Ein Segment-Klassifikator markiert formel-/diagrammlastige Segmente deterministisch (z. B. Anteil LaTeX/Code, Verweise auf Abbildungen).",
+   "audio_affordances": {
+    "lecture_preview": "Begriffe und Ziel der Herleitung, nicht die Herleitung",
+    "recap": "konzeptuelle Aussagen + Verweis",
+    "oral_exam_simulation": "Frage nach Idee/Begründung; Rechnung schriftlich"
+   },
+   "abstain_or_fallback": [
+    "Kapitel besteht fast nur aus Formeln -> keine Recap-Episode, nur Verweis auf Workbook/Karten"
+   ],
+   "parameters": [
+    {
+     "name": "max_spoken_formula_tokens",
+     "default": 1,
+     "basis": "Setzung: ein bereits eingeführter kurzer Ausdruck je Satz"
+    }
+   ],
+   "evidence": [
+    {
+     "source_id": "leahy2011transient",
+     "locator": "Abstract: lange flüchtige Audioinformation -> visueller Text überlegen",
+     "relation": "supports"
+    },
+    {
+     "source_id": "tabbers2004modality",
+     "locator": "Abstract: umgekehrter Modalitätseffekt bei Hochschullernenden",
+     "relation": "supports"
+    },
+    {
+     "source_id": "roy2017eproofs",
+     "locator": "R2: Audio-kommentierte Beweise ohne Vorteil, Verlust bis zum verzögerten Test",
+     "relation": "supports"
+    },
+    {
+     "source_id": "clintonlisell2022listening",
+     "locator": "Abstract: Lesen im Vorteil bei inferenziellem Verstehen und Selbsttempo",
+     "relation": "supports"
+    }
+   ],
+   "certainty": {
+    "level": "low",
+    "reasons": [
+     "Richtung konsistent, aber keine Studie vergleicht Audio vs. Text direkt für Hochschulmathematik",
+     "roy2017 ist animiert+Audio, nicht Audio-only"
+    ],
+    "sub_claims": [
+     {
+      "claim": "gesprochene Herleitungen überlasten das Arbeitsgedächtnis",
+      "level": "low"
+     },
+     {
+      "claim": "konzeptuelle Fächer profitieren mehr von Audio als mathematiklastige",
+      "level": "very_low"
+     }
+    ]
+   },
+   "evidence_category": "THEORETICAL_MODEL",
+   "observable": "Anteil formellastiger Segmente, die als Verweis statt Vorlesen ausgegeben werden",
+   "independent_outcome": "Mathe-Kapitel: verzögerter unassistierter Test nach Text vs. Text+Audio mit vorgelesenen Formeln",
+   "failure_modes": [
+    "Klassifikator markiert konzeptuelle Segmente fälschlich als formellastig",
+    "Audio wird für Mathe-Kurse ganz leer"
+   ],
+   "falsifier": "Vorgelesene Herleitungen (mit Transkript) führen im verzögerten Test zu gleicher oder besserer Leistung als Verweis-Segmente bei gleicher Zeit.",
+   "kb_rule_links": [
+    {
+     "rule_id": "CL-R1",
+     "relation": "extends (Formel/Abbildung/Text beieinander -> nicht ins Audio auslagern)"
+    },
+    {
+     "rule_id": "MM-R2",
+     "relation": "retains"
+    }
+   ],
+   "sibling_policy_links": [
+    "R2-POL-17"
+   ],
+   "status": "design_hypothesis",
+   "implementation_target": "Segment-Klassifikator vor Skripterzeugung",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-06",
+   "title": "Kontextmodi: Fahren nur passiv-wiederholend, Gehen/Pendeln für Wiederholung, Erstlernen am Schreibtisch",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-06",
+   "applies_to_operations": [
+    "recall_discrimination",
+    "rule_based_contextual",
+    "open_synthesis"
+   ],
+   "not_applicable_operations": [
+    {
+     "operation": "embodied_psychomotor",
+     "reason": "Handlungskompetenz wird nicht durch Hören erworben (R4)"
+    }
+   ],
+   "context": {
+    "prior_knowledge": [
+     "some"
+    ],
+    "phase": [
+     "review"
+    ],
+    "conditions": "mobile Nutzung (Smartphone/iPad)"
+   },
+   "recommendation": "Die App bietet einen ausdrücklichen Unterwegs-/Fahrmodus: nur bereits bearbeitete Inhalte (Recap), keine Abrufpausen mit erwarteter gesprochener Antwort, keine dialogischen Interaktionen, keine Bildschirmbedienung außer Start/Pause. Beim Gehen/Pendeln sind Abrufpausen erlaubt (Antwort gedanklich), Erstlernen und Prüfungssimulation werden aber nicht empfohlen. Sicherheit geht vor: kein Format verlangt Aufmerksamkeit für den Bildschirm während der Fahrt.",
+   "audio_affordances": {
+    "recap": "Fahrmodus ohne Pausen",
+    "oral_exam_simulation": "nicht im Unterwegsmodus angeboten"
+   },
+   "abstain_or_fallback": [
+    "Kontext unbekannt -> Standard (Schreibtisch)"
+   ],
+   "parameters": [],
+   "evidence": [
+    {
+     "source_id": "horrey2006cellphone",
+     "locator": "Abstract: Gespräche kosten Reaktionszeit, freisprechen hilft nicht, Gesprächsaufgaben teurer",
+     "relation": "supports"
+    },
+    {
+     "source_id": "alyahya2011walking",
+     "locator": "Abstract: kognitive Zusatzaufgaben verlangsamen Gehen",
+     "relation": "supports"
+    }
+   ],
+   "certainty": {
+    "level": "low",
+    "reasons": [
+     "Belege messen Sicherheit/Gang, nicht Lernen",
+     "keine Lernstudie zu Hören beim Pendeln gefunden"
+    ],
+    "sub_claims": [
+     {
+      "claim": "dialogartige Aufgaben beim Fahren erhöhen Reaktionszeiten",
+      "level": "moderate"
+     },
+     {
+      "claim": "Lernen beim Gehen ist schlechter als im Sitzen",
+      "level": "very_low"
+     }
+    ]
+   },
+   "evidence_category": "DESIGN_HYPOTHESIS",
+   "observable": "Fahrmodus vorhanden; im Fahrmodus keine Pausen/Interaktionen (Test)",
+   "independent_outcome": "nicht gemessen (Sicherheitsregel)",
+   "failure_modes": [
+    "Lernende nutzen Standardmodus beim Fahren"
+   ],
+   "falsifier": "not_applicable (Sicherheitsgrenze)",
+   "kb_rule_links": [],
+   "sibling_policy_links": [],
+   "status": "design_hypothesis",
+   "implementation_target": "Player-Modi",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-07",
+   "title": "Mündliche Prüfungssimulation und gesprochenes Erklären als Lernhandlung, schriftliche Strukturierung danach",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-07",
+   "applies_to_operations": [
+    "open_synthesis",
+    "diagnostic_reasoning",
+    "rule_based_contextual",
+    "recall_discrimination"
+   ],
+   "not_applicable_operations": [
+    {
+     "operation": "embodied_psychomotor",
+     "reason": "Handlungskompetenz wird nicht durch Hören erworben (R4)"
+    }
+   ],
+   "context": {
+    "prior_knowledge": [
+     "some"
+    ],
+    "phase": [
+     "consolidation",
+     "exam_preparation"
+    ],
+    "conditions": "nach unassistierten Aufgaben; Fächer mit mündlicher Prüfung oder begründungsintensiven Fragen"
+   },
+   "recommendation": "Das Format stellt eine Prüferfrage, lässt eine laute Erklärung \"für eine andere Person\" zu (Pause), spielt dann den Erwartungshorizont mit typischen Fehlern ab und fordert anschließend eine kurze schriftliche Gliederung der eigenen Antwort. Aufnahme der Stimme ist optional und bleibt lokal; Auswertung ist Selbstabgleich (unverifiziert). Der Produktionseffekt wird nicht als Begründung verwendet.",
+   "audio_affordances": {
+    "oral_exam_simulation": "Frage -> laut erklären -> Erwartungshorizont -> schriftliche Gliederung",
+    "misconception_review": "laut begründen, warum die Fehlvorstellung falsch ist"
+   },
+   "abstain_or_fallback": [
+    "keine vorherige unassistierte Bearbeitung -> erst Workbook",
+    "keine Aufnahme gewünscht -> nur Pause"
+   ],
+   "parameters": [
+    {
+     "name": "explain_pause_seconds",
+     "default": 60,
+     "basis": "Setzung; per Pause verlängerbar"
+    }
+   ],
+   "evidence": [
+    {
+     "source_id": "lachner2018oral",
+     "locator": "Abstract: mündlich -> Elaboration -> Transfer; schriftlich -> Organisation -> Konzeptwissen",
+     "relation": "supports"
+    },
+    {
+     "source_id": "lachner2021writing",
+     "locator": "Abstract: kumulative Meta-Analyse g = 0.29/0.22, mündlich > schriftlich",
+     "relation": "supports"
+    },
+    {
+     "source_id": "hoogerheide2016explaining",
+     "locator": "Titel: Erklären auf Video wirkt, Schreiben nicht (nur Metadaten)",
+     "relation": "context_only"
+    },
+    {
+     "source_id": "macleod2010production",
+     "locator": "Abstract: Produktionseffekt nur within-subject, Wortlisten",
+     "relation": "qualifies"
+    },
+    {
+     "source_id": "fawcett2023production",
+     "locator": "Abstract: between-subject nur Wiedererkennen, kein Gesamtabruf",
+     "relation": "qualifies"
+    }
+   ],
+   "certainty": {
+    "level": "low",
+    "reasons": [
+     "kleine Studien aus einer Forschungslinie, kleine Effekte",
+     "Prüfungssimulation als Gesamtformat ungetestet"
+    ],
+    "sub_claims": [
+     {
+      "claim": "mündliches Erklären für Andere fördert Transfer leicht",
+      "level": "low"
+     },
+     {
+      "claim": "lautes Sprechen verbessert Verstehen allgemein (Produktionseffekt)",
+      "level": "very_low"
+     }
+    ]
+   },
+   "evidence_category": "EMPIRICAL_CONDITIONAL",
+   "observable": "Anteil Prüfungsfragen mit Erwartungshorizont und schriftlicher Nachstrukturierung",
+   "independent_outcome": "verzögerte unassistierte Transferaufgabe (schriftlich bewertet) nach mündlicher vs. schriftlicher Simulation",
+   "failure_modes": [
+    "Selbstabgleich wird als Bestehen gewertet",
+    "Aufnahmen verlassen das Gerät"
+   ],
+   "falsifier": "Mündliche Simulation + Gliederung zeigt im verzögerten Transfertest keinen Vorteil gegenüber nur schriftlicher Bearbeitung gleicher Dauer.",
+   "kb_rule_links": [
+    {
+     "rule_id": "SE-R1",
+     "relation": "extends (gesprochen)"
+    },
+    {
+     "rule_id": "SE-R2",
+     "relation": "retains (unverifiziert)"
+    },
+    {
+     "rule_id": "RP-R2",
+     "relation": "retains"
+    }
+   ],
+   "sibling_policy_links": [],
+   "status": "design_hypothesis",
+   "implementation_target": "Format oral_exam_simulation",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-08",
+   "title": "TTS-Backends: nur lokal, lizenzgeprüft, verständlich; menschliche Stimme nicht erforderlich",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-08",
+   "applies_to_operations": [
+    "recall_discrimination",
+    "symbolic_procedure",
+    "formal_proof",
+    "rule_based_contextual",
+    "diagnostic_reasoning",
+    "empirical_experimental",
+    "computational_construction",
+    "spatial_design",
+    "embodied_psychomotor",
+    "open_synthesis",
+    "self_regulation"
+   ],
+   "not_applicable_operations": [],
+   "context": {
+    "prior_knowledge": [
+     "any"
+    ],
+    "phase": [
+     "any"
+    ],
+    "conditions": "Audioerzeugung auf MacBook Air M3 (8 GB), Deutsch mit Fachbegriffen"
+   },
+   "recommendation": "Backends: none (nur Skript/Transkript), macos_say (Systemstimme; nur private, nichtkommerzielle Nutzung; erzeugte Dateien werden nie veröffentlicht, geteilt oder committet), piper (OHF-Voice/piper1-gpl, GPL-3.0, als externer Prozess; Standardstimme de_DE-thorsten-medium mit vollständiger CC0-Kette, Piper >= 1.5; jede andere Stimme nur nach Prüfung der MODEL_CARD-Kette bis \"Trained from scratch\"; lessac-abgeleitete Stimmen nicht als Standard), command (vom Nutzer konfiguriertes lokales Programm, Verantwortung beim Nutzer). Ausgeschlossen: edge-tts und andere inoffizielle Online-Endpunkte, NotebookLM/Gemini-Notebook-APIs (Podcast API abgekündigt; Audio-Overview-API Preview/Enterprise; Upload privater Inhalte), Kokoro für Deutsch (kein Deutsch). Fachbegriffe/Abkürzungen über ein Aussprache-Lexikon im Skript (Ersetzungen), nicht durch Modelltraining.",
+   "audio_affordances": {
+    "all_formats": "Backend und Stimme werden mit Lizenzhinweis in den Episoden-Metadaten protokolliert"
+   },
+   "abstain_or_fallback": [
+    "kein Backend verfügbar -> none (Transkript)",
+    "Stimme ohne geprüfte Lizenzkette -> nicht verwenden"
+   ],
+   "parameters": [
+    {
+     "name": "default_backend",
+     "default": "none",
+     "basis": "offline-first; Audio optional"
+    },
+    {
+     "name": "piper_default_voice_de",
+     "default": "de_DE-thorsten-medium",
+     "basis": "MODEL_CARD: CC0-Kette über rdh-Basis"
+    }
+   ],
+   "evidence": [
+    {
+     "source_id": "craig2019tts",
+     "locator": "Abstract: moderne TTS ~ menschliche Stimme",
+     "relation": "supports"
+    },
+    {
+     "source_id": "chiou2020voice",
+     "locator": "Abstract: Stimmqualität ändert Vertrauen, nicht Lernen",
+     "relation": "supports"
+    },
+    {
+     "source_id": "mayer2003voice",
+     "locator": "Abstract: menschlich > synthetisch (TTS 2003)",
+     "relation": "qualifies"
+    },
+    {
+     "source_id": "liew2020enthusiasm",
+     "locator": "Abstract: enthusiastische Stimme -> besserer Transfer",
+     "relation": "qualifies"
+    },
+    {
+     "source_id": "apple2024macos_sla_voices",
+     "locator": "SLA §2F: personal, non-commercial; kein public sharing",
+     "relation": "supports"
+    },
+    {
+     "source_id": "ohfvoice2026piper1gpl",
+     "locator": "README/LICENSING.md: GPL-3.0; Stimmlizenz je MODEL_CARD-Kette",
+     "relation": "supports"
+    },
+    {
+     "source_id": "piper2026voice_thorsten",
+     "locator": "MODEL_CARD medium: CC0 über rdh; high: lessac-abgeleitet",
+     "relation": "supports"
+    },
+    {
+     "source_id": "hexgrad2025kokoro",
+     "locator": "README: lang_codes ohne Deutsch",
+     "relation": "supports"
+    },
+    {
+     "source_id": "rany2026edgetts",
+     "locator": "GitHub: inoffizieller Online-Endpunkt",
+     "relation": "supports"
+    },
+    {
+     "source_id": "gcloud2026_podcastapi",
+     "locator": "Doku: deprecated, keine neuen Kunden",
+     "relation": "supports"
+    }
+   ],
+   "certainty": {
+    "level": "normative",
+    "reasons": [
+     "Lizenz- und Produktvertragsgrenzen; Lernwirkung der Stimme: low (Nicht-Signifikanz, keine Äquivalenztests)"
+    ],
+    "sub_claims": [
+     {
+      "claim": "moderne lokale TTS lernt sich nicht schlechter als menschliche Stimme",
+      "level": "low"
+     },
+     {
+      "claim": "Prosodie/Enthusiasmus fördert Transfer",
+      "level": "very_low"
+     }
+    ]
+   },
+   "evidence_category": "PRACTICE_REFERENCE",
+   "observable": "Episoden-Metadaten nennen Backend, Stimme, Lizenz; keine Netzwerkaufrufe bei Erzeugung (Test)",
+   "independent_outcome": "not_applicable (Lizenz/Technik)",
+   "failure_modes": [
+    "Stimme klingt bei Fachbegriffen falsch",
+    "RAM-Druck auf 8 GB bei langen Texten (ungemessen)",
+    "Lizenzlage ändert sich"
+   ],
+   "falsifier": "not_applicable (normative Regel); Klang-/Verständlichkeitsprüfung durch die Eigentümerin",
+   "kb_rule_links": [],
+   "sibling_policy_links": [],
+   "status": "design_hypothesis",
+   "implementation_target": "TTS-Backend-Auswahl (none/macos_say/piper/command)",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-09",
+   "title": "Formate nach Evidenz: Vorschau, Recap mit Abruf, Fehlvorstellungs-Review, mündliche Prüfung; Zwei-Host-Formate nur als Hypothese",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-09",
+   "applies_to_operations": [
+    "recall_discrimination",
+    "rule_based_contextual",
+    "diagnostic_reasoning",
+    "open_synthesis"
+   ],
+   "not_applicable_operations": [
+    {
+     "operation": "embodied_psychomotor",
+     "reason": "Handlungskompetenz wird nicht durch Hören erworben (R4)"
+    }
+   ],
+   "context": {
+    "prior_knowledge": [
+     "any"
+    ],
+    "phase": [
+     "any"
+    ],
+    "conditions": "Formatkatalog der Audio-Modalität"
+   },
+   "recommendation": "Priorisierte Formate: (1) Recap mit Abrufpausen (R10-POL-03), (2) Fehlvorstellungs-Review (Vorhersage/Fehler nennen -> Widerlegung -> korrekte Erklärung), (3) mündliche Prüfungssimulation (R10-POL-07), (4) kurze Vorschau (Begriffe, Gliederung, Leitfrage). Dialogische Zwei-Host-Formate (Deep Dive, Debatte), \"Forschungspodcast\" und Fallstudien-Erzählungen sind PRACTICE_REFERENCE/DESIGN_HYPOTHESIS: zulässig nur mit eingebauten Abrufpausen und klarer Kennzeichnung, dass Flüssigkeit kein Verstehen beweist. Personalisierung nach Interesse/Studienfach ist eine Hypothese; Personalisierung nach \"Lernstil\" ist ausgeschlossen.",
+   "audio_affordances": {
+    "lecture_preview": "max. wenige Minuten",
+    "recap": "priorisiert",
+    "misconception_review": "priorisiert",
+    "oral_exam_simulation": "priorisiert",
+    "deep_dive_debate": "Hypothese, nur mit Abrufpausen"
+   },
+   "abstain_or_fallback": [
+    "keine diagnostizierten Fehlvorstellungen -> kein Fehlvorstellungs-Review"
+   ],
+   "parameters": [],
+   "evidence": [
+    {
+     "source_id": "szpunar2013interpolated",
+     "locator": "Abstract",
+     "relation": "supports"
+    },
+    {
+     "source_id": "muller2008misconceptions",
+     "locator": "R7: Fehlvorstellungs-Widerlegung im Video",
+     "relation": "supports"
+    },
+    {
+     "source_id": "carpenter2013fluency",
+     "locator": "R7: Flüssigkeit hebt Urteil, nicht Lernen",
+     "relation": "qualifies"
+    },
+    {
+     "source_id": "do2025paige",
+     "locator": "Sec. 5.1: personalisiert > Text nur in Philosophie; Lernstil konfundiert",
+     "relation": "qualifies"
+    },
+    {
+     "source_id": "pashler2008",
+     "locator": "KB ls.1: Meshing abgelehnt",
+     "relation": "supports"
+    },
+    {
+     "source_id": "google2026help_audiooverview",
+     "locator": "Formate Deep Dive/Brief/Critique/Debate (Praxis)",
+     "relation": "context_only"
+    }
+   ],
+   "certainty": {
+    "level": "low",
+    "reasons": [
+     "Formatbausteine belegt, Formate als Ganzes ungetestet"
+    ],
+    "sub_claims": [
+     {
+      "claim": "Zwei-Host-Dialog lernt sich besser als Monolog",
+      "level": "very_low"
+     }
+    ]
+   },
+   "evidence_category": "DESIGN_HYPOTHESIS",
+   "observable": "Formatkatalog trägt evidence_category je Format",
+   "independent_outcome": "Formatvergleich im verzögerten unassistierten Test (eigene Evaluation, NOT_RUN)",
+   "failure_modes": [
+    "unterhaltsame Formate verdrängen Abrufformate"
+   ],
+   "falsifier": "Ein Zwei-Host-Format ohne Abrufpausen erzielt im verzögerten Test mindestens gleiche Leistung wie Recap mit Abrufpausen.",
+   "kb_rule_links": [
+    {
+     "rule_id": "LS-R1",
+     "relation": "retains"
+    },
+    {
+     "rule_id": "RP-R1",
+     "relation": "extends"
+    }
+   ],
+   "sibling_policy_links": [
+    "R7-POL-06"
+   ],
+   "status": "design_hypothesis",
+   "implementation_target": "Formatkatalog",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-10",
+   "title": "NotebookLM/Gemini Notebook als Benchmark-Baseline, nicht als Backend",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-10",
+   "applies_to_operations": [
+    "recall_discrimination",
+    "symbolic_procedure",
+    "formal_proof",
+    "rule_based_contextual",
+    "diagnostic_reasoning",
+    "empirical_experimental",
+    "computational_construction",
+    "spatial_design",
+    "embodied_psychomotor",
+    "open_synthesis",
+    "self_regulation"
+   ],
+   "not_applicable_operations": [],
+   "context": {
+    "prior_knowledge": [
+     "any"
+    ],
+    "phase": [
+     "evaluation"
+    ],
+    "conditions": "Produktvergleich durch die Eigentümerin"
+   },
+   "recommendation": "Audio Overviews (Formate, Längen, interaktiver Modus) dienen als Praxisreferenz für Funktionsumfang und Akzeptanz. Ein Vergleich wird nur mit offenen/freigegebenen Inhalten (z. B. OpenStax-Kapitel) und von der Eigentümerin selbst durchgeführt; private Kursmaterialien werden nicht hochgeladen. Verglichen wird auf denselben Endpunkten wie das eigene Produkt (verzögerter unassistierter Test), nicht auf Gefallen. Version/Datum/Produktname werden protokolliert, weil sich Name und Funktionen 2026 mehrfach änderten.",
+   "audio_affordances": {
+    "evaluation": "Baseline-Arm NotebookLM-Audio vs. Exam-Mastery-Recap"
+   },
+   "abstain_or_fallback": [
+    "kein freigegebenes Material -> kein Vergleich"
+   ],
+   "parameters": [],
+   "evidence": [
+    {
+     "source_id": "google2026help_audiooverview",
+     "locator": "Hilfeseite",
+     "relation": "context_only"
+    },
+    {
+     "source_id": "google2026help_geminibook",
+     "locator": "Datenschutz/Upload",
+     "relation": "supports"
+    },
+    {
+     "source_id": "gcloud2026_enterprise_overview",
+     "locator": "Namenswechsel, Limits",
+     "relation": "supports"
+    },
+    {
+     "source_id": "tufino2025notebooklm",
+     "locator": "R9: Designstudie ohne Lernergebnis",
+     "relation": "context_only"
+    }
+   ],
+   "certainty": {
+    "level": "normative",
+    "reasons": [
+     "Produktvertrag: keine Uploads privater Inhalte; Baselines erforderlich"
+    ],
+    "sub_claims": []
+   },
+   "evidence_category": "PRACTICE_REFERENCE",
+   "observable": "Benchmark-Protokoll mit Version/Datum und Materiallizenz",
+   "independent_outcome": "Vergleich auf verzögerten unassistierten Aufgaben",
+   "failure_modes": [
+    "Vergleich mit privatem Material",
+    "Vergleich auf Zufriedenheit"
+   ],
+   "falsifier": "not_applicable",
+   "kb_rule_links": [],
+   "sibling_policy_links": [],
+   "status": "design_hypothesis",
+   "implementation_target": "Evaluationsprotokoll (G-Phase)",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  },
+  {
+   "id": "R10-POL-11",
+   "title": "Transkript- und Textparität: jede Episode hat Transkript, Kapitelmarken und Rücksprünge in die Quelle",
+   "source_section": "R10_AUDIO_MULTIMODAL.md §4 R10-POL-11",
+   "applies_to_operations": [
+    "recall_discrimination",
+    "symbolic_procedure",
+    "formal_proof",
+    "rule_based_contextual",
+    "diagnostic_reasoning",
+    "empirical_experimental",
+    "computational_construction",
+    "spatial_design",
+    "embodied_psychomotor",
+    "open_synthesis",
+    "self_regulation"
+   ],
+   "not_applicable_operations": [],
+   "context": {
+    "prior_knowledge": [
+     "any"
+    ],
+    "phase": [
+     "any"
+    ],
+    "conditions": "jede Episode"
+   },
+   "recommendation": "Jede Episode wird aus einem Skript erzeugt, das als Transkript mit Kapitelmarken, Quellen-Locators und Links in Lehrbuch, Karten, Aufgaben und Obsidian veröffentlicht wird. Mitlesen ist optional. Regeneriert wird nur bei geänderter Content-Hash der Quelleinheit. Barrierefreiheit: Text und Audio sind beide verfügbar.",
+   "audio_affordances": {
+    "all_formats": "Transkript (HTML/Markdown), Kapitelmarken, Hash"
+   },
+   "abstain_or_fallback": [
+    "TTS fehlt -> Transkript allein ist vollwertig"
+   ],
+   "parameters": [],
+   "evidence": [
+    {
+     "source_id": "clintonlisell2022listening",
+     "locator": "Abstract: \"both audio and written options are needed for accessible instruction\"",
+     "relation": "supports"
+    },
+    {
+     "source_id": "clintonlisell2023readwhilelisten",
+     "locator": "Abstract: Mitlesen hilft nur bei Fremdtempo (g = 0.41 vs. 0.06)",
+     "relation": "qualifies"
+    }
+   ],
+   "certainty": {
+    "level": "normative",
+    "reasons": [
+     "Barrierefreiheit und Nachvollziehbarkeit; Lerneffekt des Mitlesens nur bei Fremdtempo"
+    ],
+    "sub_claims": [
+     {
+      "claim": "Mitlesen verbessert Verstehen bei selbstbestimmtem Tempo",
+      "level": "low"
+     }
+    ]
+   },
+   "evidence_category": "DESIGN_HYPOTHESIS",
+   "observable": "Anteil Episoden mit Transkript, Kapitelmarken und gültigen Locators (Test)",
+   "independent_outcome": "not_applicable",
+   "failure_modes": [
+    "Transkript und Audio driften auseinander"
+   ],
+   "falsifier": "not_applicable",
+   "kb_rule_links": [
+    {
+     "rule_id": "CL-R1",
+     "relation": "retains"
+    }
+   ],
+   "sibling_policy_links": [],
+   "status": "design_hypothesis",
+   "implementation_target": "Skript-/Transkript-Pipeline",
+   "implementation_status": "not_implemented",
+   "learning_evaluation": "NOT_RUN"
+  }
+ ],
+ "rejected": [
+  {
+   "id": "R10-REJ-01",
+   "claim": "Audio nach \"auditivem Lerntyp\" zuschneiden",
+   "basis": "LS-R1 / pashler2008; PAIGE-Personalisierung konfundiert"
+  },
+  {
+   "id": "R10-REJ-02",
+   "claim": "Hörzeit oder Episodenabschluss als Lernfortschritt anzeigen",
+   "basis": "R10-POL-02, MC-R2"
+  },
+  {
+   "id": "R10-REJ-03",
+   "claim": "edge-tts oder andere inoffizielle Online-TTS-Endpunkte",
+   "basis": "Constitution; rany2026edgetts"
+  },
+  {
+   "id": "R10-REJ-04",
+   "claim": "NotebookLM Podcast API als Backend",
+   "basis": "gcloud2026_podcastapi: deprecated"
+  },
+  {
+   "id": "R10-REJ-05",
+   "claim": "Herleitungen/Beweise vorlesen",
+   "basis": "R10-POL-05"
+  }
+ ],
+ "coverage_gaps": [
+  "keine Meta-Analyse zu Audio-Podcasts in der Hochschullehre gefunden; Hew 2009 und McKinney 2009 nur Metadaten",
+  "Ginns 2005 und Wong 2012 nur Metadaten; Modalitätseffekt über Wang 2016 (Abstract via Werkzeug) begründet",
+  "keine Studie zu eingestreuten Abruffragen in reinem Audio (nur Video)",
+  "keine Erwachsenen-Lernstudie zu Hören beim Gehen/Pendeln",
+  "keine begutachtete Lernstudie zu NotebookLM Audio Overviews; JMIR-RCT-Protokoll (2025) ohne Ergebnisse, nicht gelesen",
+  "keine Studie zu Audio für mathematiklastige Hochschulinhalte; Fachabhängigkeit nur theoretisch (Transient Information) und indirekt (roy2017)",
+  "neuere neuronale TTS-Studien (2023-2026) nicht gelesen; Stimmwirkung nur bis 2020 belegt",
+  "kein Langzeit-/Transferoutcome für Audio-Formate in den gelesenen Abstracts",
+  "Piper/Kokoro/say: keine Klangprobe, kein RAM-Messwert auf dem M3-8-GB-Gerät; macOS-Tahoe-Lizenz nicht gelesen",
+  "Reinwein 2012, Lachner 2020, Davis 2019 wegen API-Rate-Limit nicht verifiziert"
+ ],
+ "verification_log": [
+  {
+   "by": "R10",
+   "date": "2026-11-30",
+   "method": "Crossref /works (bibliographic query) + OpenAlex/Semantic Scholar/Europe PMC",
+   "checked": "35 Studien-DOIs in r10_evidence.json",
+   "result": "match; Singh & Alexander als Review (nicht Meta-Analyse) korrigiert; Lachner et al. Online 2017/Print 2018 und Clinton-Lisell Online 2021/Print 2022 vermerkt"
+  },
+  {
+   "by": "R10",
+   "date": "2026-11-30",
+   "method": "GitHub REST API",
+   "checked": "rhasspy/piper archived (MIT) -> OHF-Voice/piper1-gpl (GPL-3.0)",
+   "result": "Lizenzwechsel bestätigt"
+  },
+  {
+   "by": "R10",
+   "date": "2026-11-30",
+   "method": "Apple-SLA-PDF Textextraktion",
+   "checked": "macOS Sequoia §2F System Voices",
+   "result": "personal, non-commercial; kein public sharing"
+  }
+ ]
+}

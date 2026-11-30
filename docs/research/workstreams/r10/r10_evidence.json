@@ -1,0 +1,2166 @@
+{
+ "schema": "r1-evidence/1",
+ "agent": "R10",
+ "updated": "2026-11-30T18:00:00+01:00",
+ "scope_note": "Gezielte Erweiterung R10 (Audio/Multimodal, NotebookLM als Benchmark, TTS-Optionen) - kein breites Programm. Beantwortet nur Fragen, die konkrete Produktentscheidungen der Audio-Modalität ändern (Formate Vorschau, Recap mit Abrufpausen, Fehlvorstellungs-Review, mündliche Prüfungssimulation; TTS-Backends none/macos_say/piper/command). Bereits vorhandene Quellen (szpunar2013interpolated, carpenter2013/2016fluency, mayer2001learnerpacing, noetel2021video, roy2017eproofs, pan2023pretesting, muller2008misconceptions, tufino2025notebooklm, pashler2008) werden referenziert, nicht neu recherchiert (Ausnahme: szpunar2013 erneut verifiziert). evidence_class und may_support_learning_effect wie R9. Produkt-/Lizenz-/Repo-Dokumente tragen evidence_status PRACTICE_REFERENCE und stützen nie eine Lernwirkung. access.level \"abstract\" heißt: nur Abstract gelesen; Zusammenfassungen durch das Fetch-Werkzeug sind als solche markiert. Zahlen nur mit Quelle im gelesenen Text. Autor und Prüfer: derselbe einzelne Agent; independent_review pending.",
+ "questions": {
+  "1": "Podcasts in der Hochschulbildung",
+  "2": "Hören vs. Lesen",
+  "3": "aktives vs. passives Hören, eingestreuter Abruf",
+  "4": "Segmentierung, Tempo, Modalität, Umkehrungen",
+  "5": "Lernen bei Nebentätigkeit",
+  "6": "mündliches Erklären, Produktionseffekt",
+  "7": "Langzeitbehalten/Transfer aus Audio",
+  "8": "Fachabhängigkeit (mathematiklastig vs. konzeptuell)",
+  "9": "KI/TTS vs. menschliche Stimme, KI-Podcasts",
+  "10": "NotebookLM als PRACTICE_REFERENCE",
+  "11": "TTS-Optionen offline (MacBook Air M3, 8 GB, Deutsch)"
+ },
+ "entries": [
+  {
+   "source_id": "clintonlisell2022listening",
+   "study_family_id": "reading-vs-listening-meta",
+   "citation": "Clinton-Lisell, V. (2022). Listening ears or reading eyes: A meta-analysis of reading and listening comprehension comparisons. Review of Educational Research, 92(4), 543-582. (Online first 2021.)",
+   "doi_or_url": "https://doi.org/10.3102/00346543211060871",
+   "source_type": "meta_analysis",
+   "kb_status": "new",
+   "domain": "audio",
+   "r10_questions": [
+    2,
+    7
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works/10.3102/00346543211060871 (Abstract im Crossref-Datensatz)",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Meta-Analyse mit robust variance estimation",
+   "population": "alle Altersgruppen (46 Studien, N = 4.687)",
+   "operation": "Textverstehen (wörtlich, inferenziell, allgemein)",
+   "intervention": "Hören",
+   "comparator": "Lesen",
+   "outcome": {
+    "measure": "Verstehenstest",
+    "assisted": "not_applicable",
+    "delay": "unknown (Abstract nennt keinen Zeitpunkt)",
+    "transfer": "not_measured"
+   },
+   "estimate": {
+    "metric": "Hedges g (positiv = Lesen besser)",
+    "value": "gesamt g = 0.07 (p = .23); Lesen selbstbestimmt g = 0.13 (p = .049) vs. versuchsleitergetaktet g = -0.32 (p = .16); inferenziell g = 0.36 (p = .02), allgemein g = .15 (p = .05), wörtlich g = -0.01 (p = .93)",
+    "note": "Moderatoren sind Assoziationen (Meta-Regression), keine kausale Rangfolge. Keine Aufschlüsselung nach Fach/Mathematik im Abstract."
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Abstract only; Population gemischt (Kinder bis Erwachsene); Material überwiegend Prosatext; keine Lernzeit-/Verzögerungsangabe im Abstract.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "meta_analysis",
+   "may_support_learning_effect": true,
+   "decision_impact": "Stützt: Hören ist für einfaches/wörtliches Verstehen ungefähr gleichwertig, Lesen im eigenen Tempo bei inferenziellem Verstehen im Vorteil -> Audio nicht als Primärpfad für schwierige Inhalte (R10-POL-01, R10-POL-05); beide Modalitäten anbieten (R10-POL-11)."
+  },
+  {
+   "source_id": "clintonlisell2023readwhilelisten",
+   "study_family_id": "reading-while-listening-meta",
+   "citation": "Clinton-Lisell, V. (2023). Reading while listening meta-analysis. OSF Preprints. doi:10.31219/osf.io/ku6tv",
+   "doi_or_url": "https://doi.org/10.31219/osf.io/ku6tv",
+   "source_type": "meta_analysis_preprint",
+   "kb_status": "new",
+   "domain": "audio",
+   "r10_questions": [
+    2
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works?query.bibliographic=... (Treffer posted-content, Abstract im Datensatz)",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Systematischer Review mit Meta-Analyse (RVE)",
+   "population": "30 Studien, N = 1.945, 62 Effekte",
+   "operation": "Textverstehen",
+   "intervention": "Lesen mit gleichzeitigem Hören (audio-assisted reading)",
+   "comparator": "nur Lesen",
+   "outcome": {
+    "measure": "Verstehenstest",
+    "assisted": "not_applicable",
+    "delay": "unknown",
+    "transfer": "not_measured"
+   },
+   "estimate": {
+    "metric": "Hedges g",
+    "value": "gesamt g = .18 (SE .07); versuchsleitergetaktet g = 0.41 [0.13, 0.70]; selbstbestimmt g = 0.06 [-0.07, 0.19]"
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Preprint, nicht begutachtet (Status einer späteren Publikation nicht geprüft); Abstract only.",
+   "verdict": "partially_supported",
+   "evidence_class": "meta_analysis_preprint",
+   "may_support_learning_effect": true,
+   "decision_impact": "Begleitender Text zum Audio (Transkript mitlesen) hilft nur, wenn das Tempo fremdbestimmt ist; selbstbestimmtes Lesen braucht kein Audio -> Transkript als Option, kein Zwang (R10-POL-11)."
+  },
+  {
+   "source_id": "singh2022audiobooks",
+   "study_family_id": "audiobooks-print-review",
+   "citation": "Singh, A., & Alexander, P. A. (2022). Audiobooks, print, and comprehension: What we know and what we need to know. Educational Psychology Review, 34, 677-715.",
+   "doi_or_url": "https://doi.org/10.1007/s10648-021-09653-2",
+   "source_type": "systematic_review",
+   "kb_status": "new",
+   "domain": "audio",
+   "r10_questions": [
+    2
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); OpenAlex/Semantic Scholar bestätigen Titel/Autoren",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "metadata",
+    "url": "https://doi.org/10.1007/s10648-021-09653-2 (Springer leitet auf Login um; Semantic Scholar: Abstract vom Verlag ausgeblendet)"
+   },
+   "design": "Review (laut Sekundärangaben 32 Dokumente; kein gepoolter Gesamteffekt)",
+   "population": "überwiegend Schüler*innen, oft mit Leseschwierigkeiten (Sekundärangabe)",
+   "operation": "unknown",
+   "intervention": "Hörbuch allein oder mit Text",
+   "comparator": "Druck",
+   "outcome": {
+    "measure": "Verstehen",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "unknown",
+    "note": "Effektgrößen (g = .28-.58 jüngere Lernende; g = .32-1.67 Audio+Text bei schwachen Lesern/EFL) stammen nur aus einer Suchmaschinen-Zusammenfassung, nicht aus gelesenem Abstract -> nicht verwendet."
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Nicht gelesen. Es ist ein Review, keine Meta-Analyse (Aufgabenstellung nannte \"meta-analyses\"; korrigiert).",
+   "verdict": "unresolved",
+   "evidence_class": "systematic_review",
+   "may_support_learning_effect": false,
+   "decision_impact": "Nur Kontext: Population (jüngere/schwache Leser) passt nicht zu Hochschullernenden; Lücke \"ältere Lernende, Sachtext\" laut Sekundärangabe."
+  },
+  {
+   "source_id": "daniel2010podcast",
+   "study_family_id": "podcast-vs-text-classroom",
+   "citation": "Daniel, D. B., & Woody, W. D. (2010). They hear, but do not listen: Retention for podcasted material in a classroom context. Teaching of Psychology, 37(3), 199-203.",
+   "doi_or_url": "https://doi.org/10.1080/00986283.2010.488542",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "audio",
+   "r10_questions": [
+    1,
+    7
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); OpenAlex",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works/10.1080/00986283.2010.488542",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Klassenvergleich Podcast vs. Text (Zuteilung im Abstract nicht beschrieben)",
+   "population": "Studierende (Psychologie; N nicht im Abstract)",
+   "operation": "Behalten einer Primärquelle",
+   "intervention": "Podcast der Primärquelle",
+   "comparator": "dieselbe Quelle als Text",
+   "outcome": {
+    "measure": "Quiz",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "not_measured"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Podcastgruppe schnitt schlechter ab als Textgruppe (Richtung laut Abstract; Zahl nicht gelesen)",
+    "note": "Präferenz für Podcasts kippte direkt nach dem Quiz."
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Einzelstudie, kleine Lehrveranstaltung wahrscheinlich; Zuteilung/N unbekannt; Abstract only.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Gegenbeleg zu \"Podcast ersetzt Lesen\": Audio ergänzt, liefert Primärinhalt nicht (R10-POL-01). Präferenz != Lernen (R10-POL-02)."
+  },
+  {
+   "source_id": "hew2009podcast",
+   "study_family_id": "podcast-review-2009",
+   "citation": "Hew, K. F. (2009). Use of audio podcast in K-12 and higher education: A review of research topics and methodologies. Educational Technology Research and Development, 57(3), 333-357.",
+   "doi_or_url": "https://doi.org/10.1007/s11423-008-9108-3",
+   "source_type": "narrative_review",
+   "kb_status": "new",
+   "domain": "audio",
+   "r10_questions": [
+    1
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "metadata",
+    "url": "https://doi.org/10.1007/s11423-008-9108-3 (Abstract vom Verlag ausgeblendet)"
+   },
+   "design": "unknown",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "unknown",
+   "comparator": "unknown",
+   "outcome": {
+    "measure": "unknown",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "unknown",
+    "note": "Sekundärzitat (Suchergebnis): Lerneffekte positiv in Selbstberichten, gemischt in strukturierteren Designs - nicht geprüft."
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Nicht gelesen; alt (Podcast-Forschung bis 2008).",
+   "verdict": "unresolved",
+   "evidence_class": "narrative_review",
+   "may_support_learning_effect": false,
+   "decision_impact": "Nur Kontext; kein Hochschul-Podcast-Meta-Effekt bekannt (Lücke)."
+  },
+  {
+   "source_id": "mckinney2009itunes",
+   "study_family_id": "podcast-vs-lecture-2009",
+   "citation": "McKinney, D., Dyck, J. L., & Luber, E. S. (2009). iTunes University and the classroom: Can podcasts replace professors? Computers & Education, 52(3), 617-623.",
+   "doi_or_url": "https://doi.org/10.1016/j.compedu.2008.11.004",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "audio",
+   "r10_questions": [
+    1
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "metadata",
+    "url": "https://doi.org/10.1016/j.compedu.2008.11.004 (kein Abstract in Crossref/OpenAlex)"
+   },
+   "design": "unknown",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "unknown",
+   "comparator": "unknown",
+   "outcome": {
+    "measure": "unknown",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "unknown"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Nicht gelesen; Richtung des Befunds wird hier bewusst nicht berichtet.",
+   "verdict": "unresolved",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": false,
+   "decision_impact": "Volltext offen (Gap); widerspricht ggf. daniel2010 - Widerspruch nicht auflösbar ohne Lektüre."
+  },
+  {
+   "source_id": "welker2025cap",
+   "study_family_id": "content-acquisition-podcast-meta",
+   "citation": "Welker, N., Waterfield, D., McClain, S., Corr, F., Fleming, J., Cook, L., & Therrien, W. (2025). Analyzing the effectiveness of content acquisition podcasts: A meta-analysis. Journal of Special Education Technology, 41(3), 342-356. (Preprint: doi:10.35542/osf.io/6hnx2_v1)",
+   "doi_or_url": "https://doi.org/10.1177/01626434251405184",
+   "source_type": "meta_analysis",
+   "kb_status": "new",
+   "domain": "audio",
+   "r10_questions": [
+    1,
+    7
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works/10.1177/01626434251405184",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Meta-Analyse, random effects, 29 Studien, 99 Effekte",
+   "population": "K-12-Schüler*innen und Lehrkräfte (u. a. Lehramt)",
+   "operation": "deklaratives Wissen, Anwendung, Behalten",
+   "intervention": "Content Acquisition Podcasts (multimediale, nach Mayer gestaltete Kurzvideos mit Sprecher)",
+   "comparator": "laut Abstract Mehrgruppen-Prä-Post-Designs; Kontrollart nicht beschrieben",
+   "outcome": {
+    "measure": "Wissens-/Anwendungstests",
+    "assisted": "unknown",
+    "delay": "maintenance-Outcome vorhanden (Abstand unbekannt)",
+    "transfer": "Anwendung (nicht näher bestimmt)"
+   },
+   "estimate": {
+    "metric": "Hedges g",
+    "value": "deklarativ g = 0.82; Anwendung g = 0.82; Behalten g = 0.86; keine Moderation durch CAP-Typ/Population"
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "\"Podcast\" bezeichnet hier visuelles Multimedia, nicht reines Audio; überwiegend Sonderpädagogik-Kontexte; sehr große, homogene Effekte sprechen eher für schwache Kontrollen/Publikationsbias - nicht prüfbar im Abstract.",
+   "verdict": "partially_supported",
+   "evidence_class": "meta_analysis",
+   "may_support_learning_effect": true,
+   "decision_impact": "Nicht als Beleg für Audio-only verwendbar; zeigt nur, dass gestaltete Kurz-Multimedia gegenüber unbekannten Kontrollen wirken kann. Namensfalle \"Podcast\" dokumentiert."
+  },
+  {
+   "source_id": "varaosousa2013mindwandering",
+   "study_family_id": "listening-mind-wandering",
+   "citation": "Varao-Sousa, T. L., Carriere, J. S. A., & Smilek, D. (2013). The way we encounter reading material influences how frequently we mind wander. Frontiers in Psychology, 4, 892.",
+   "doi_or_url": "https://doi.org/10.3389/fpsyg.2013.00892",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "audio",
+   "r10_questions": [
+    2,
+    3
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); OpenAlex",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.openalex.org/works/doi:10.3389/fpsyg.2013.00892 (Open-Access-Volltext vorhanden, nicht gelesen)",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Within-subjects, drei Lesebegegnungen mit Gedankenproben",
+   "population": "unknown (vermutlich Studierende; nicht im Abstract)",
+   "operation": "Wiedererkennen von Textinhalt",
+   "intervention": "Zuhören",
+   "comparator": "laut Vorlesen; leise Lesen",
+   "outcome": {
+    "measure": "Inhalts-Wiedererkennungstest, Mind-Wandering-Proben, Interesse",
+    "assisted": "unassisted",
+    "delay": "none (direkt nach Passage)",
+    "transfer": "not_measured"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Zuhören: meistes Mind Wandering, schlechteste Gedächtnisleistung, geringstes Interesse; laut Vorlesen: wenigstes Mind Wandering"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Eine Studie, ein Passagentyp, Wiedererkennen statt Verstehen; Abstract only.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Stützt aktive Unterbrechungen beim Hören (R10-POL-03) und Audio nicht als Primärpfad (R10-POL-01); laut Lesen/Sprechen fördert Aufmerksamkeit (R10-POL-07)."
+  },
+  {
+   "source_id": "szpunar2013interpolated",
+   "study_family_id": "interpolated-testing-video",
+   "citation": "Szpunar, K. K., Khan, N. Y., & Schacter, D. L. (2013). Interpolated memory tests reduce mind wandering and improve learning of online lectures. PNAS, 110(16), 6313-6317.",
+   "doi_or_url": "https://doi.org/10.1073/pnas.1221764110",
+   "source_type": "primary_experiment",
+   "kb_status": "existing_r1b (R1-POL-B06); hier erneut verifiziert",
+   "domain": "video_lecture",
+   "r10_questions": [
+    3
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works/10.1073/pnas.1221764110",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "zwei Experimente, Videovorlesung mit vs. ohne eingestreute Gedächtnistests",
+   "population": "unknown (Studierende/Online-Teilnehmende; nicht im Abstract)",
+   "operation": "Lernen aus Online-Vorlesung",
+   "intervention": "Gedächtnistests zwischen Vorlesungssegmenten",
+   "comparator": "Vorlesung ohne Zwischentests",
+   "outcome": {
+    "measure": "kumulativer Abschlusstest, Mind Wandering, Notizen, Angst",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "not_measured"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "weniger Mind Wandering, mehr Notizen, besseres Lernen, weniger Prüfungsangst (Richtungen laut Abstract)"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Video, nicht reines Audio; Labor-/Online-Setting; Segmentlänge und Effektgröße nicht gelesen (G8 aus R1B bleibt offen).",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Kernbeleg für Abrufpausen zwischen Audio-Segmenten (R10-POL-03); Übertragung auf Audio-only ist Indirektheit."
+  },
+  {
+   "source_id": "jing2016interpolated",
+   "study_family_id": "interpolated-testing-video",
+   "citation": "Jing, H. G., Szpunar, K. K., & Schacter, D. L. (2016). Interpolated testing influences focused attention and improves integration of information during a video-recorded lecture. Journal of Experimental Psychology: Applied, 22(3), 305-318.",
+   "doi_or_url": "https://doi.org/10.1037/xap0000087",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "video_lecture",
+   "r10_questions": [
+    3
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); OpenAlex",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.openalex.org/works/doi:10.1037/xap0000087",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "zwei Experimente; getestete vs. Wiederhol-Gruppe bei gleicher Zeit",
+   "population": "unknown",
+   "operation": "Lernen und Integration aus 40-min-Videovorlesung",
+   "intervention": "Zwischentests",
+   "comparator": "Restudy gleicher Dauer",
+   "outcome": {
+    "measure": "Abschlusstest inkl. Integrationsfragen; Gedankenproben",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "Integration über Segmente hinweg (nahe)"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Zwischentests verbessern Gesamtlernen und Integration; Mind-Wandering-Rate gleich, aber weniger schädlich in der Testgruppe; mehr vorlesungsbezogene Gedanken"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Video; dieselbe Arbeitsgruppe wie szpunar2013 (nicht unabhängig).",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Stützt R10-POL-03 mit aktiver Kontrolle (Restudy) und Integrationsoutcome; Mind-Wandering-Reduktion selbst nicht repliziert -> Begründung auf Lernoutcome, nicht Aufmerksamkeit."
+  },
+  {
+   "source_id": "chan2018potentiation",
+   "study_family_id": "test-potentiated-new-learning-meta",
+   "citation": "Chan, J. C. K., Meissner, C. A., & Davis, S. D. (2018). Retrieval potentiates new learning: A theoretical and meta-analytic review. Psychological Bulletin, 144(11), 1111-1146. (Correction: Psychological Bulletin, 146(12), 1202, 2020.)",
+   "doi_or_url": "https://doi.org/10.1037/bul0000166",
+   "source_type": "meta_analysis",
+   "kb_status": "new",
+   "domain": "audio",
+   "r10_questions": [
+    3
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); Korrekturnotiz 10.1037/bul0000312 gefunden",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.openalex.org/works/doi:10.1037/bul0000166",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "theoretischer Review + Meta-Analyse + Meta-Regression",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "Abruf vor neuem Lernmaterial",
+   "comparator": "kein Abruf",
+   "outcome": {
+    "measure": "korrekter Abruf neuen Materials, Intrusionen",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Testen potenziert neues Lernen verlässlich; mehrere Faktoren entscheiden, ob es fördert oder schadet (Werte nicht gelesen)"
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Überwiegend Wortlisten-/Laborparadigmen; Korrektur 2020 nicht gelesen.",
+   "verdict": "partially_supported",
+   "evidence_class": "meta_analysis",
+   "may_support_learning_effect": true,
+   "decision_impact": "Theoretische Stütze für Abruf zwischen Segmenten (R10-POL-03); Bedingungen für Schaden nicht extrahiert (Gap)."
+  },
+  {
+   "source_id": "ginns2005modality",
+   "study_family_id": "modality-effect-meta",
+   "citation": "Ginns, P. (2005). Meta-analysis of the modality effect. Learning and Instruction, 15(4), 313-331.",
+   "doi_or_url": "https://doi.org/10.1016/j.learninstruc.2005.07.001",
+   "source_type": "meta_analysis",
+   "kb_status": "new",
+   "domain": "multimedia",
+   "r10_questions": [
+    4
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "metadata",
+    "url": "https://www.sciencedirect.com/science/article/abs/pii/S0959475205000447 (HTTP 403); Semantic Scholar: Abstract ausgeblendet"
+   },
+   "design": "Meta-Analyse des Modalitätseffekts",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "unknown",
+   "comparator": "unknown",
+   "outcome": {
+    "measure": "unknown",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "unknown",
+    "note": "Häufig zitierte Werte (z. B. d = 0.72) und Moderatoren (Systemtempo, Elementinteraktivität) NICHT verifiziert."
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Nicht gelesen.",
+   "verdict": "unresolved",
+   "evidence_class": "meta_analysis",
+   "may_support_learning_effect": false,
+   "decision_impact": "Nur Kontext; Modalitätseffekt wird über wang2016modality und Primärstudien zu Grenzen begründet."
+  },
+  {
+   "source_id": "wang2016modality",
+   "study_family_id": "modality-effect-meta",
+   "citation": "Wang, F., Xie, H., & Li, H. (2016). Visual text or narration? Meta-analysis of the modality effect in multimedia learning. Advances in Psychological Science, 24(3), 335-350. doi:10.3724/SP.J.1042.2016.00335",
+   "doi_or_url": "https://doi.org/10.3724/SP.J.1042.2016.00335",
+   "source_type": "meta_analysis",
+   "kb_status": "new",
+   "domain": "multimedia",
+   "r10_questions": [
+    4
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Verlagsseite journal.psych.ac.cn (Titel, Autoren, Jahrgang, Seiten, DOI); kein Crossref-Abgleich (Rate-Limit)",
+    "result": "publisher_page_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://journal.psych.ac.cn/xlkxjz/EN/Y2016/V24/I3/335 (englisches Abstract, über Fetch-Werkzeug zusammengefasst)",
+    "sections_read": [
+     "English abstract"
+    ]
+   },
+   "design": "Meta-Analyse, 91 Studien (94 Effekte für Behalten laut Sekundärangabe)",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "Narration + Bild",
+   "comparator": "Bildschirmtext + Bild",
+   "outcome": {
+    "measure": "Behalten, Transfer",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "measured (Art unbekannt)"
+   },
+   "estimate": {
+    "metric": "Cohen d",
+    "value": "Behalten d = 0.24; Transfer d = 0.25; kein umgekehrter Modalitätseffekt; größer bei Systemtempo, dynamischen Bildern, kurzem Material"
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Abstract via Werkzeug-Zusammenfassung; chinesischsprachige Zeitschrift; Primärstudien überwiegend Labor/Animation.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "meta_analysis",
+   "may_support_learning_effect": true,
+   "decision_impact": "Modalitätseffekt ist klein und an Systemtempo/kurzes Material gebunden -> kein Argument, Lerntext generell durch Audio zu ersetzen (R10-POL-04, R10-POL-05)."
+  },
+  {
+   "source_id": "rey2019segmenting",
+   "study_family_id": "segmenting-meta",
+   "citation": "Rey, G. D., Beege, M., Nebel, S., Wirzberger, M., Schmitt, T. H., & Schneider, S. (2019). A meta-analysis of the segmenting effect. Educational Psychology Review, 31(2), 389-419.",
+   "doi_or_url": "https://doi.org/10.1007/s10648-018-9456-4",
+   "source_type": "meta_analysis",
+   "kb_status": "new",
+   "domain": "multimedia",
+   "r10_questions": [
+    4
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://is.mpg.de/publications/rey2018segmenting (Abstract auf Institutsseite, über Fetch-Werkzeug zusammengefasst)",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Meta-Analyse, 56 Untersuchungen, 88 Paarvergleiche",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "segmentierte (lernergesteuerte) Multimedia-Präsentation",
+   "comparator": "kontinuierliche Präsentation",
+   "outcome": {
+    "measure": "Behalten, Transfer, kognitive Belastung, Lernzeit",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "measured"
+   },
+   "estimate": {
+    "metric": "unknown (im Abstract nur \"small-to-medium\")",
+    "value": "signifikante kleine bis mittlere Effekte auf Behalten und Transfer; geringere Gesamtbelastung; längere Lernzeit; auch bei systemgesteuerter Segmentierung; Hochvorwissen profitiert beim Behalten stärker",
+    "note": "Sekundärquelle nennt d = 0.42/0.37 - nicht verifiziert, nicht verwendet."
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Lernzeit steigt -> Teil des Effekts kann Mehrzeit sein; Multimedia, nicht Audio-only.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "meta_analysis",
+   "may_support_learning_effect": true,
+   "decision_impact": "Stützt Kapitelmarken/Segmente mit Pause (R10-POL-04); Mehrzeit ist Kostenfaktor."
+  },
+  {
+   "source_id": "leahy2011transient",
+   "study_family_id": "transient-information",
+   "citation": "Leahy, W., & Sweller, J. (2011). Cognitive load theory, modality of presentation and the transient information effect. Applied Cognitive Psychology, 25(6), 943-951.",
+   "doi_or_url": "https://doi.org/10.1002/acp.1787",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "multimedia",
+   "r10_questions": [
+    4,
+    8
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works/10.1002/acp.1787",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "zwei Experimente",
+   "population": "Grundschulkinder (N = 24; N = 64)",
+   "operation": "Temperaturgraph lesen",
+   "intervention": "Audio-Text + Diagramm",
+   "comparator": "visueller Text + Diagramm",
+   "outcome": {
+    "measure": "Leistungstest",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Exp. 1 (lange Audio-Texte): visueller Text überlegen (umgekehrter Modalitätseffekt); Exp. 2 (gekürzte Texte): Audio überlegen"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Kinder, kleines N, ein Material; Mechanismus (Flüchtigkeit) theoretisch.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Grenze: lange, flüchtige gesprochene Information überlastet -> kurze Audio-Einheiten, keine langen gesprochenen Herleitungen (R10-POL-05)."
+  },
+  {
+   "source_id": "wong2012transient",
+   "study_family_id": "transient-information",
+   "citation": "Wong, A., Leahy, W., Marcus, N., & Sweller, J. (2012). Cognitive load theory, the transient information effect and e-learning. Learning and Instruction, 22(6), 449-457.",
+   "doi_or_url": "https://doi.org/10.1016/j.learninstruc.2012.05.004",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "multimedia",
+   "r10_questions": [
+    4
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "metadata",
+    "url": "https://doi.org/10.1016/j.learninstruc.2012.05.004 (Abstract ausgeblendet)"
+   },
+   "design": "unknown",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "unknown",
+   "comparator": "unknown",
+   "outcome": {
+    "measure": "unknown",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "unknown"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Nicht gelesen.",
+   "verdict": "unresolved",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": false,
+   "decision_impact": "Nur Kontext für Transient-Information-Effekt; zusätzlich Leahy & Sweller (2016) Instructional Science 44(1), 107-123, doi:10.1007/s11251-015-9362-9, ebenfalls nur Metadaten."
+  },
+  {
+   "source_id": "tabbers2004modality",
+   "study_family_id": "reverse-modality-learner-paced",
+   "citation": "Tabbers, H. K., Martens, R. L., & van Merriënboer, J. J. G. (2004). Multimedia instructions and cognitive load theory: Effects of modality and cueing. British Journal of Educational Psychology, 74(1), 71-81.",
+   "doi_or_url": "https://doi.org/10.1348/000709904322848824",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "multimedia",
+   "r10_questions": [
+    4
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works/10.1348/000709904322848824",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "2x2 (Modalität x Cueing), Klassenraum",
+   "population": "111 Studierende (Erziehungswissenschaft, Gent, 19-25 J.)",
+   "operation": "Instruktionsdesign-Lektion (~1 h), webbasiert",
+   "intervention": "gesprochener Text",
+   "comparator": "Bildschirmtext",
+   "outcome": {
+    "measure": "Behalten, Transfer, mentale Anstrengung",
+    "assisted": "unassisted",
+    "delay": "none (direkt)",
+    "transfer": "measured"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "gesprochener Text -> niedrigere Behaltens- und Transferwerte (umgekehrter Modalitätseffekt); Cueing -> höheres Behalten"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Eine Studie; Erklärung (Lernertempo) ist Post-hoc-Hypothese der Autoren.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Grenze für Hochschullernende: bei selbstgesteuertem Tempo und langer Lektion ist Text nicht schlechter, eher besser -> Audio ergänzt, ersetzt nicht (R10-POL-01, R10-POL-04)."
+  },
+  {
+   "source_id": "mayer2014pilegard",
+   "study_family_id": "essential-processing-principles",
+   "citation": "Mayer, R. E., & Pilegard, C. (2014). Principles for managing essential processing in multimedia learning: Segmenting, pre-training, and modality principles. In R. E. Mayer (Ed.), The Cambridge Handbook of Multimedia Learning (2nd ed., pp. 316-344). Cambridge University Press.",
+   "doi_or_url": "https://doi.org/10.1017/cbo9781139547369.016",
+   "source_type": "book_chapter",
+   "kb_status": "new",
+   "domain": "multimedia",
+   "r10_questions": [
+    4
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "metadata",
+    "url": "https://doi.org/10.1017/cbo9781139547369.016"
+   },
+   "design": "unknown",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "unknown",
+   "comparator": "unknown",
+   "outcome": {
+    "measure": "unknown",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "unknown",
+    "note": "3. Auflage: Mayer & Fiorella (2021), doi:10.1017/9781108894333.025 (nur Metadaten)."
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Nicht gelesen; KB-Claim mm.1 (mayer2020, abstract_checked) deckt Segmenting/Pre-Training/Modalität bereits.",
+   "verdict": "unresolved",
+   "evidence_class": "book_chapter",
+   "may_support_learning_effect": false,
+   "decision_impact": "Verweis; Vorschau-Format (Pre-Training) bleibt über mm.1 begründet."
+  },
+  {
+   "source_id": "horrey2006cellphone",
+   "study_family_id": "driving-dual-task-meta",
+   "citation": "Horrey, W. J., & Wickens, C. D. (2006). Examining the impact of cell phone conversations on driving using meta-analytic techniques. Human Factors, 48(1), 196-205.",
+   "doi_or_url": "https://doi.org/10.1518/001872006776412135",
+   "source_type": "meta_analysis",
+   "kb_status": "new",
+   "domain": "dual_task",
+   "r10_questions": [
+    5
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works/10.1518/001872006776412135",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Meta-Analyse, 23 Studien, 47 Analyseeinträge",
+   "population": "Fahrende (Simulator und Feld)",
+   "operation": "Fahrleistung (Reaktionszeit, Spurhalten)",
+   "intervention": "Telefongespräch (Freisprech/Hand)",
+   "comparator": "ohne Gespräch",
+   "outcome": {
+    "measure": "Reaktionszeit auf Gefahren, Tracking",
+    "assisted": "not_applicable",
+    "delay": "not_applicable",
+    "transfer": "not_applicable"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "klare Kosten v. a. bei Reaktionszeit; Freisprechen beseitigt Kosten nicht; Gesprächsaufgaben kostspieliger als Informationsverarbeitungsaufgaben"
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Outcome ist Fahrsicherheit, nicht Lernen; Studien bis ~2005.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "meta_analysis",
+   "may_support_learning_effect": false,
+   "decision_impact": "Sicherheitsgrenze: beim Fahren keine dialogartigen Abrufpausen, die eine gesprochene Antwort verlangen (R10-POL-06)."
+  },
+  {
+   "source_id": "alyahya2011walking",
+   "study_family_id": "walking-dual-task-meta",
+   "citation": "Al-Yahya, E., Dawes, H., Smith, L., Dennis, A., Howells, K., & Cockburn, J. (2011). Cognitive motor interference while walking: A systematic review and meta-analysis. Neuroscience & Biobehavioral Reviews, 35(3), 715-728.",
+   "doi_or_url": "https://doi.org/10.1016/j.neubiorev.2010.08.008",
+   "source_type": "meta_analysis",
+   "kb_status": "new",
+   "domain": "dual_task",
+   "r10_questions": [
+    5
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); Europe PMC",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://www.ebi.ac.uk/europepmc/webservices/rest/search (Abstract im Datensatz)",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "systematischer Review + Meta-Analyse + Meta-Regression",
+   "population": "Gesunde und klinische Gruppen",
+   "operation": "Gehen mit kognitiver Zusatzaufgabe",
+   "intervention": "Dual-Task",
+   "comparator": "Gehen allein",
+   "outcome": {
+    "measure": "Ganggeschwindigkeit u. a.",
+    "assisted": "not_applicable",
+    "delay": "not_applicable",
+    "transfer": "not_applicable"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Zusatzaufgaben verringern v. a. Gehgeschwindigkeit; interne Interferenz stört stärker; Kosten steigen mit Alter"
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Outcome Gang, nicht Lernleistung; Lernkosten des Hörens beim Gehen nicht gemessen.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "meta_analysis",
+   "may_support_learning_effect": false,
+   "decision_impact": "Gehen ist nicht kostenfrei; für Hochschullernende vermutlich gering - aber keine Lernstudie gefunden (Gap) -> Gehen nur für Wiederholung (R10-POL-06)."
+  },
+  {
+   "source_id": "lachner2018oral",
+   "study_family_id": "oral-vs-written-explaining",
+   "citation": "Lachner, A., Ly, K.-T., & Nückles, M. (2018). Providing written or oral explanations? Differential effects of the modality of explaining on students' conceptual learning and transfer. The Journal of Experimental Education, 86(3), 344-361. (Online 2017.)",
+   "doi_or_url": "https://doi.org/10.1080/00220973.2017.1363691",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "self_explanation",
+   "r10_questions": [
+    6
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); OpenAlex",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.openalex.org/works/doi:10.1080/00220973.2017.1363691",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Experiment, mündlich vs. schriftlich erklären",
+   "population": "48 Studierende",
+   "operation": "Konzeptwissen und Transfer (Verbrennungsmotor-Hypertext)",
+   "intervention": "mündliche Erklärung für fiktive Andere",
+   "comparator": "schriftliche Erklärung",
+   "outcome": {
+    "measure": "Konzept- und Transfertest; Erklärungsqualität",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "measured"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "schriftlich -> stärkere Organisation -> mehr Konzeptwissen; mündlich -> mehr Elaboration -> besserer Transfer (Mediationsbefund laut Abstract)"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "N = 48, ein Thema; Mediation korrelativ.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Mündliches Erklären hat eigene Funktion (Elaboration/Transfer), ersetzt schriftliche Strukturierung nicht -> Prüfungssimulation mündlich + schriftliche Nachstrukturierung (R10-POL-07)."
+  },
+  {
+   "source_id": "lachner2021writing",
+   "study_family_id": "oral-vs-written-explaining",
+   "citation": "Lachner, A., Jacob, L., & Hoogerheide, V. (2021). Learning by writing explanations: Is explaining to a fictitious student more effective than self-explaining? Learning and Instruction, 74, 101438.",
+   "doi_or_url": "https://doi.org/10.1016/j.learninstruc.2020.101438",
+   "source_type": "primary_experiment_with_cumulative_meta",
+   "kb_status": "new",
+   "domain": "self_explanation",
+   "r10_questions": [
+    6
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "OpenAlex/Semantic Scholar (Titel, Autoren, Zeitschrift)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/j.learninstruc.2020.101438 (Abstract)",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "2 Experimente (N = 147 Labor; N = 51 Feld, within) + kumulierende Meta-Analyse",
+   "population": "Studierende",
+   "operation": "unknown",
+   "intervention": "schriftliches instruktionales Erklären",
+   "comparator": "schriftliches Selbsterklären, Abruf, Kontrolle",
+   "outcome": {
+    "measure": "Konzeptwissen, Transfer",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "measured"
+   },
+   "estimate": {
+    "metric": "Hedges g (kumulierende Meta-Analyse)",
+    "value": "Erklären gesamt: Konzept g = 0.29, Transfer g = 0.22; moderiert durch Modalität (mündlich > schriftlich); schriftlich: Selbsterklären > Erklären an Fiktive"
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Kleine Meta-Analyse aus der eigenen Forschungslinie; Abstract only.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Stützt mündliche Erklärprompts als Lernhandlung mit kleinem Effekt (R10-POL-07); schriftlich lieber Selbsterklärung (SE-R1/SE-R2 bleiben)."
+  },
+  {
+   "source_id": "hoogerheide2016explaining",
+   "study_family_id": "oral-vs-written-explaining",
+   "citation": "Hoogerheide, V., Deijkers, L., Loyens, S. M. M., Heijltjes, A., & van Gog, T. (2016). Gaining from explaining: Learning improves from explaining to fictitious others on video, not from writing to them. Contemporary Educational Psychology, 44-45, 95-106.",
+   "doi_or_url": "https://doi.org/10.1016/j.cedpsych.2016.02.005",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "self_explanation",
+   "r10_questions": [
+    6
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "metadata",
+    "url": "https://dspace.library.uu.nl/bitstream/handle/1874/343127/Gaining.pdf (HTTP 403); Abstract vom Verlag ausgeblendet"
+   },
+   "design": "unknown",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "unknown",
+   "comparator": "unknown",
+   "outcome": {
+    "measure": "unknown",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "unknown",
+    "note": "Befundrichtung nur aus dem Titel; keine Zahlen."
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Nicht gelesen.",
+   "verdict": "unresolved",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": false,
+   "decision_impact": "Konsistent mit lachner2021writing (Modalitätsmoderator); kein eigenständiger Beleg."
+  },
+  {
+   "source_id": "macleod2010production",
+   "study_family_id": "production-effect",
+   "citation": "MacLeod, C. M., Gopie, N., Hourihan, K. L., Neary, K. R., & Ozubko, J. D. (2010). The production effect: Delineation of a phenomenon. Journal of Experimental Psychology: Learning, Memory, and Cognition, 36(3), 671-685.",
+   "doi_or_url": "https://doi.org/10.1037/a0018785",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "memory",
+   "r10_questions": [
+    6
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); OpenAlex",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.openalex.org/works/doi:10.1037/a0018785",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "8 Wiedererkennungsexperimente",
+   "population": "unknown",
+   "operation": "Wiedererkennen von Wörtern",
+   "intervention": "laut lesen",
+   "comparator": "leise lesen",
+   "outcome": {
+    "measure": "Wiedererkennen",
+    "assisted": "unassisted",
+    "delay": "none/short",
+    "transfer": "not_measured"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Produktionseffekt nur in within-subject, gemischten Listen (Exp. 1-3); Distinktheitserklärung"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Wortlisten; kein Verstehen, kein Transfer.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Begrenzt R10-POL-07: \"Laut sagen\" ist kein allgemeiner Verstehensverstärker."
+  },
+  {
+   "source_id": "fawcett2023production",
+   "study_family_id": "production-effect",
+   "citation": "Fawcett, J. M., Baldwin, M. M., Whitridge, J. W., Swab, M., Malayang, K., Hiscock, B., Drakes, D. H., & Willoughby, H. V. (2023). Production improves recognition and reduces intrusions in between-subject designs: An updated meta-analysis. Canadian Journal of Experimental Psychology, 77(1), 35-44.",
+   "doi_or_url": "https://doi.org/10.1037/cep0000302",
+   "source_type": "meta_analysis",
+   "kb_status": "new",
+   "domain": "memory",
+   "r10_questions": [
+    6
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); OpenAlex",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.openalex.org/works/doi:10.1037/cep0000302",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Serie von Meta-Analysen (between-subject)",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "laut produzieren",
+   "comparator": "leise",
+   "outcome": {
+    "measure": "Wiedererkennen, freier Abruf, Intrusionen",
+    "assisted": "unassisted",
+    "delay": "short",
+    "transfer": "not_measured"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "between-subject Produktionseffekt für Wiedererkennen repliziert; kein Effekt auf Gesamtabruf; Effekt nur späte serielle Positionen; weniger Intrusionen",
+    "note": "Vorgänger: Fawcett (2013), Acta Psychologica 142(1), 1-5, doi:10.1016/j.actpsy.2012.10.001 (nur Metadaten)."
+   },
+   "inference": "synthesis_mixed",
+   "bias_and_applicability": "Wortlisten-Paradigmen; Abstract only.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "meta_analysis",
+   "may_support_learning_effect": true,
+   "decision_impact": "Produktionseffekt bei Prüfungssimulation nicht als Lernbegründung nutzen; Begründung ist Abruf + Elaboration (R10-POL-07)."
+  },
+  {
+   "source_id": "mayer2003voice",
+   "study_family_id": "voice-principle",
+   "citation": "Mayer, R. E., Sobko, K., & Mautone, P. D. (2003). Social cues in multimedia learning: Role of speaker's voice. Journal of Educational Psychology, 95(2), 419-425.",
+   "doi_or_url": "https://doi.org/10.1037/0022-0663.95.2.419",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "voice",
+   "r10_questions": [
+    9
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); OpenAlex",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.openalex.org/works/doi:10.1037/0022-0663.95.2.419",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "2 Experimente",
+   "population": "unknown",
+   "operation": "Blitzentstehung (narrierte Animation)",
+   "intervention": "Standardakzent / menschliche Stimme",
+   "comparator": "fremder Akzent / synthetische Stimme (Stand 2003)",
+   "outcome": {
+    "measure": "Behalten, Transfer, Sprecherbewertung",
+    "assisted": "unassisted",
+    "delay": "none",
+    "transfer": "measured"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Transfer besser mit Standardakzent und menschlicher Stimme; Behalten gemischt"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "TTS-Technik von 2003; kurze Laborlektion.",
+   "verdict": "supported_within_scope",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Historische Basis des Voice-Prinzips; durch neuere TTS-Studien relativiert (R10-POL-08)."
+  },
+  {
+   "source_id": "craig2019tts",
+   "study_family_id": "voice-principle",
+   "citation": "Craig, S. D., & Schroeder, N. L. (2019). Text-to-speech software and learning: Investigating the relevancy of the voice effect. Journal of Educational Computing Research, 57(6), 1534-1548. (Online 2018.)",
+   "doi_or_url": "https://doi.org/10.1177/0735633118802877",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "voice",
+   "r10_questions": [
+    9
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works/10.1177/0735633118802877",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "randomisiertes Prä-Post-Design",
+   "population": "unknown",
+   "operation": "Lernen aus Instruktionsanimation",
+   "intervention": "moderne TTS-Engine",
+   "comparator": "ältere TTS-Engine; aufgenommene menschliche Stimme",
+   "outcome": {
+    "measure": "Lernoutcome, Wahrnehmung, kognitive Effizienz",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "moderne TTS in den meisten Hinsichten nicht signifikant verschieden von menschlicher Stimme"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Nicht-Signifikanz ist kein Äquivalenznachweis; TTS-Stand 2018.",
+   "verdict": "partially_supported",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Menschliche Stimme ist keine Pflicht; lokale TTS akzeptabel, wenn verständlich (R10-POL-08)."
+  },
+  {
+   "source_id": "craig2017voice",
+   "study_family_id": "voice-principle",
+   "citation": "Craig, S. D., & Schroeder, N. L. (2017). Reconsidering the voice effect when learning from a virtual human. Computers & Education, 114, 193-205.",
+   "doi_or_url": "https://doi.org/10.1016/j.compedu.2017.07.003",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "voice",
+   "r10_questions": [
+    9
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "metadata",
+    "url": "https://doi.org/10.1016/j.compedu.2017.07.003 (Abstract ausgeblendet)"
+   },
+   "design": "unknown",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "unknown",
+   "comparator": "unknown",
+   "outcome": {
+    "measure": "unknown",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "unknown",
+    "note": "Sekundärangabe: menschliche Stimme hob v. a. Persona-Ratings, nicht Lernen - nicht geprüft."
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Nicht gelesen.",
+   "verdict": "unresolved",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": false,
+   "decision_impact": "Kontext zu craig2019tts."
+  },
+  {
+   "source_id": "chiou2020voice",
+   "study_family_id": "voice-principle",
+   "citation": "Chiou, E. K., Schroeder, N. L., & Craig, S. D. (2020). How we trust, perceive, and learn from virtual humans: The influence of voice quality. Computers & Education, 146, 103756.",
+   "doi_or_url": "https://doi.org/10.1016/j.compedu.2019.103756",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "voice",
+   "r10_questions": [
+    9
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen); Semantic Scholar",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.semanticscholar.org/graph/v1/paper/DOI:10.1016/j.compedu.2019.103756 (Abstract)",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Online-Experiment",
+   "population": "unknown",
+   "operation": "unknown",
+   "intervention": "höhere Stimmqualität (virtueller Mensch)",
+   "comparator": "niedrigere Stimmqualität",
+   "outcome": {
+    "measure": "Lernen, Vertrauen, Wahrnehmung",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Stimmqualität beeinflusste Lernen nicht signifikant, aber Vertrauen und Wahrnehmung"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Online, virtueller Agent mit Bild.",
+   "verdict": "partially_supported",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Stimmqualität betrifft Akzeptanz/Vertrauen mehr als Lernen -> beste verfügbare lokale Stimme wählen, aber kein Kauf/Upload deswegen (R10-POL-08)."
+  },
+  {
+   "source_id": "liew2020enthusiasm",
+   "study_family_id": "voice-prosody",
+   "citation": "Liew, T. W., Tan, S.-M., Tan, T. M., & Kew, S. N. (2020). Does speaker's voice enthusiasm affect social cue, cognitive load and transfer in multimedia learning? Information and Learning Sciences, 121(3/4), 117-135.",
+   "doi_or_url": "https://doi.org/10.1108/ils-11-2019-0124",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "voice",
+   "r10_questions": [
+    9
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Crossref /works (Titel, Autoren, Jahr, Band, Seiten stimmen)",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://api.crossref.org/works/10.1108/ils-11-2019-0124",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "2 Laborexperimente",
+   "population": "Nicht-Muttersprachler*innen (laut Abstract)",
+   "operation": "Computer-Algorithmus (Multimedia)",
+   "intervention": "enthusiastische menschliche Stimme",
+   "comparator": "ruhige menschliche Stimme",
+   "outcome": {
+    "measure": "Sozialratings, kognitive Belastung, Transfer",
+    "assisted": "unassisted",
+    "delay": "unknown",
+    "transfer": "measured"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "enthusiastisch -> höhere Sozialratings und Transfer (beide Experimente)",
+    "note": "Folgestudie mit Alexa-TTS-Enthusiasmus: Liew et al. (2023), Education and Information Technologies, 28(2), 1455-1489, doi:10.1007/s10639-022-11255-6 (nur Metadaten)."
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Eine Arbeitsgruppe; Sprecheffekt mit Inhalt konfundierbar.",
+   "verdict": "partially_supported",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Prosodie kann zählen -> TTS-Stimme mit natürlicher Betonung bevorzugen; Hypothese, kein Pflichtkriterium (R10-POL-08)."
+  },
+  {
+   "source_id": "do2025paige",
+   "study_family_id": "ai-generated-podcast",
+   "citation": "Do, T. D., Bin Shafqat, U., Ling, E., & Sarda, N. (2025). PAIGE: Examining learning outcomes and experiences with personalized AI-generated educational podcasts. CHI 2025. doi:10.1145/3706598.3713460; arXiv:2409.04645v2.",
+   "doi_or_url": "https://arxiv.org/abs/2409.04645",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "ai_podcast",
+   "r10_questions": [
+    1,
+    9
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "arXiv-Abstractseite (Titel, Autoren, Versionen v1 2024-09-06, v2 2024-10-29); ACM-DOI aus Suchergebnis, ACM-Seite HTTP 403",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://arxiv.org/html/2409.04645v2 (über Fetch-Werkzeug gelesen und werkzeugseitig zusammengefasst)",
+    "sections_read": [
+     "Sec. 3.1-3.3 System",
+     "Sec. 4.2-4.5 Methode",
+     "Sec. 5.1 Table 1/3 Lernen",
+     "Sec. 5.2 Erleben",
+     "Sec. 6.3-6.6 Diskussion/Limitationen"
+    ]
+   },
+   "design": "3x3 between (Inhaltsstil x Fach), ANOVA + Tukey",
+   "population": "180 US-Studierende (Prolific), geringes Vorwissen",
+   "operation": "Einführungskapitel Philosophie, Psychologie, Politik (OpenStax)",
+   "intervention": "KI-Podcast generalisiert bzw. personalisiert (Gemini 1.5 Pro, AudioLM-basierte TTS, 2 Stimmen)",
+   "comparator": "Lehrbuchtext",
+   "outcome": {
+    "measure": "10 MC-Fragen aus Testbank; UEQ",
+    "assisted": "unassisted",
+    "delay": "none (eine 35-min-Sitzung)",
+    "transfer": "not_measured"
+   },
+   "estimate": {
+    "metric": "Mittelwerte 0-10, F-Tests",
+    "value": "Interaktion Stil x Fach; Philosophie: personalisiert 7.30 > generalisiert 5.85 / Text 5.95; Psychologie: Haupteffekt, keine signifikanten Paarvergleiche; Politik: n. s.; generalisierter Podcast in keinem Fach besser als Text; Podcasts attraktiver bewertet",
+    "note": "Personalisierung umfasste u. a. bevorzugten \"learning style\" (Sec. 3.1) - mit Interessen/Studienfach konfundiert; nicht als Lernstil-Beleg lesbar (LS-R1). Text/Tabelle widersprechen sich bei Psychologie (5.80 vs. 5.70)."
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Nur Sofort-MC-Test, ein Kapitel, n = 20 je Zelle; Autor*innen bei Google (Interessenlage); Personalisierung multikomponentig.",
+   "verdict": "partially_supported",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Bester gefundener Direktvergleich KI-Podcast vs. Lesen: Standard-KI-Podcast nicht besser als Text; Präferenz != Lernen. Personalisierung nach Interesse plausibel, nach Lernstil abgelehnt (R10-POL-09, R10-POL-02)."
+  },
+  {
+   "source_id": "menon2025reflection",
+   "study_family_id": "ai-generated-podcast",
+   "citation": "Menon, V., Cherney, A., Cloude, E. B., Zhang, L., & Do, T. D. (2025). Evaluating the impact of LLM-guided reflection on learning outcomes with interactive AI-generated educational podcasts. arXiv:2508.04787.",
+   "doi_or_url": "https://arxiv.org/abs/2508.04787",
+   "source_type": "primary_experiment",
+   "kb_status": "new",
+   "domain": "ai_podcast",
+   "r10_questions": [
+    3,
+    9
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "arXiv-Abstractseite",
+    "result": "primary_metadata_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "abstract",
+    "url": "https://arxiv.org/abs/2508.04787",
+    "sections_read": [
+     "Abstract"
+    ]
+   },
+   "design": "Vergleich mit vs. ohne LLM-Reflexionsprompts im interaktiven KI-Podcast",
+   "population": "36 Studierende",
+   "operation": "unknown",
+   "intervention": "Reflexionsprompts",
+   "comparator": "ohne Prompts",
+   "outcome": {
+    "measure": "Lernoutcome, Attraktivität",
+    "assisted": "unknown",
+    "delay": "unknown",
+    "transfer": "unknown"
+   },
+   "estimate": {
+    "metric": "unknown",
+    "value": "Lernen ähnlich; Prompts senkten wahrgenommene Attraktivität"
+   },
+   "inference": "experimental_causal_within_scope",
+   "bias_and_applicability": "Preprint, N = 36 (unterpowert); Prompttyp Reflexion, nicht Abruf.",
+   "verdict": "unresolved",
+   "evidence_class": "primary_experiment",
+   "may_support_learning_effect": true,
+   "decision_impact": "Warnung: Unterbrechungen kosten Akzeptanz; Nullbefund bei kleinem N kein Gegenbeleg gegen Abrufpausen (Reflexion != Abruf) (R10-POL-03)."
+  },
+  {
+   "source_id": "google2026help_audiooverview",
+   "study_family_id": "notebooklm-official-docs",
+   "citation": "Google. Generate Audio Overview in Gemini Notebook - Gemini Notebook Help (support.google.com/notebooklm/answer/16212820). Abgerufen 2026-11-30.",
+   "doi_or_url": "https://support.google.com/notebooklm/answer/16212820?hl=en",
+   "source_type": "vendor_documentation",
+   "kb_status": "new",
+   "domain": "practice_reference",
+   "r10_questions": [
+    10
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "offizielle Google-Hilfeseite (Domain support.google.com)",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://support.google.com/notebooklm/answer/16212820?hl=en (über Fetch-Werkzeug gelesen und werkzeugseitig zusammengefasst)",
+    "sections_read": [
+     "gesamte Seite (Werkzeugzusammenfassung)"
+    ]
+   },
+   "documented_features": [
+    "Formate: Deep Dive (Standard, zwei Hosts), Brief (eine Stimme, < 2 min), Critique (zwei Hosts, konstruktive Bewertung), Debate (zwei Hosts, formelle Debatte)",
+    "Länge: Shorter / Default / Longer; Longer nur Englisch",
+    "Sprachen: 80+; Standard = Kontosprache",
+    "Fokus-Prompt und Expertise-Level einstellbar; Prompt früherer Overviews einsehbar",
+    "Interaktiver Modus: \"Join\" während des Hörens, Fragen per Stimme, Antworten aus Quellen, danach Fortsetzung; nur Englisch, nur neu generierte Overviews; Stimme/Transkript laut Seite nicht gespeichert; mögliche Verzögerungen/Glitches; mobile App ggf. eingeschränkt",
+    "Download und Teilen; öffentliche Links nur für Privatkonten; Wiedergabegeschwindigkeit änderbar",
+    "Hinweis: KI-generiert, \"may contain inaccuracies or audio glitches\"",
+    "Offline-Hören: nicht erwähnt"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "vendor_documentation",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Benchmark-Merkmale für Audio-Formate: Formatvielfalt und Interaktivität sind dokumentiert, Lernwirkung nicht. Interaktiver Modus ist Frage-an-Quelle (lernergesteuert), keine Abrufpause mit Feedback."
+  },
+  {
+   "source_id": "google2026help_geminibook",
+   "study_family_id": "notebooklm-official-docs",
+   "citation": "Google. Learn about Gemini Notebook - Gemini Notebook Help (support.google.com/gemininotebook/answer/16164461). Abgerufen 2026-11-30.",
+   "doi_or_url": "https://support.google.com/gemininotebook/answer/16164461",
+   "source_type": "vendor_documentation",
+   "kb_status": "new",
+   "domain": "practice_reference",
+   "r10_questions": [
+    10
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "offizielle Google-Hilfeseite",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://support.google.com/gemininotebook/answer/16164461 (über Fetch-Werkzeug gelesen und werkzeugseitig zusammengefasst)",
+    "sections_read": [
+     "gesamte Seite (Werkzeugzusammenfassung)"
+    ]
+   },
+   "documented_features": [
+    "Produktname auf der Seite: \"Gemini Notebook\" (URL-Pfad notebooklm leitet weiter; Umbenennung von NotebookLM auf der Seite selbst nicht erklärt)",
+    "Quellen: PDFs, Websites, YouTube, Audiodateien, Google Docs/Slides",
+    "Chat-Antworten quellengebunden mit In-line-Zitaten",
+    "Studio: Studienleitfäden, Briefings, Audio Overviews, Mind Maps; Hilfethemen zu Video Overviews, Flashcards/Quizzes, Infografiken, Slide Decks, Reports",
+    "Datenschutz Privatkonto: kein Training außer bei Feedback (dann ggf. menschliche Prüfung des vollen Kontexts); Workspace/Education: keine menschliche Prüfung, kein Training",
+    "80+ Sprachen; Altersgrenzen, Admin-Freischaltung bei verwalteten Konten"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "vendor_documentation",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Bestätigt R9-Karte und Datenfluss: Upload zu Google -> private Kursmaterialien nicht hochladen (Constitution). Benchmark nur mit freigegebenem/OER-Material."
+  },
+  {
+   "source_id": "google2025blog_students",
+   "study_family_id": "notebooklm-official-docs",
+   "citation": "Google (2025-09-08). 6 ways to use NotebookLM to master any subject. The Keyword (blog.google).",
+   "doi_or_url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/notebooklm-student-features/",
+   "source_type": "vendor_documentation",
+   "kb_status": "new",
+   "domain": "practice_reference",
+   "r10_questions": [
+    10
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "offizieller Google-Blog",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://blog.google/innovation-and-ai/models-and-research/google-labs/notebooklm-student-features/ (über Fetch-Werkzeug gelesen und werkzeugseitig zusammengefasst)",
+    "sections_read": [
+     "gesamte Seite (Werkzeugzusammenfassung)"
+    ]
+   },
+   "documented_features": [
+    "Flashcards und Quizzes aus Dokumenten; Thema/Schwierigkeit anpassbar; \"explain\" mit Zitaten",
+    "Reports: Briefing Doc, Study Guide, Blog Post, eigene Formate",
+    "Learning Guide: Chat-Einstellung mit offenen, nachfragenden Fragen (\"like having a personal tutor\")",
+    "OpenStax-Notebooks (Biologie, Chemie, Psychologie u. a.)",
+    "Audio-Formate Brief/Critique/Debate",
+    "LTI-Zuweisung in Canvas/Schoology",
+    "Wirksamkeitsbehauptungen (\"understand complex material faster\") ohne Forschungsbeleg"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "vendor_documentation",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Marketing-Behauptungen zur Lernwirkung sind nicht belegt -> nicht verwenden. OpenStax-Notebooks ermöglichen einen datenschutzneutralen Benchmark mit offenen Inhalten."
+  },
+  {
+   "source_id": "gcloud2026_podcastapi",
+   "study_family_id": "gcloud2026_podcastapi",
+   "citation": "Google Cloud. Generate podcasts (API method) - Gemini Notebook Enterprise documentation; Release Notes 2025-08-28 (GA with allowlist) und 2026-05-20 (deprecated). Abgerufen 2026-11-30.",
+   "doi_or_url": "https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/podcast-api",
+   "source_type": "technical_documentation",
+   "kb_status": "new",
+   "domain": "practice_reference",
+   "r10_questions": [
+    10
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "offizielle Google-Cloud-Dokumentation + Release Notes (docs.cloud.google.com/gemini/enterprise/docs/release-notes)",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/podcast-api (über Fetch-Werkzeug gelesen und werkzeugseitig zusammengefasst)",
+    "sections_read": [
+     "gesamte Seite (Werkzeugzusammenfassung)"
+    ]
+   },
+   "documented_features": [
+    "Status: \"The Podcast API is deprecated. Google isn't allowlisting new customers.\" (Release Note 2026-05-20; zuvor GA mit Allowlist ab 2025-08-28)",
+    "Eingabe: contexts (Text/Bild/Audio/Video) < 100.000 Tokens; Länge SHORT (~4-5 min) oder STANDARD (~10 min); focus, title, description; languageCode (BCP 47, Standard Englisch)",
+    "Ausgabe: MP3",
+    "Voraussetzung: Google-Cloud-Projekt, Discovery Engine API, Rolle Podcast API User",
+    "Preis: nicht angegeben; nicht CMEK-konform"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "technical_documentation",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Ausgeschlossen als Backend: abgekündigt, Allowlist geschlossen, Upload privater Inhalte, Kosten nicht dokumentiert."
+  },
+  {
+   "source_id": "gcloud2026_audiooverviewapi",
+   "study_family_id": "gcloud2026_audiooverviewapi",
+   "citation": "Google Cloud. Manage audio overview of your notebook (API) - Gemini Notebook Enterprise documentation. Abgerufen 2026-11-30.",
+   "doi_or_url": "https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-audio-overview",
+   "source_type": "technical_documentation",
+   "kb_status": "new",
+   "domain": "practice_reference",
+   "r10_questions": [
+    10
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "offizielle Google-Cloud-Dokumentation",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/api-audio-overview (über Fetch-Werkzeug gelesen und werkzeugseitig zusammengefasst)",
+    "sections_read": [
+     "gesamte Seite (Werkzeugzusammenfassung)"
+    ]
+   },
+   "documented_features": [
+    "Launch stage: Preview (Pre-GA Offerings Terms); Endpunkte v1alpha",
+    "notebooks.audioOverviews.create/delete; Felder sourceIds, episodeFocus, languageCode",
+    "ein Audio Overview je Notebook; asynchron, einige Minuten",
+    "an Enterprise-Notebook mit Quellen gebunden; Preis nicht angegeben"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "technical_documentation",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Ausgeschlossen als Backend (Pre-GA, Enterprise-Lizenz, Cloud-Upload). Nur als Referenz für Parameter (Fokus, Sprache, Quellenauswahl)."
+  },
+  {
+   "source_id": "gcloud2026_enterprise_overview",
+   "study_family_id": "gcloud2026_enterprise_overview",
+   "citation": "Google Cloud. What is Gemini Notebook for business? - documentation (Gemini Notebook Enterprise renamed to Gemini Notebook for business, Release Note 2026-11-12). Abgerufen 2026-11-30.",
+   "doi_or_url": "https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/overview",
+   "source_type": "technical_documentation",
+   "kb_status": "new",
+   "domain": "practice_reference",
+   "r10_questions": [
+    10
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "offizielle Google-Cloud-Dokumentation + Release Notes",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://docs.cloud.google.com/gemini/enterprise/notebooklm-enterprise/docs/overview (über Fetch-Werkzeug gelesen und werkzeugseitig zusammengefasst)",
+    "sections_read": [
+     "gesamte Seite (Werkzeugzusammenfassung)"
+    ]
+   },
+   "documented_features": [
+    "Limits je Nutzer/Tag u. a.: 20 Audio Overviews, 20 Video Overviews, 20 Mind Maps, 100 Quizzes, 100 Flashcards, 500 Anfragen; 300 Quellen je Notebook",
+    "Daten im Google-Cloud-Projekt (US/EU multi-region); VPC-SC, CMEK, Datenresidenz; Audio Overview laut Release Note 2026-06-03 nicht MLP-konform",
+    "Namen: NotebookLM Enterprise -> Gemini Notebook Enterprise -> Gemini Notebook for business (2026-11-12); Endpunkte unverändert",
+    "Preis: nicht angegeben"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "technical_documentation",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Produktidentität ändert sich schnell (drei Namen in 2026) -> Benchmark-Protokoll muss Version/Datum festhalten."
+  },
+  {
+   "source_id": "apple2024macos_sla_voices",
+   "study_family_id": "tts-apple2024macos_sla_voices",
+   "citation": "Apple Inc. Software License Agreement for macOS Sequoia, Abschnitt 2F \"Voices; Live Captions\". https://www.apple.com/legal/sla/docs/macOSSequoia.pdf",
+   "doi_or_url": "https://www.apple.com/legal/sla/docs/macOSSequoia.pdf",
+   "source_type": "licence_text",
+   "kb_status": "new",
+   "domain": "tts_backend",
+   "r10_questions": [
+    11
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "offizielle Apple-Lizenz-PDF, Text lokal mit pypdf extrahiert (Abschnitt 2F wörtlich gelesen)",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://www.apple.com/legal/sla/docs/macOSSequoia.pdf"
+   },
+   "documented_features": [
+    "System Voices dürfen (1) beim Betrieb der Software und (2) für eigene Inhalte \"for your personal, non-commercial use\" genutzt werden",
+    "Ausgeschlossen: Nutzung, Vervielfältigung, Aufnahme, Veröffentlichung oder Weiterverteilung \"in a profit, non-profit, public sharing or commercial context\"",
+    "Lizenz für macOS Tahoe/neuere Version nicht gelesen (Annahme: gleichlautend, ungeprüft)",
+    "say-Optionen (-v Stimme, -r Wörter/min, -o Datei AIFF/CAF/M4A/WAVE, -f Eingabedatei) laut ss64.com (Sekundärdoku), nicht laut Apple-Manpage geprüft"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "licence_text",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "macos_say: zulässig für die private Lernnutzung der Eigentümerin; generierte Audiodateien dürfen nicht ins öffentliche Repo, nicht geteilt/veröffentlicht werden."
+  },
+  {
+   "source_id": "ohfvoice2026piper1gpl",
+   "study_family_id": "tts-ohfvoice2026piper1gpl",
+   "citation": "Open Home Foundation / OHF-Voice. piper1-gpl - fast and local neural text-to-speech engine (GitHub). Lizenz GPL-3.0; docs/LICENSING.md.",
+   "doi_or_url": "https://github.com/OHF-Voice/piper1-gpl",
+   "source_type": "repository_metadata",
+   "kb_status": "new",
+   "domain": "tts_backend",
+   "r10_questions": [
+    11
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "GitHub REST API (gh api repos/OHF-Voice/piper1-gpl: archived=false, license GPL-3.0, pushed 2026-11-28) + README + docs/LICENSING.md",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://github.com/OHF-Voice/piper1-gpl"
+   },
+   "documented_features": [
+    "Engine-Lizenz GPL-3.0-or-later; pip-Paket piper-tts; bettet espeak-ng zur Phonemisierung ein",
+    "Vorgänger rhasspy/piper: archived=true, MIT, letzter Push 2025-08-26 -> aktuelle Entwicklung unter GPL-3.0 (Lizenzwechsel MIT -> GPL)",
+    "LICENSING.md: Projekt gewährt keine eigene Lizenz an Stimmen; MODEL_CARD-Lizenz gilt nur für den eigenen Datensatz; Fine-Tuning-Kette muss bis \"Trained from scratch\" verfolgt werden",
+    "lessac-Basisstimme: Blizzard-2013-Korpus, Nutzung auf \"research and exploration of speech technologies\" beschränkt, kommerziell ausgeschlossen; viele Stimmen davon abgeleitet",
+    "neue Basisstimmen: nl_BE-rdh-medium (CC0) und en_US-hifi_tts_92-medium",
+    "macOS-arm64-Unterstützung und RAM-Bedarf: auf der Seite nicht angegeben (ungeprüft)"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "repository_metadata",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "piper ist zulässiges Offline-Backend (als externer Prozess aufgerufen, keine Einbettung von GPL-Code in Exam Mastery); Stimmenwahl nur mit geprüfter MODEL_CARD-Kette."
+  },
+  {
+   "source_id": "piper2026voice_thorsten",
+   "study_family_id": "tts-piper2026voice_thorsten",
+   "citation": "rhasspy/piper-voices: de_DE thorsten medium und high MODEL_CARD (Hugging Face).",
+   "doi_or_url": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE",
+   "source_type": "model_card",
+   "kb_status": "new",
+   "domain": "tts_backend",
+   "r10_questions": [
+    11
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Hugging-Face-Repository (Ordnerliste + MODEL_CARD-Dateien)",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE"
+   },
+   "documented_features": [
+    "deutsche Stimmen: eva_k, karlsson, kerstin, mls, pavoque, ramona, thorsten, thorsten_emotional (Qualitätsstufen nicht in Liste)",
+    "thorsten/medium: Datensatz Thorsten-Voice CC0; \"Finetuned from the rdh base model (medium quality; nl_BE, one Flemish speaker, CC0)\"; benötigt Piper >= 1.5",
+    "thorsten/high: Datensatz CC0, aber \"Finetuned from U.S. English lessac voice (high quality)\" -> erbt lessac-Einschränkung",
+    "übrige deutsche Stimmen: MODEL_CARDs nicht gelesen"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "model_card",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Standardstimme für Deutsch: de_DE-thorsten-medium (vollständige CC0-Kette, sofern Piper >= 1.5). thorsten-high und ungeprüfte Stimmen nicht als Standard."
+  },
+  {
+   "source_id": "hexgrad2025kokoro",
+   "study_family_id": "tts-hexgrad2025kokoro",
+   "citation": "hexgrad. Kokoro-82M (Hugging Face model card) und hexgrad/kokoro (GitHub README).",
+   "doi_or_url": "https://huggingface.co/hexgrad/Kokoro-82M",
+   "source_type": "repository_metadata",
+   "kb_status": "new",
+   "domain": "tts_backend",
+   "r10_questions": [
+    11
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "Hugging-Face-Modellkarte + GitHub-API (Apache-2.0) + README",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://huggingface.co/hexgrad/Kokoro-82M"
+   },
+   "documented_features": [
+    "Apache-2.0 (Gewichte und Code); 82 Mio. Parameter; v1.0: 54 Stimmen, 8 Sprachen",
+    "lang_codes laut README: amerikanisches/britisches Englisch, Spanisch, Französisch, Hindi, Italienisch, Japanisch, brasilianisches Portugiesisch, Mandarin - kein Deutsch",
+    "benötigt espeak-ng und torch (bzw. ONNX-Port kokoro-onnx, MIT); Hardwarebedarf nicht angegeben",
+    "Trainingsdaten: wenige hundert Stunden, u. a. synthetisches Audio geschlossener TTS-Anbieter"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "repository_metadata",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Nicht für deutsche Inhalte geeignet (kein Deutsch). Für englische Fachbegriffe ggf. später; kein Standard-Backend."
+  },
+  {
+   "source_id": "rany2026edgetts",
+   "study_family_id": "tts-rany2026edgetts",
+   "citation": "rany2/edge-tts (GitHub): Python-Bibliothek für Microsofts Online-TTS aus dem Edge-Browser.",
+   "doi_or_url": "https://github.com/rany2/edge-tts",
+   "source_type": "repository_metadata",
+   "kb_status": "new",
+   "domain": "tts_backend",
+   "r10_questions": [
+    11
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "GitHub REST API (license NOASSERTION, Beschreibung \"Microsoft Edge's online text-to-speech ... No Edge or API key needed\")",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://github.com/rany2/edge-tts"
+   },
+   "documented_features": [
+    "nutzt einen inoffiziellen Online-Endpunkt eines Browsers, keinen dokumentierten, vertraglich abgesicherten Dienst",
+    "Lizenz laut GitHub NOASSERTION",
+    "erfordert Netzwerk; Text verlässt das Gerät"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "repository_metadata",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Ausgeschlossen: inoffizielle, fragile Integration und Datenabfluss (Constitution \"no unofficial fragile integrations\")."
+  },
+  {
+   "source_id": "espeakng2026",
+   "study_family_id": "tts-espeakng2026",
+   "citation": "espeak-ng/espeak-ng (GitHub), GPL-3.0.",
+   "doi_or_url": "https://github.com/espeak-ng/espeak-ng",
+   "source_type": "repository_metadata",
+   "kb_status": "new",
+   "domain": "tts_backend",
+   "r10_questions": [
+    11
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "GitHub REST API (archived=false, GPL-3.0, pushed 2026-11-19)",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://github.com/espeak-ng/espeak-ng"
+   },
+   "documented_features": [
+    "formantbasierte Synthese, >100 Sprachen; Abhängigkeit von Piper und Kokoro"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "repository_metadata",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Nur als Phonemisierer/Notfall-Fallback; Klangqualität für längeres Hören nicht geprüft."
+  },
+  {
+   "source_id": "coqui2026tts",
+   "study_family_id": "tts-coqui2026tts",
+   "citation": "coqui-ai/TTS (MPL-2.0; letzter Push 2024-08-16) und gepflegter Fork idiap/coqui-ai-TTS (MPL-2.0; Push 2026-11-28).",
+   "doi_or_url": "https://github.com/idiap/coqui-ai-TTS",
+   "source_type": "repository_metadata",
+   "kb_status": "new",
+   "domain": "tts_backend",
+   "r10_questions": [
+    11
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "GitHub REST API für beide Repositories",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://github.com/idiap/coqui-ai-TTS"
+   },
+   "documented_features": [
+    "Code MPL-2.0; Original-Repo seit 2024 ohne Push; Fork aktiv",
+    "Lizenzen einzelner Modelle (z. B. XTTS) nicht geprüft"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "repository_metadata",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Nicht empfohlen ohne Modelllizenzprüfung; schwerer (PyTorch) für 8 GB RAM - RAM-Bedarf ungemessen."
+  },
+  {
+   "source_id": "kittenml2026kittentts",
+   "study_family_id": "tts-kittenml2026kittentts",
+   "citation": "KittenML/KittenTTS (GitHub), Apache-2.0.",
+   "doi_or_url": "https://github.com/KittenML/KittenTTS",
+   "source_type": "repository_metadata",
+   "kb_status": "new",
+   "domain": "tts_backend",
+   "r10_questions": [
+    11
+   ],
+   "identity_check": {
+    "date": "2026-11-30",
+    "method": "GitHub REST API (Apache-2.0, pushed 2026-11-19)",
+    "result": "official_source_checked"
+   },
+   "access": {
+    "date": "2026-11-30",
+    "level": "fulltext_partial",
+    "url": "https://github.com/KittenML/KittenTTS"
+   },
+   "documented_features": [
+    "CPU-orientiertes kleines TTS-Modell laut Beschreibung",
+    "Deutschunterstützung nicht geprüft"
+   ],
+   "inference": "descriptive",
+   "verdict": "not_empirical",
+   "evidence_class": "repository_metadata",
+   "evidence_status": "PRACTICE_REFERENCE",
+   "may_support_learning_effect": false,
+   "decision_impact": "Beobachten; nicht verwendbar ohne geprüfte Deutschunterstützung."
+  }
+ ],
+ "excluded": [
+  {
+   "item": "angebliche Stanford-Studie 2025 (340 Studierende, +22 % verzögerter Abruf durch NotebookLM-Podcasts)",
+   "found_at": "studyverso.com (Blog), über Websuche",
+   "reason": "keine Primärquelle auffindbar; vermutlich erfunden oder falsch zugeordnet -> nicht verwendet"
+  },
+  {
+   "item": "JMIR Research Protocols 2025;e78505: RCT-Protokoll KI-Podcast vs. Volltext bei Assistenzärzt*innen",
+   "found_at": "https://www.researchprotocols.org/2025/1/e78505",
+   "reason": "Seite lieferte beim Abruf keinen Inhalt; nur Suchergebnis-Snippet; Ergebnisse laut Snippet noch nicht publiziert -> Gap, nicht verwendet"
+  },
+  {
+   "item": "Rezvani (2025), SSRN 5599751: Do AI-generated podcasts improve student learning?",
+   "found_at": "Websuche",
+   "reason": "nicht gelesen; Working Paper -> Gap"
+  },
+  {
+   "item": "Walking Classroom (Journal of Physical Activity and Health, 2021; PubMed 34050033)",
+   "found_at": "Websuche",
+   "reason": "Grundschulkinder, programmnahe Evaluation; Population passt nicht; nicht gelesen"
+  },
+  {
+   "item": "Reinwein (2012) Journal of Psycholinguistic Research (Modalitätseffekt-Kritik)",
+   "found_at": "bekannte Arbeit",
+   "reason": "Identitätsprüfung wegen API-Rate-Limit nicht abgeschlossen -> nicht aufgenommen"
+  },
+  {
+   "item": "Lachner et al. (2020) \"Timing matters!\"; Davis et al. (2019) voice principle with non-native speakers; Schacter & Szpunar (2015)",
+   "found_at": "bekannte Arbeiten",
+   "reason": "Identitätsprüfung wegen API-Rate-Limit nicht abgeschlossen -> nicht aufgenommen"
+  },
+  {
+   "item": "Drittanbieter-Blogs zu NotebookLM (XDA, MakeUseOf, TCEA, UWM)",
+   "found_at": "Websuche",
+   "reason": "Q10 verlangt ausschließlich offizielle Google-Quellen"
+  }
+ ],
+ "search_log": [
+  {
+   "id": "S01",
+   "date": "2026-11-30",
+   "engine": "Websuche (extended)",
+   "query": "meta-analysis podcasts higher education learning outcomes",
+   "hits_screened": 9,
+   "included": [
+    "welker2025cap",
+    "hew2009podcast",
+    "do2025paige"
+   ],
+   "excluded_or_note": "keine Hochschul-Podcast-Meta-Analyse gefunden; Scoping Review Allied Health und europäischer Review nicht gelesen"
+  },
+  {
+   "id": "S02",
+   "date": "2026-11-30",
+   "engine": "Crossref /works?query.bibliographic (29 known-item-Abfragen) + OpenAlex + Semantic Scholar + Europe PMC",
+   "query": "known items zu Q2-Q9 (Liste in r10_evidence.json entries)",
+   "hits_screened": 58,
+   "included": [
+    "clintonlisell2022listening",
+    "clintonlisell2023readwhilelisten",
+    "singh2022audiobooks",
+    "daniel2010podcast",
+    "hew2009podcast",
+    "mckinney2009itunes",
+    "welker2025cap",
+    "varaosousa2013mindwandering",
+    "szpunar2013interpolated",
+    "jing2016interpolated",
+    "chan2018potentiation",
+    "ginns2005modality",
+    "wang2016modality",
+    "rey2019segmenting",
+    "leahy2011transient",
+    "wong2012transient",
+    "tabbers2004modality",
+    "mayer2014pilegard",
+    "horrey2006cellphone",
+    "alyahya2011walking",
+    "lachner2018oral",
+    "lachner2021writing",
+    "hoogerheide2016explaining",
+    "macleod2010production",
+    "fawcett2023production",
+    "mayer2003voice",
+    "craig2019tts",
+    "craig2017voice",
+    "chiou2020voice",
+    "liew2020enthusiasm",
+    "do2025paige",
+    "menon2025reflection"
+   ],
+   "excluded_or_note": "mehrere HTTP-429-Rate-Limits; Elsevier/Springer-Abstracts in OpenAlex/Semantic Scholar ausgeblendet -> access metadata"
+  },
+  {
+   "id": "S03",
+   "date": "2026-11-30",
+   "engine": "Websuche",
+   "query": "Singh Alexander meta-analysis audio reading comprehension 2022",
+   "hits_screened": 10,
+   "included": [
+    "singh2022audiobooks"
+   ],
+   "excluded_or_note": "Arbeit ist ein Review, keine Meta-Analyse; Clinton-Lisell ist die Meta-Analyse"
+  },
+  {
+   "id": "S04",
+   "date": "2026-11-30",
+   "engine": "Websuche (extended)",
+   "query": "NotebookLM Audio Overview generated podcast learning study experiment students; AI-generated podcast learning outcomes randomized",
+   "hits_screened": 20,
+   "included": [
+    "do2025paige",
+    "menon2025reflection"
+   ],
+   "excluded_or_note": "keine begutachtete Lernstudie speziell zu NotebookLM Audio Overviews; siehe excluded"
+  },
+  {
+   "id": "S05",
+   "date": "2026-11-30",
+   "engine": "Websuche mit allowed_domains (support.google.com, blog.google, workspaceupdates.googleblog.com, cloud.google.com, docs.cloud.google.com) + WebFetch",
+   "query": "NotebookLM Audio Overview formats; NotebookLM Enterprise podcast API",
+   "hits_screened": 20,
+   "included": [
+    "google2026help_audiooverview",
+    "google2026help_geminibook",
+    "google2025blog_students",
+    "gcloud2026_podcastapi",
+    "gcloud2026_audiooverviewapi",
+    "gcloud2026_enterprise_overview"
+   ],
+   "excluded_or_note": "Release Notes nur bis Zeichen 200000 von 216578 gelesen"
+  },
+  {
+   "id": "S06",
+   "date": "2026-11-30",
+   "engine": "GitHub REST API (gh api repos/<owner>/<repo>, contents) + Hugging Face + Apple-Lizenz-PDF",
+   "query": "rhasspy/piper; OHF-Voice/piper1-gpl; hexgrad/kokoro; thewh1teagle/kokoro-onnx; rany2/edge-tts; espeak-ng/espeak-ng; coqui-ai/TTS; idiap/coqui-ai-TTS; KittenML/KittenTTS; piper-voices de_DE; macOS Sequoia SLA",
+   "hits_screened": 12,
+   "included": [
+    "ohfvoice2026piper1gpl",
+    "piper2026voice_thorsten",
+    "hexgrad2025kokoro",
+    "apple2024macos_sla_voices",
+    "rany2026edgetts",
+    "espeakng2026",
+    "coqui2026tts",
+    "kittenml2026kittentts"
+   ],
+   "excluded_or_note": "keine Installation, keine Klangprobe, kein RAM-Messwert auf dem Zielgerät"
+  },
+  {
+   "id": "S07",
+   "date": "2026-11-30",
+   "engine": "Websuche + Europe PMC",
+   "query": "learning while walking / treadmill / commuting dual task comprehension",
+   "hits_screened": 12,
+   "included": [
+    "alyahya2011walking",
+    "horrey2006cellphone"
+   ],
+   "excluded_or_note": "keine Erwachsenen-Lernstudie zu Hören beim Gehen/Pendeln gefunden (Gap)"
+  },
+  {
+   "id": "S08",
+   "date": "2026-11-30",
+   "engine": "Websuche",
+   "query": "voice effect neural text-to-speech versus human voice learning outcomes 2023 2024",
+   "hits_screened": 10,
+   "included": [
+    "craig2019tts",
+    "liew2020enthusiasm"
+   ],
+   "excluded_or_note": "neuere (2023-2026) Studien mit neuronaler TTS nur als Snippets; nicht gelesen (Gap)"
+  }
+ ],
+ "independent_review": "pending"
+}
