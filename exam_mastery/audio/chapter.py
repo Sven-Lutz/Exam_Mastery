@@ -9,6 +9,7 @@ import json
 
 from .episodes import AudioError
 from .publish import publish
+from .tts import TTSUnavailable
 
 HOME_FROM_AUDIO = "../../../../../../index.html"   # Audio -> build -> <id> -> chapters -> <slug> -> courses -> home
 
@@ -35,6 +36,8 @@ def chapter_audio(slug, cid, home=None, *, formats=None, backend="none", voice=N
                          options=options, cache_dir=chdir / "audio-cache",
                          build_dir=build if (build / "Lehrbuch.pdf").is_file() else None,
                          home_href=HOME_FROM_AUDIO, log=log)
+    except TTSUnavailable:
+        raise
     except AudioError as exc:
         raise MasteryError(str(exc)) from exc
     report["url_path"] = f"courses/{slug}/chapters/{cid}/build/Audio/index.html"
