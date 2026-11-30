@@ -16,6 +16,8 @@ from datetime import datetime, timezone
 from html import escape
 from pathlib import Path
 
+from ..learning.experience import ARGUMENT_PHASES, SUBJECT_PROFILES
+
 CATALOGUE = "mastery-quality-v1"
 SCHEMA = "mastery-quality-report-v1"
 SEVERITIES = ("blocker", "major", "minor")
@@ -49,8 +51,9 @@ WORKED = re.compile(r"(?is)(beispiel|example|durchgerechnet|zahlenbeispiel|rechn
 DEFLIST_FRONT = re.compile(r"(?i)^\s*(was (ist|sind|bedeutet|bezeichnet|versteht man unter)\b|wie (lautet|ist) die "
                            r"definition|definieren sie|geben sie die definition|nennen sie (die|alle)|zählen sie|"
                            r"what (is|are)\b|define\b)")
-FIND_ERROR = re.compile(r"(?i)(fehler|falsch|irrtum|wo steckt|stimmt .{0,40}nicht|trugschluss|"
-                        r"prüfen sie .{0,60}(behauptung|argument|rechnung|beweis|lösung))")
+FIND_ERROR = re.compile(r"(?i)(fehler|falsch|irrtum|wo steckt|stimmt .{0,40}nicht|trugschluss|fehlschluss|"
+                        r"schwachstelle|begründungslücke|"
+                        r"prüfen sie .{0,60}(behauptung|argument|rechnung|beweis|lösung|empfehlung))")
 PRODUCE = re.compile(r"(?i)(beweis|zeigen sie|leiten sie|herleit|begründen sie|weisen sie nach|prove|show that|derive)")
 ALT_ROUTE = re.compile(r"(?i)(alternativ|andere[rnms]? (weg|ansatz|lösungsweg|begründung)|zweiter weg|gleichwertig|"
                        r"ebenso (gültig|richtig|zulässig)|auch (möglich|zulässig|akzeptiert|richtig)|oder über|"
@@ -62,6 +65,43 @@ PAGE_REF = re.compile(r"(?i)(?:\b(?:pdf-)?seiten?|\bs\.|\bfolien?|\bslides?|\bpa
 SHEET_REF = re.compile(r"(?i)\b(blatt|übung\w*|aufgabe|sheet|exercise|kapitel|chapter|abschnitt|section|§)\s*\d")
 PRIVATE_PATH = re.compile(r"(/Users/[^/\s\"'<>]+|/home/[^/\s\"'<>]+|[A-Za-z]:\\\\?Users\\\\?|file://)")
 CHAIN_NEEDS_PROOF = PROOF_OPS | {"calculate", "explain"}
+# Subject profile (docs/COURSE_TO_MASTERY_CONTRACT.md "Fachprofil"): which reasoning chain and which interaction a
+# competency needs follows from the unit's own declarations, never from a course name. 'formal' is the historical
+# behaviour (derivation/proof, Mastery-Motion scene); 'case_based' asks for argument chains and case interactions.
+PROFILES = SUBJECT_PROFILES
+FORMAL_MODES = {"formal_reasoning", "computational", "spatial"}
+CASE_MODES = {"economic", "legal_reasoning", "clinical_reasoning", "interpretative", "practical"}
+ARGUE_OPS = {"argue", "evaluate", "compare", "design", "classify", "diagnose", "interpret", "subsume"}
+CASE_INTERACTIONS = {"case_reasoning", "scenario_decision", "explorable_model", "simulation"}
+PHASE_DE = {"claim": "These", "criteria": "Kriterien/Bezugsrahmen", "application": "Anwendung auf den Fall",
+            "conclusion": "Schluss/Empfehlung", "limits": "Grenzen/Gegenposition"}
+CASE_CHAIN_DE = {**CHAIN_DE, 4: "Argumentationskette", 5: "durchgearbeiteter Fall"}
+# A claim that states a formula: inline/display TeX, a [[math:...]] reference or an equation between two terms.
+FORMULA = re.compile(r"\$|\\\(|\\\[|\[\[math:|[\w)\]]\s*=\s*[\w(\\-]")
+CASE_WORKED = re.compile(r"(?i)\b(fallbeispiel|fallstudie|praxisbeispiel|beispielfall|durchgearbeitete[rn]? fall)\b")
+CASE_TASK_STAGES = {"independent", "transfer", "exam"}
+CASE_MIN_WORDS, CASE_ANSWER_WORDS = 30, 40
+TASK_ASK = re.compile(r"(?i)(\b\w+n sie\b|\?)")
+RECOMMEND = re.compile(r"(?i)\b(empfehl\w*|empfiehlt|sollten?|recommend\w*|entscheide[nt]? sich für|"
+                       r"rat(?:e|en) (?:ich|wir))\b")
+ASSUMES = re.compile(r"(?i)\b(annahme\w*|angenommen|vorausgesetzt|voraussetzung\w*|sofern|unter der bedingung|"
+                     r"grenze\w*|einschränk\w*|gegenposition|gegenargument\w*|risik\w*|unsicher\w*|assum\w*|"
+                     r"limitation\w*)")
+ABSTRACT_REF = re.compile(r"(?i)\babstract\b")   # literature read only as abstract: the abstract is the locator
+
+
+def subject_profile(unit):
+    """(profile, basis): an explicit unit field 'subject_profile' wins; otherwise 'case_based' when the declared
+    knowledge modes are case modes only (economic, legal, clinical, interpretative, practical) and no formal mode
+    (formal_reasoning, computational, spatial); otherwise 'formal' (historical default, unchanged gates)."""
+    explicit = unit.get("subject_profile")
+    if explicit in PROFILES:
+        return explicit, "explicit"
+    modes = unit.get("knowledge_modes")
+    modes = {m for m in modes if isinstance(m, str)} if isinstance(modes, list) else set()
+    if modes & CASE_MODES and not modes & FORMAL_MODES:
+        return "case_based", "knowledge_modes"
+    return "formal", "default"
 
 
 def _g(gid, product, section, severity, rule, fix):
@@ -73,10 +113,15 @@ GATES = (
        "Jede Kompetenz hat in der Einheit Bausteine für die Lernkettenschritte 1-6: (1) Warum: Abschnitt, dessen Titel oder "
        "Einstieg nach Problem/Zweck fragt (heuristisch); (2) Bild: Grafik oder Mastery-Motion-Szene der Kompetenz; "
        "(3) präzise Form: Definition, Kernaussage, Formel oder Satz mit Ergebnis; (4) Herleitung: derivation-Block oder "
-       "Musterbeispiel mit begründeten Schritten (für prove/derive/calculate/explain); (5) durchgerechnetes Beispiel; "
+       "Musterbeispiel mit begründeten Schritten (Profil formal: für prove/derive/calculate/explain; Profil fallbasiert: "
+       "für prove/derive und für calculate mit Formelaussage) bzw. Argumentationskette (Profil fallbasiert, für "
+       "argue/evaluate/compare/design/classify/diagnose/interpret/subsume: derivation mit kind 'argument' und den "
+       "Phasen These, Kriterien/Bezugsrahmen, Anwendung auf den Fall, Schluss/Empfehlung, Grenzen/Gegenposition – "
+       "letztere auch als limit-Kasten); (5) durchgerechnetes Beispiel bzw. durchgearbeiteter Fall; "
        "(6) Fehlvorstellung: misconception, pitfall-Kasten, Kontrastaufgabe oder Denkfehler-Karte.",
-       "Fehlenden Baustein in unit.json ergänzen (teaching.blocks, graphics, derivation, assessments mit stage "
-       "'worked_example', misconceptions) und der Kompetenz über competency_ids zuordnen."),
+       "Fehlenden Baustein in unit.json ergänzen (teaching.blocks, graphics, derivation – bei Argumenten mit kind "
+       "'argument' und phase je Schritt –, assessments mit stage 'worked_example', misconceptions) und der Kompetenz "
+       "über competency_ids zuordnen."),
     _g("TB-PROOF", "textbook", "§5.1", "major",
        "Jede Aussage (claim) ist belegt: durch einen Herleitungsschritt, der sie nennt, durch eine Quelle mit Seiten-/"
        "Folien-/Abschnittsangabe oder durch eine als eigene Herleitung markierte Quelle.",
@@ -93,6 +138,12 @@ GATES = (
        "Eine quellengebundene Einheit mit Kursquellen macht Abweichungen von den Kursunterlagen kenntlich (Hinweis "
        "'weicht ab'/'Folienform' im Text) oder erklärt in authoring.json ausdrücklich 'divergences': [].",
        "Abweichung im Text benennen oder in authoring.json 'divergences' (Liste, ggf. leer) eintragen."),
+    _g("TB-FRAMEWORK", "textbook", "§5.1", "major",
+       "Jeder Schritt einer Argumentationskette, der Kriterien oder einen Bezugsrahmen anwendet (phase 'criteria'), "
+       "verweist über claim_ids auf eine Aussage mit Fremdquelle (Kursquelle oder Literatur, nicht nur eigene "
+       "Herleitung): ein Modell oder Framework wird mit seiner Quelle angewandt.",
+       "claim_ids des Kriterienschritts auf eine Aussage setzen, deren source_refs die Quelle des Bezugsrahmens "
+       "nennen (mit Seite/Abschnitt bzw. 'Abstract')."),
     _g("WB-STAGES", "workbook", "§5.2", "major",
        "Das Arbeitsbuch hat alle fünf Stufen: Beispiel, geführt, selbstständig, Transfer, Klausurniveau (assessments.stage).",
        "Für jede fehlende Stufe mindestens eine Aufgabe mit passender 'stage' ergänzen."),
@@ -116,11 +167,23 @@ GATES = (
        "Keyframe ergänzen."),
     _g("WB-FIND-ERROR", "workbook", "§5.2", "major",
        "Mindestens zwei Fehler-finden-Aufgaben (role 'contrast' oder Auftrag, einen Fehler zu finden).",
-       "Aufgaben ergänzen, in denen eine fehlerhafte Rechnung/ein fehlerhafter Beweis geprüft und korrigiert wird."),
+       "Aufgaben ergänzen, in denen eine fehlerhafte Rechnung, ein fehlerhafter Beweis oder eine fehlerhafte "
+       "Argumentation (z. B. eine Empfehlung mit Fehlschluss) geprüft und korrigiert wird."),
     _g("WB-PROOF-PRODUCTION", "workbook", "§5.2, CD-11", "major",
        "Jede Beweis-/Herleitungskompetenz (prove, derive) hat eine Aufgabe, die die Herleitung selbst verlangt (Beweisen, "
        "Zeigen, Herleiten), nicht nur Wiedererkennen; nicht nur als Musterbeispiel.",
        "Eine selbstständige Beweis- oder Herleitungsaufgabe mit Rubrik für diese Kompetenz ergänzen."),
+    _g("WB-CASE", "workbook", "§5.2", "major",
+       f"Profil fallbasiert: Jede Fallaufgabe (Stufe selbstständig, Transfer oder Klausurniveau zu einer argumentierenden "
+       f"Kompetenz) hat eine konkrete Situation (Aufgabentext mit mindestens {CASE_MIN_WORDS} Wörtern), einen "
+       f"Auftrag ('… Sie' oder Frage), eine Musterantwort (mindestens {CASE_ANSWER_WORDS} Wörter) und eine Rubrik "
+       "mit mindestens zwei Kriterien (heuristisch).",
+       "Sachverhalt mit Akteuren, Zahlen und Rahmenbedingungen ausschreiben, den Auftrag als eigenen Satz stellen, "
+       "die Musterantwort vollständig ausformulieren und die Rubrik in Kriterien aufteilen."),
+    _g("WB-ASSUMPTIONS", "workbook", "§5.2", "minor",
+       "Profil fallbasiert: Eine Musterlösung, die etwas empfiehlt oder entscheidet, nennt ihre Annahmen bzw. Grenzen "
+       "(heuristisch: 'Annahme', 'sofern', 'Grenze', 'Risiko', 'Gegenargument' …).",
+       "In der Musterlösung oder Rubrik festhalten, unter welchen Annahmen die Empfehlung gilt und wo sie endet."),
     _g("AN-LINT", "anki", "§5.4", "blocker",
        "Jede Karte besteht card_lint (eine Frage, kurze Antwort, semantischer Schlüssel, bekannte Kartenart).",
        "Karte nach der Meldung kürzen bzw. teilen."),
@@ -140,8 +203,12 @@ GATES = (
        "Kartenschlüssel. Entfallene Karten werden als leichter Befund gemeldet (in Anki von Hand zurückziehen).",
        "Bisherige unit_id und Kartenschlüssel beibehalten; Kartentexte dürfen sich ändern, Schlüssel nicht."),
     _g("IA-SCENE", "interactive", "§5.3", "major",
-       "Mindestens eine Mastery-Motion-Szene pro Kapitel (Interaktion mit Motion-Modell, z. B. plane_linear_map).",
-       "Eine Interaktion mit einem Modell anlegen, das eine Mastery-Motion-Szene hat."),
+       "Profil formal: mindestens eine Mastery-Motion-Szene pro Kapitel (Interaktion mit Motion-Modell, z. B. "
+       "plane_linear_map). Profil fallbasiert: eine Motion-Szene nur, wo ein mathematisches Modell sie hat; sonst "
+       "mindestens eine substanzielle Interaktion vom Typ case_reasoning, scenario_decision, explorable_model oder "
+       "simulation (Vorhersage/Entscheidung und Rückmeldungsregel mit je mindestens 5 Wörtern, eigene Aufgabe danach).",
+       "Eine Interaktion mit einem Modell anlegen, das eine Mastery-Motion-Szene hat, bzw. (fallbasiert) eine Fall- "
+       "oder Entscheidungsinteraktion mit Vorhersage, Rückmeldungsregel und Transferauftrag."),
     _g("IA-MOTION-RULES", "interactive", "§4.1 V1-V6, §5.3", "major",
        "Jede Szene: V1 Aussage (claim); V2 mindestens ein Übergang, der einen Parameter kontinuierlich verändert; V3 "
        "Gleichungsterme an Objekte gebunden; V4 mindestens ein Vorhersage-Haltepunkt; V5 mindestens zwei Schritte, "
@@ -240,6 +307,8 @@ class _Ctx:
         self.authoring = authoring if authoring is not None else (
             _read_json(self.chapter_dir / "authoring.json") if self.chapter_dir else None)
         self.record = _read_json(self.chapter_dir / "build-record.json") if self.chapter_dir else None
+        self.profile, self.profile_basis = subject_profile(u)
+        self.ops = {c.get("id"): c.get("operation") for c in self.competencies}
         self._scenes = None
 
     def add(self, gid, location, message, severity=None):
@@ -307,24 +376,73 @@ def gate_chain(ctx):
             have.add(2)
         if any(_has_formal(t, ctx.math) for t in secs):
             have.add(3)
-        if any(isinstance(t.get("derivation"), dict) for t in secs) or any(
-                a.get("stage") == "worked_example" and a.get("solution_steps") for a in tasks):
+        step4 = _step4_kind(ctx, comp, secs, tasks)
+        gaps = []
+        if step4 == "argument":
+            gaps = _argument_gaps(secs)
+            if not gaps:
+                have.add(4)
+        elif any(isinstance(t.get("derivation"), dict) and t["derivation"].get("kind") != "argument" for t in secs) \
+                or any(a.get("stage") == "worked_example" and a.get("solution_steps") for a in tasks):
             have.add(4)
         if any(a.get("stage") == "worked_example" for a in tasks) or any(
-                WORKED.search(_section_text(t)) for t in secs):
+                WORKED.search(_section_text(t)) or (ctx.profile == "case_based" and CASE_WORKED.search(_section_text(t)))
+                for t in secs):
             have.add(5)
         if any(cid in _cids(m) for m in ctx.misconceptions) or any(
                 isinstance(b, dict) and b.get("kind") == "pitfall" for t in secs for b in t.get("blocks") or []) or any(
                 a.get("role") == "contrast" for a in tasks) or any(
                 c.get("kind") == "misconception" and cid in _cids(c) for c in ctx.cards):
             have.add(6)
-        need = {1, 2, 3, 5, 6} | ({4} if comp.get("operation") in CHAIN_NEEDS_PROOF else set())
+        need = {1, 2, 3, 5, 6} | ({4} if step4 else set())
         missing = sorted(need - have)
+        labels = dict(CASE_CHAIN_DE if ctx.profile == "case_based" else CHAIN_DE)
+        labels[4] = (f"Argumentationskette (Phasen: {', '.join(PHASE_DE[p] for p in gaps)})" if step4 == "argument"
+                     else CHAIN_DE[4])
         if not secs:
             ctx.add("TB-CHAIN", f"Kompetenz {cid}", "Kein Lehrbuchabschnitt ist dieser Kompetenz zugeordnet.")
         elif missing:
-            ctx.add("TB-CHAIN", f"Kompetenz {cid}",
-                    "Lernkette unvollständig, es fehlt: " + ", ".join(f"({n}) {CHAIN_DE[n]}" for n in missing) + ".")
+            parts = [f"({n}) {labels[n]}" for n in missing]
+            ctx.add("TB-CHAIN", f"Kompetenz {cid}", "Lernkette unvollständig, es fehlt: " + ", ".join(parts) + ".")
+
+
+def _formula_claim(ctx, secs, tasks):
+    """True when a claim bound to the competency (via its sections and tasks) states a formula."""
+    ids = {c for item in [*secs, *tasks] for c in item.get("claim_ids") or [] if isinstance(c, str)}
+    return any(c.get("id") in ids and FORMULA.search(str(c.get("text") or "")) for c in ctx.claims) or any(
+        re.search(r"\\\[|\$\$|\[\[math:", _section_text(t)) for t in secs)
+
+
+def _step4_kind(ctx, comp, secs, tasks):
+    """Which reasoning chain step (4) the competency needs: 'proof', 'argument' or None (see subject_profile)."""
+    op = comp.get("operation")
+    if ctx.profile != "case_based":
+        return "proof" if op in CHAIN_NEEDS_PROOF else None
+    if op in PROOF_OPS or (op == "calculate" and _formula_claim(ctx, secs, tasks)):
+        return "proof"
+    return "argument" if op in ARGUE_OPS else None
+
+
+def _argument_phases(t):
+    d = t.get("derivation")
+    if not isinstance(d, dict) or d.get("kind") != "argument":
+        return None
+    phases = {st.get("phase") for st in d.get("steps") or [] if isinstance(st, dict)}
+    if any(isinstance(b, dict) and b.get("type") == "box" and b.get("kind") == "limit" for b in t.get("blocks") or []):
+        phases.add("limits")
+    return phases
+
+
+def _argument_gaps(secs):
+    """Missing phases of the most complete argument chain among the sections (all phases if none is declared)."""
+    best = list(ARGUMENT_PHASES)
+    for t in secs:
+        phases = _argument_phases(t)
+        if phases is not None:
+            gaps = [p for p in ARGUMENT_PHASES if p not in phases]
+            if len(gaps) < len(best):
+                best = gaps
+    return best
 
 
 QUOTED = re.compile(r"„[^“”\"]*[“”\"]|“[^”]*”|\"[^\"]*\"|«[^»]*»")   # titles such as „Folien 15“ name a deck, not a page
@@ -362,7 +480,9 @@ def gate_proof(ctx):
         refs = [ctx.sources.get(r) for r in c.get("source_refs") or []]
         refs = [s for s in refs if s]
         own = any(s.get("kind") in OWN_KINDS for s in refs)
-        located = any(_has_locator(s.get("locator")) for s in refs)
+        located = any(_has_locator(s.get("locator")) or (s.get("kind") not in COURSE_KINDS
+                                                         and ABSTRACT_REF.search(_unquoted(s.get("locator"))))
+                      for s in refs)
         if c.get("id") in in_proof or own or located:
             continue
         ctx.add("TB-PROOF", f"Aussage {c.get('id')}",
@@ -429,6 +549,28 @@ def gate_divergence(ctx):
     if not (declared or marked):
         ctx.add("TB-DIVERGENCE", "Einheit",
                 "Weder ein Abweichungshinweis im Text noch eine ausdrückliche Erklärung 'divergences' in authoring.json.")
+
+
+def gate_framework(ctx):
+    chains = [t for t in ctx.teaching if _argument_phases(t) is not None]
+    if not chains:
+        ctx.skip("TB-FRAMEWORK", "keine Argumentationskette (derivation mit kind 'argument')")
+        return
+    if ctx.unit.get("source_mode") == "synthetic":
+        ctx.skip("TB-FRAMEWORK", "synthetische Einheit ohne Fremdquellen")
+        return
+    claims = {c.get("id"): c for c in ctx.claims}
+
+    def external(claim_id):
+        refs = [ctx.sources.get(r) for r in (claims.get(claim_id) or {}).get("source_refs") or []]
+        return any(s and s.get("kind") not in OWN_KINDS and s.get("kind") != "synthetic" for s in refs)
+
+    for t in chains:
+        for k, st in enumerate(t["derivation"].get("steps") or []):
+            if isinstance(st, dict) and st.get("phase") == "criteria" and not any(
+                    external(c) for c in st.get("claim_ids") or []):
+                ctx.add("TB-FRAMEWORK", f"Abschnitt {t.get('id')}, Schritt {k + 1}",
+                        "Kriterien/Bezugsrahmen ohne Aussage mit Fremdquelle (Kurs oder Literatur).")
 
 
 # ------------------------------------------------------------------ workbook
@@ -522,6 +664,43 @@ def gate_proof_production(ctx):
                     "Keine Aufgabe verlangt die Herleitung/den Beweis selbst (nur Wiedererkennen oder Musterbeispiel).")
 
 
+def _case_tasks(ctx):
+    return [a for a in ctx.tasks if a.get("stage") in CASE_TASK_STAGES and a.get("role") != "contrast"
+            and any(ctx.ops.get(c) in ARGUE_OPS for c in _cids(a))]
+
+
+def gate_case_tasks(ctx):
+    if ctx.profile != "case_based":
+        ctx.skip("WB-CASE", "nur Profil fallbasiert")
+        return
+    for a in _case_tasks(ctx):
+        prompt = str(a.get("prompt") or "")
+        miss = []
+        if _words(prompt) < CASE_MIN_WORDS:
+            miss.append(f"keine konkrete Situation (Aufgabentext unter {CASE_MIN_WORDS} Wörtern)")
+        if not TASK_ASK.search(prompt):
+            miss.append("kein Auftrag ('… Sie' oder Frage)")
+        if _words(" ".join(_strings([a.get("solution"), a.get("solution_steps")]))) < CASE_ANSWER_WORDS:
+            miss.append(f"Musterantwort unter {CASE_ANSWER_WORDS} Wörtern")
+        if len([r for r in a.get("rubric") or [] if isinstance(r, dict) and str(r.get("criterion") or "").strip()]) < 2:
+            miss.append("Rubrik mit weniger als zwei Kriterien")
+        if miss:
+            ctx.add("WB-CASE", f"Aufgabe {a.get('id')}", "Fallaufgabe unvollständig: " + "; ".join(miss) + ".")
+
+
+def gate_assumptions(ctx):
+    if ctx.profile != "case_based":
+        ctx.skip("WB-ASSUMPTIONS", "nur Profil fallbasiert")
+        return
+    for a in ctx.tasks:
+        if a.get("role") == "contrast":
+            continue
+        answer = " ".join(_strings([a.get("solution"), a.get("solution_steps")]))
+        if RECOMMEND.search(answer) and not ASSUMES.search(answer + " " + " ".join(_strings(a.get("rubric")))):
+            ctx.add("WB-ASSUMPTIONS", f"Aufgabe {a.get('id')}",
+                    "Die Musterlösung empfiehlt bzw. entscheidet, nennt aber weder Annahmen noch Grenzen.")
+
+
 # ------------------------------------------------------------------ anki
 
 def gate_card_lint(ctx):
@@ -610,6 +789,16 @@ def gate_scenes(ctx):
     for i, s, err in ctx.scenes():
         if err:
             ctx.add("IA-SCENE", f"Interaktion {i.get('id')}", "Mastery-Motion-Szene lässt sich nicht bauen: " + err)
+    if not found and ctx.profile == "case_based":
+        # A Motion scene is required only where a mathematical model has one; a case unit needs a substantive case,
+        # decision or model interaction instead.
+        if not any(i.get("type") in CASE_INTERACTIONS and _cids(i) and _words(i.get("prediction_prompt")) >= 5
+                   and _words(i.get("feedback_rule")) >= 5 and str(i.get("transfer_prompt") or "").strip()
+                   for i in ctx.interactions):
+            ctx.add("IA-SCENE", "Interaktiv", "Keine substanzielle Fall- oder Entscheidungsinteraktion (case_reasoning, "
+                                              "scenario_decision, explorable_model, simulation mit Vorhersage, "
+                                              "Rückmeldungsregel und Transferauftrag).")
+        return
     if not found:
         ctx.add("IA-SCENE", "Interaktiv", "Keine Mastery-Motion-Szene: keine Interaktion hat ein Motion-Modell "
                                           f"(Modelle: {', '.join(sorted({str(i.get('model_ref')) for i in ctx.interactions})) or '—'}).")
@@ -909,8 +1098,9 @@ def gate_private_paths(ctx):
                 ctx.add("INT-PRIVATE-PATHS", name, f"Lokaler Pfad („{m.group(0)[:12]}…“).")
 
 
-CHECKS = (gate_chain, gate_proof, gate_figures, gate_locators, gate_divergence, gate_stages, gate_worked_numbers, gate_solutions,
-          gate_alt_routes, gate_figure_data, gate_find_error, gate_proof_production, gate_card_lint, gate_deflist, gate_context,
+CHECKS = (gate_chain, gate_proof, gate_figures, gate_locators, gate_divergence, gate_framework, gate_stages,
+          gate_worked_numbers, gate_solutions, gate_alt_routes, gate_figure_data, gate_find_error, gate_proof_production,
+          gate_case_tasks, gate_assumptions, gate_card_lint, gate_deflist, gate_context,
           gate_visual, gate_identity, gate_scenes, gate_persist, gate_pages, gate_review, gate_learning_eval,
           gate_tutor_keys, gate_private_paths)
 
@@ -938,6 +1128,7 @@ def check(unit, build_dir=None, chapter_dir=None, authoring=None):
     status = ("BLOCKERS" if counts["blocker"] else "MAJOR_FINDINGS" if counts["major"] else
               "MINOR_FINDINGS" if counts["minor"] else "NO_MACHINE_FINDINGS")
     return {"schema": SCHEMA, "catalogue": CATALOGUE, "unit_id": unit.get("unit_id"), "title": unit.get("title"),
+            "subject_profile": {"profile": ctx.profile, "basis": ctx.profile_basis},
             "worked_coverage": ctx.worked_coverage, "checked_at": _now(), "status": status, "counts": counts, "gates": gates, "findings": findings,
             "human_review": "HUMAN_REVIEW_PENDING", "learning_evaluation": "NOT_RUN", "model_calls": 0,
             "scope": "Maschinell entscheidbare Kriterien aus Lernstandard §5.1-§5.4 und V1-V10. Kein Gate gibt ein "
@@ -970,10 +1161,22 @@ def _coverage_lines(report):
                f"{counts['UNVERIFIED']} ungeprüfte Lösungsstellen (fachlich prüfen)")
 
 
+PROFILE_DE = {"formal": "formal (Herleitung/Beweis)", "case_based": "fallbasiert (Argumentation/Fall)"}
+BASIS_DE = {"explicit": "ausdrücklich in unit.json", "knowledge_modes": "aus knowledge_modes", "default": "Standard"}
+
+
+def _profile_note(report):
+    p = report.get("subject_profile") or {}
+    if p.get("profile") not in PROFILE_DE:
+        return ""
+    return f" · Fachprofil {PROFILE_DE[p['profile']]} ({BASIS_DE.get(p.get('basis'), p.get('basis'))})"
+
+
 def to_markdown(report):
     c = report["counts"]
     lines = [f"# Qualitätsbericht: {report['title']}", "",
-             f"Katalog `{report['catalogue']}` · geprüft {report['checked_at']} · Einheit `{report['unit_id']}`", "",
+             f"Katalog `{report['catalogue']}` · geprüft {report['checked_at']} · Einheit `{report['unit_id']}`"
+             f"{_profile_note(report)}", "",
              f"**{STATUS_DE[report['status']]}** – {c['blocker']} Blocker, {c['major']} schwer, {c['minor']} leicht.", "",
              "Maschinelle Prüfung. Sie ersetzt nicht die Abnahme durch den Owner (HUMAN_REVIEW_PENDING); "
              "Lernwirkung nicht gemessen (NOT_RUN).", "", "## Befunde", ""]
@@ -1020,7 +1223,7 @@ def to_html(report):
             f'<title>Qualitätsbericht – {escape(str(report["title"]))}</title><style>{CSS}</style></head><body><main>'
             f'<p class="meta">Mastery · Qualitätsbericht · Katalog {escape(report["catalogue"])}</p>'
             f'<h1>{escape(str(report["title"]))}</h1><p class="meta">Einheit <code>{escape(str(report["unit_id"]))}</code> · '
-            f'geprüft {escape(report["checked_at"])}</p>'
+            f'geprüft {escape(report["checked_at"])}{escape(_profile_note(report))}</p>'
             f'<p class="status" data-status="{report["status"]}" id="quality-status"><strong>{STATUS_DE[report["status"]]}</strong>'
             f' – <span data-count="blocker">{c["blocker"]}</span> Blocker, <span data-count="major">{c["major"]}</span> '
             f'schwer, <span data-count="minor">{c["minor"]}</span> leicht.</p>'

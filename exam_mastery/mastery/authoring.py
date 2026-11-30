@@ -302,11 +302,99 @@ def _check_draft_dir(chdir, unit_id, validate, Q):
 
 # ------------------------------------------------------------------ prompt
 
+def _formal_lines(py):
+    """Learning chain and checks for formal/derivation subjects (the historical prompt text, unchanged)."""
+    return [
+        "Jede zentrale Kompetenz bekommt die vollständige Lernkette: Problem/Motivation → Intuition → präzise Definition → "
+        "Herleitung/Beweis (jeder Schritt begründet, Annahmen benannt) → durchgerechnetes Beispiel → Gegenbeispiel/typischer "
+        "Fehler → geführte Übung → selbstständige Übung → Transfer → Wiederholung → verzögerte Prüfung.",
+        "Arbeitsbuch: gestuft mit vollständigen Lösungen und Bewertungsraster. Anki: atomare Abrufkarten zu Prinzipien, "
+        "Bedingungen, Zusammenhängen, mit Kontext und Formel, keine Definitionslisten. Interaktiv: eine Steuergröße verändert "
+        "Gleichung und Bild gemeinsam, Vorhersage vor dem Aufdecken. Hilfen, Lösungseinsicht und unabhängige Nachweise "
+        "bleiben getrennt.",
+        "Jede fachliche Aussage trägt einen Quellenverweis (Datei und Seite/Folie aus dem Paket) oder ist als eigene "
+        "Herleitung gekennzeichnet. Literatur nur, wenn sie wirklich existiert und du sie belegen kannst; sonst weglassen.",
+        f"Prüfe jede Zahl, Rechnung, Herleitung und Lösung rechnerisch mit {py} (sympy/numpy) und halte das im "
+        "Prüfprotokoll fest. Was sich nicht maschinell prüfen lässt, steht als offener Punkt für die menschliche Prüfung.",
+    ]
+
+
+def _case_lines(py):
+    """Learning chain for case-based subjects (business, management; law until it has its own profile). The gates
+    derive their requirements from the same declarations (quality.subject_profile)."""
+    return [
+        "## Fachprofil: fallbasiert",
+        "Setze in unit.json \"subject_profile\": \"case_based\" und knowledge_modes passend zum Material (z. B. economic, "
+        "conceptual, practical; formal_reasoning/computational nur, wenn das Kapitel wirklich formal arbeitet).",
+        "Jede zentrale Kompetenz bekommt die vollständige Lernkette: Problem/Entscheidungssituation → Intuition an einem "
+        "konkreten Fall → präzise Begriffe und Bezugsrahmen → Argumentationskette → durchgearbeiteter Fall → typischer "
+        "Fehlschluss → geführte Übung → selbstständige Fallaufgabe → Transfer auf einen neuen Fall → Wiederholung → "
+        "verzögerte Prüfung.",
+        "- Argumentationskette (für argue, evaluate, compare, design, classify, diagnose, interpret, subsume): als "
+        "teaching.derivation mit \"kind\": \"argument\"; jeder Schritt trägt \"phase\": claim (These) → criteria "
+        "(Kriterien bzw. Framework, mit Quelle) → application (Anwendung auf den konkreten Fall) → conclusion "
+        "(Schluss/Empfehlung) → limits (Grenzen, Annahmen, Gegenposition; alternativ ein Kasten kind \"limit\"). "
+        "Herleitung/Beweis nur für prove/derive und für calculate mit Formel.",
+        "- Frameworks und Modelle (z. B. ein Geschäftsmodell-Raster, eine Entscheidungslogik, eine Bewertungsmethode) "
+        "werden mit ihrer Quelle angewandt: der criteria-Schritt verweist über claim_ids auf eine Aussage mit Kurs- oder "
+        "Literaturquelle. Kein Framework ohne Quelle, keine erfundenen Autoren oder Seiten.",
+        "- Fallanalyse: Fallaufgaben (selbstständig, Transfer, Klausurniveau) beschreiben eine konkrete Situation "
+        "(Akteure, Zahlen, Rahmenbedingungen; mindestens 30 Wörter), stellen einen klaren Auftrag, enthalten eine "
+        "vollständige Musterantwort und eine Rubrik mit mindestens zwei Kriterien; alternative Begründungswege, die volle "
+        "Punkte bekommen, stehen in der Rubrik.",
+        "- Empfehlungen nennen ihre Annahmen und Grenzen. Fehler-finden-Aufgaben prüfen eine fehlerhafte Argumentation "
+        "oder eine fehlerhafte Rechnung.",
+        "- Unit Economics, Finanzierung, Kennzahlen: jede Rechnung in Musterlösungen als eigene Zeile `a op b = c` "
+        "(z. B. `120 * 0,25 = 30`), damit die numerische Lösungsprüfung sie nachrechnet (docs/COURSE_TO_MASTERY_CONTRACT.md, "
+        "„Numerische Aussagen“); Endergebnisse zusätzlich als machine_check vom Typ numeric. Bewusst falsche Zahlen "
+        "gehören in typical_errors.",
+        "- Juristische Subsumtion (Obersatz → Definition → Subsumtion → Ergebnis) hat noch kein eigenes Profil: bis dahin "
+        "als Argumentationskette mit claim = Obersatz, criteria = Norm und Definition (Normquelle), application = "
+        "Subsumtion, conclusion = Ergebnis, limits = Gegenansicht/Streitstand.",
+        "Arbeitsbuch: gestuft mit vollständigen Lösungen und Bewertungsraster. Anki: atomare Abrufkarten zu Kriterien, "
+        "Bedingungen, Zusammenhängen und Abwägungen, mit Kontext, keine Definitionslisten. Interaktiv: mindestens eine "
+        "Fall- oder Entscheidungsinteraktion (case_reasoning, scenario_decision, explorable_model oder simulation) mit "
+        "Vorhersage bzw. Entscheidung vor dem Aufdecken, Rückmeldungsregel und Transferauftrag; eine Mastery-Motion-Szene "
+        "nur, wo ein mathematisches Modell sie hat. Hilfen, Lösungseinsicht und unabhängige Nachweise bleiben getrennt.",
+        "Jede fachliche Aussage trägt einen Quellenverweis (Datei und Seite/Folie aus dem Paket) oder ist als eigene "
+        "Herleitung gekennzeichnet. Literatur nur, wenn sie wirklich existiert und du sie belegen kannst; sonst weglassen.",
+        f"Prüfe jede Zahl und Rechnung mit {py} und halte das im Prüfprotokoll fest. Argumentative Aussagen lassen sich "
+        "nicht maschinell prüfen: sie stehen als offene Punkte für die menschliche Prüfung.",
+    ]
+
+
+def _register_lines(subject, register):
+    """Permitted subject literature from the verified register, each source with its access level and permitted use."""
+    if not subject:
+        return []
+    if not register:
+        return ["", f"## Fachliteratur ({subject})", "Kein geprüftes Quellenregister für dieses Fach: zusätzliche "
+                "Literatur nur, wenn sie wirklich existiert und du sie belegen kannst."]
+    out = ["", f"## Zugelassene Fachliteratur (Register {subject}, geprüft)",
+           "Zusätzliche Literatur nur aus dieser Liste und nur so, wie 'Verwendung' es erlaubt. 'Gelesen' sagt, was "
+           "tatsächlich gelesen wurde: bei 'metadata' oder 'abstract' keine Zahlen, Zitate oder Seitenangaben aus dem "
+           "Volltext (Locator dann 'Abstract' bzw. nur die Quelle). In unit.json als sources-Eintrag (kind \"literature\", "
+           "locator mit Zitierangabe und Abschnitt/Seite bzw. 'Abstract'); keine wörtlichen Übernahmen geschützter Texte."]
+    for s in register.get("sources") or []:
+        if not isinstance(s, dict) or not s.get("id"):
+            continue
+        ref = s.get("doi") and f" DOI {s['doi']}" or s.get("isbn") and f" ISBN {s['isbn']}" or ""
+        out.append(f"- [{s['id']}] {s.get('cite', '')}{ref} · gelesen: {s.get('access', 'unbekannt')} · "
+                   f"Verwendung: {s.get('use', 'keine Angabe – nicht verwenden')}")
+    return out
+
+
 def build_prompt(course, ch, chdir, action, packet_name, unit_id, feedback=None, findings=None, stale=None,
                  allow_web=False):
+    from . import courses as C
+    from .quality import subject_profile
     py = sys.executable
     check = f"cd {shlex.quote(str(REPO))} && {shlex.quote(py)} -m exam_mastery.mastery author {course['slug']} check-draft {ch['id']}"
     prev = chdir / "unit.json"
+    subject, profile = C.course_subject(course, ch)
+    if profile is None and action in ("update", "revise") and prev.is_file():
+        derived, basis = subject_profile(_read_json(prev) or {})       # the unit's own declaration, never the name
+        profile = derived if basis != "default" else None
     lines = [
         f"Du erarbeitest Kapitel {ch['id']} („{ch['title']}“) des Kurses „{course['title']}“ für Mastery.",
         "Arbeitsweise: wissenschaftlicher Autor auf Universitätsniveau. Die Quellen bestimmen Umfang und Prüfungsschwerpunkt, "
@@ -336,19 +424,9 @@ def build_prompt(course, ch, chdir, action, packet_name, unit_id, feedback=None,
                      "Umgehen der Prüfung). IDs unveränderter Elemente bleiben gleich (Anki-Lernverlauf).")
         for f in (findings or [])[:40]:
             lines.append(f"  - [{f.get('severity')}] {f.get('gate')} {f.get('location')}: {f.get('message')}")
+    lines += ["", *(_case_lines(py) if profile == "case_based" else _formal_lines(py))]
+    lines += _register_lines(subject, C.subject_register(subject) if subject else None)
     lines += [
-        "",
-        "Jede zentrale Kompetenz bekommt die vollständige Lernkette: Problem/Motivation → Intuition → präzise Definition → "
-        "Herleitung/Beweis (jeder Schritt begründet, Annahmen benannt) → durchgerechnetes Beispiel → Gegenbeispiel/typischer "
-        "Fehler → geführte Übung → selbstständige Übung → Transfer → Wiederholung → verzögerte Prüfung.",
-        "Arbeitsbuch: gestuft mit vollständigen Lösungen und Bewertungsraster. Anki: atomare Abrufkarten zu Prinzipien, "
-        "Bedingungen, Zusammenhängen, mit Kontext und Formel, keine Definitionslisten. Interaktiv: eine Steuergröße verändert "
-        "Gleichung und Bild gemeinsam, Vorhersage vor dem Aufdecken. Hilfen, Lösungseinsicht und unabhängige Nachweise "
-        "bleiben getrennt.",
-        "Jede fachliche Aussage trägt einen Quellenverweis (Datei und Seite/Folie aus dem Paket) oder ist als eigene "
-        "Herleitung gekennzeichnet. Literatur nur, wenn sie wirklich existiert und du sie belegen kannst; sonst weglassen.",
-        f"Prüfe jede Zahl, Rechnung, Herleitung und Lösung rechnerisch mit {py} (sympy/numpy) und halte das im "
-        "Prüfprotokoll fest. Was sich nicht maschinell prüfen lässt, steht als offener Punkt für die menschliche Prüfung.",
         "",
         "## Ausgabe (ausschließlich hier)",
         f"- {chdir / 'draft' / 'unit.json'}: em-experience-v1 mit unit_id \"{unit_id}\" (unverändert lassen).",

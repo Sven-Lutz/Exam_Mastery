@@ -38,6 +38,10 @@ SEMANTIC_ID = re.compile(r"^[a-z0-9][a-z0-9/_-]{2,100}$")
 STAGES = ("worked_example", "guided", "independent", "transfer", "exam")
 TEACHING_BLOCKS = {"definition", "box", "summary", "derivation", "graphic"}
 BOX_KINDS = {"note", "pitfall", "key", "remark", "limit", "question", "research"}
+# Optional subject profile (mastery quality gates): 'formal' = derivation/proof chains, 'case_based' = argument chains.
+SUBJECT_PROFILES = ("formal", "case_based")
+DERIVATION_KINDS = ("derivation", "proof", "argument")
+ARGUMENT_PHASES = ("claim", "criteria", "application", "conclusion", "limits")
 
 
 def _text(value):
@@ -117,6 +121,9 @@ def _derivation(item, known_claims, source_mode, errors):
     for field in ("title", "given", "result"):
         if not _text(proof.get(field)):
             errors.append(f"teaching.{key}.derivation: {field} required")
+    kind = proof.get("kind", "derivation")
+    if kind not in DERIVATION_KINDS:
+        errors.append(f"teaching.{key}.derivation: kind must be one of {', '.join(DERIVATION_KINDS)}")
     steps = proof.get("steps")
     if not isinstance(steps, list) or not (2 <= len(steps) <= 32):
         errors.append(f"teaching.{key}.derivation: 2..32 reasoned steps required")
@@ -127,6 +134,11 @@ def _derivation(item, known_claims, source_mode, errors):
             continue
         if not _text(step.get("statement")) or not _text(step.get("justification")):
             errors.append(f"teaching.{key}.derivation.steps[{index}]: statement and justification required")
+        if kind == "argument" and step.get("phase") not in ARGUMENT_PHASES:
+            errors.append(f"teaching.{key}.derivation.steps[{index}]: argument step needs a phase "
+                          f"({', '.join(ARGUMENT_PHASES)})")
+        elif kind != "argument" and "phase" in step:
+            errors.append(f"teaching.{key}.derivation.steps[{index}]: phase only in an argument (kind 'argument')")
         refs = step.get("claim_ids", [])
         _references(refs, known_claims, f"teaching.{key}.derivation.steps[{index}].claim_ids", errors)
         if source_mode == "grounded" and not refs:
@@ -229,6 +241,8 @@ def validate(unit):
         for mode in modes:
             if mode not in MODES:
                 errors.append(f"knowledge_modes: unsupported mode {mode!r}")
+    if "subject_profile" in unit and unit["subject_profile"] not in SUBJECT_PROFILES:
+        errors.append(f"subject_profile: expected one of {', '.join(SUBJECT_PROFILES)}")
     source_mode = unit.get("source_mode")
     if source_mode not in ("synthetic", "grounded"):
         errors.append("source_mode: expected synthetic or grounded")
