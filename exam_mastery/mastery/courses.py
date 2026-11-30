@@ -57,7 +57,7 @@ PRODUCTS = {"textbook": "Lehrbuch.pdf", "workbook": "Arbeitsbuch.pdf", "anki": "
             "interactive": "Interaktiv/index.html"}
 SKIP_DIRS = {"__pycache__", ".ipynb_checkpoints", "node_modules", ".git", ".svn"}
 KIND_PATTERNS = [
-    ("solution", r"musterl(ö|oe)sung|l(ö|oe)sung|solution|answer[ _-]?key|(^|[^a-z])sol([^a-z]|$)"),
+    ("solution", r"musterl(ö|oe)sung|(^|[^a-zäöüß])l(ö|oe)sung|solution|answer[ _-]?key|(^|[^a-z])sol([^a-z]|$)"),  # not "Auflösung"
     ("exam", r"klausur|pr(ü|ue)fung|(^|[^a-z])exams?([^a-z]|$)|midterm|final[ _-]?exam"),
     ("exercise", r"(ü|ue)bung|exercise|(^|[^a-z])ex[ _-]?\d|aufgabe|(^|[^a-z])blatt|sheet|assignment|homework|tutori"),
     ("literature", r"literatur|paper|(^|[^a-z])book|(^|[^a-z])buch|reading|survey|article"),
@@ -426,6 +426,7 @@ def classify_kind(rel, ext, pages, meta, authority):
         if re.search(pattern, low):
             return kind, "Dateiname/Ordner"
     first = " ".join((p.get("title") or "") + " " + (p.get("text") or "")[:300] for p in (pages or [])[:1]).casefold()
+    first = re.sub(r"\S*[_/\\]\S*", " ", first)   # identifiers and paths in prose (e.g. a package name) are not titles
     for kind, pattern in KIND_PATTERNS[:3]:
         if first and re.search(pattern, first):
             return kind, "Titel der ersten Seite"
