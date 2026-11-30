@@ -70,7 +70,9 @@ class ParseExport(unittest.TestCase):
         self.assertTrue(all(c["front"].startswith("Frage") and "<b>" not in c["front"] for c in stats["cards"]))
         self.assertNotIn("Privat", json.dumps(stats))
         self.assertIn("kein Kompetenznachweis", stats["label"])
-        self.assertNotIn("%", json.dumps(stats, ensure_ascii=False))
+        # No percentages anywhere; Anki's random note GUIDs (base91) may contain "%" and are identifiers, not numbers.
+        shown = {**stats, "cards": [{k: v for k, v in c.items() if k != "note_guid"} for c in stats["cards"]]}
+        self.assertNotIn("%", json.dumps(shown, ensure_ascii=False))
 
     def test_legacy_deck_package(self):
         self.check(A.parse_export(self.files["apkg_legacy"].read_bytes(), "Mastery.apkg"), 0)
