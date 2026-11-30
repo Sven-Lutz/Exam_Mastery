@@ -306,7 +306,7 @@ def _write_shell(root):
             '<main id="app" class="m-shell"><noscript><p>Mastery braucht JavaScript. Die PDFs liegen im Ordner units/.</p>'
             '</noscript><p class="m-loading">Bibliothek wird geladen …</p></main>'
             '<script src="assets/em_tutor.js"></script><script src="assets/mastery_ledger.js"></script>'
-            '<script src="assets/mastery_home.js"></script></body></html>\n')
+            '<script src="assets/mastery_submit.js"></script><script src="assets/mastery_home.js"></script></body></html>\n')
     (Path(root) / "index.html").write_text(html, encoding="utf-8")
 
 
