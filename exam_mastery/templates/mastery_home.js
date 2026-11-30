@@ -373,8 +373,13 @@ function libraryCards(lib) {
     const card = el('article', { class: 'm-card m-unit', 'data-unit': u.slug, 'data-course': u.course ? u.course.slug : null },
       el('p', { class: 'ds-eyebrow' }, u.course ? 'Kapitel ' + u.chapter.order + ' · ' + u.course.title + ' (privat, nur auf diesem Rechner)' : u.private ? 'Private Einheit (nur auf diesem Rechner)' : 'Einheit'), el('h3', { class: 'm-h2' }, u.title),
       el('p', { class: 'm-badge' }, u.source_mode === 'synthetic' ? 'Synthetische Referenzeinheit' : 'Quellengebundene Einheit', ' · fachliche Prüfung durch Menschen ausstehend'));
-    card.append(el('ul', { class: 'm-products' }, PRODUCTS.map(([k, label, note]) => el('li', {},
-      el('a', { href: u.products[k], 'data-product': k, download: k === 'anki' ? 'Anki.apkg' : null }, label), el('small', {}, note)))));
+    const plist = el('ul', { class: 'm-products' }, PRODUCTS.map(([k, label, note]) => el('li', {},
+      el('a', { href: u.products[k], 'data-product': k, download: k === 'anki' ? 'Anki.apkg' : null }, label), el('small', {}, note))));
+    card.append(plist);
+    // Audio is a modality of the same unit (docs/AUDIO.md); it exists only after `mastery audio`, so show it when present.
+    const audioHref = String(u.products.interactive || '').replace(/Interaktiv\/index\.html$/, 'Audio/index.html');
+    if (audioHref.endsWith('Audio/index.html')) fetch(audioHref, { method: 'HEAD', cache: 'no-store' }).then(r => { if (r.ok) plist.append(el('li', {},
+      el('a', { href: audioHref, 'data-product': 'audio' }, 'Hören (Audio)'), el('small', {}, 'Vorschau, Wiederholung mit Abrufpausen, Fehlvorstellungen, mündliche Prüfung – Zuhören allein ist kein Nachweis'))); }).catch(() => {});
     if (u.tracks.length) card.append(el('h4', { class: 'm-h4' }, 'Üben mit Rückmeldung'), el('ul', { class: 'm-products' }, u.tracks.map(tr => el('li', {},
       el('a', { href: tr.href, 'data-product': 'workbench' }, tr.label), el('small', {}, 'Regelbasierte Prüfung von Zahlen, Ausdrücken und Rechenschritten; Hinweise; Tutor-Brief.')))));
     out.push(card);
