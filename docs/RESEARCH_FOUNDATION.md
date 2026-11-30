@@ -100,6 +100,30 @@ Wesentliche Korrekturen übergeneralisierter Regeln:
   Kestin: Vorteil nur im unmittelbaren Nachtest bei Erstbegegnung und expertengeschriebenen Prompts. Die Engine behauptet
   nur Schadensvermeidung.
 
+## R10 (30.11.2026): Audio und multimodales Lernen, Evidenzstatus PRACTICE_REFERENCE
+
+R10 ist eine gezielte Erweiterung für die Audio-Modalität:
+- Synthese: `docs/research/workstreams/R10_AUDIO_MULTIMODAL.md`
+- Belegregister: `r10/r10_evidence.json`, 46 Einträge; die meisten Studien nur auf Abstract-Ebene.
+- Policies: `r10/r10_policies.json`, 11 Stück.
+
+Ergebnisse:
+- **Hören vs. Lesen:** Kein verlässlicher Gesamtunterschied (Clinton-Lisell 2022, g = 0.07). Lesen ist bei Selbsttempo und inferenziellem Verstehen im Vorteil. Audio ergänzt daher dieselbe Einheit und ersetzt kein Kapitel.
+- **Abrufpausen:** Eingestreute Abruffragen sind für Videovorlesungen belegt (Szpunar 2013, Jing 2016), für reines Audio nur indirekt. Jedes Segment endet deshalb mit einer Abrufpause.
+- **Formeln und Herleitungen** werden wegen flüchtiger Information und umgekehrter Modalitätseffekte nicht vorgelesen.
+- **Hören ist nie Kompetenznachweis.**
+- **TTS:** nur lokal und lizenzgeprüft.
+  - macOS-Systemstimmen nur privat und nichtkommerziell.
+  - Piper (OHF-Voice/piper1-gpl, GPL-3.0; Vorgänger rhasspy/piper archiviert) mit `de_DE-thorsten-medium` (CC0-Kette).
+  - Kokoro hat kein Deutsch.
+  - `edge-tts` ist ausgeschlossen.
+- **NotebookLM / Gemini Notebook** ist Praxisreferenz und Benchmark-Baseline, kein Backend. Die Podcast API ist seit 20.05.2026 abgekündigt.
+
+Neu im Statusvokabular von `principles.json` ist `PRACTICE_REFERENCE`: dokumentierte Funktion oder beobachtetes Verhalten eines Referenzprodukts, ohne Lernwirkungsaussage. Der Validator prüft dazu:
+- dass `status_scale` und das Vokabular übereinstimmen;
+- dass Quellen vom Typ `product_documentation` URL und Abrufdatum statt DOI/ISBN tragen;
+- dass kein `EMPIRICAL_*`-Claim allein auf Praxisreferenzen ruht.
+
 Fachliteratur Entrepreneurship: `exam_mastery/knowledge/subject/entrepreneurship.json` (22 Quellen). Zwei DOIs aus der
 eigenen Vorrecherche waren falsch und wurden korrigiert (Delmar & Shane: 10.1002/smj.349; Richards & Laughlin: 10.2307/3665310).
 Effektgrößen der Meta-Analysen Brinckmann 2010 und Read 2009 sind nicht übernommen (nur Abstract zugänglich).

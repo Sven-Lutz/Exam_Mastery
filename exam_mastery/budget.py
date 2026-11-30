@@ -14,7 +14,8 @@ Rules
   so parallel threads and processes share one consistent count.
 """
 from __future__ import annotations
-import fcntl,json,math,os,threading,time,uuid
+import json,math,os,threading,time,uuid
+from . import _flock as fcntl
 from pathlib import Path
 from .common import ContractError
 

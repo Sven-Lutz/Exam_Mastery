@@ -42,6 +42,50 @@ def test_validator_catches_unresolvable_enforcement():
     assert any('does not resolve' in e for e in kbm.validate(kb, require_verification=False))
 
 
+def test_status_vocabulary_includes_practice_reference_and_matches_scale():
+    kb = kbm.load()
+    assert 'PRACTICE_REFERENCE' in kbm.STATUSES
+    assert set(kb['principles']['status_scale']) == kbm.STATUSES
+    broken = copy.deepcopy(kb)
+    del broken['principles']['status_scale']['PRACTICE_REFERENCE']
+    assert any('status_scale does not match' in e for e in kbm.validate(broken, require_verification=False))
+
+
+def _with_practice_reference(kb, status, **source):
+    doc = dict({'id': 'vendor_doc_x', 'kind': 'product_documentation', 'cite': 'Vendor help page',
+                'year': 2026, 'title_key': 'Help', 'access': 'fulltext',
+                'url': 'https://example.org/help', 'accessed': '2026-11-30'}, **source)
+    kb['sources']['sources'].append(doc)
+    p = kb['principles']['principles'][0]
+    p['status'] = status
+    c = p['claims'][0]
+    c.update(sources=[doc['id']], basis='metadata_only', abstract_evidence=[])
+    c.pop('fulltext_evidence', None)
+    return kb
+
+
+def test_practice_reference_principle_is_valid_without_learning_effect_claim():
+    kb = _with_practice_reference(copy.deepcopy(kbm.load()), 'PRACTICE_REFERENCE')
+    errs = kbm.validate(kb, require_verification=False)
+    assert not any('vendor_doc_x' in e or 'unknown status' in e or 'practice reference' in e for e in errs), errs
+
+
+def test_empirical_status_cannot_rest_on_practice_references_only():
+    for status in ('EMPIRICAL_STRONG', 'EMPIRICAL_CONDITIONAL'):
+        kb = _with_practice_reference(copy.deepcopy(kbm.load()), status)
+        assert any('resting on practice references only' in e for e in kbm.validate(kb, require_verification=False))
+
+
+def test_practice_reference_source_needs_url_and_access_date():
+    kb = _with_practice_reference(copy.deepcopy(kbm.load()), 'PRACTICE_REFERENCE', accessed='')
+    assert any('vendor_doc_x: practice reference without url and accessed date' in e
+               for e in kbm.validate(kb, require_verification=False))
+    kb = copy.deepcopy(kbm.load())
+    kb['sources']['sources'][0].pop('doi', None)
+    kb['sources']['sources'][0].pop('isbn', None)
+    assert any('neither DOI nor ISBN' in e for e in kbm.validate(kb, require_verification=False))
+
+
 def test_rejected_principles_have_no_positive_rules_leaking_into_context():
     ctx = kbm.context_for('learn_app')
     assert 'LS-R1' in ctx  # the prohibition itself is passed on

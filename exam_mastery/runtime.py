@@ -1,6 +1,7 @@
 """One-path orchestration, safe automatic resume, complete coverage accounting."""
 from pathlib import Path
-import json,sys,os,fcntl,uuid,time,hashlib,shutil,traceback,copy,signal
+import json,sys,os,uuid,time,hashlib,shutil,traceback,copy,signal
+from . import _flock as fcntl
 from datetime import datetime,timezone
 from .common import sha_file,write_json,ContractError
 from .checkpoints import atomic,digest,Checkpoints

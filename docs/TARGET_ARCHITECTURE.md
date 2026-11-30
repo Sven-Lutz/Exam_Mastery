@@ -1,5 +1,8 @@
 # Exam Mastery — Zielarchitektur v1.0
 
+> **Historical (2026-11-30):** superseded for planning by [`ROADMAP.md`](ROADMAP.md) and [`PRODUCT_CONTRACT.md`](PRODUCT_CONTRACT.md); kept as a record. Identifiers used in code (e.g. rule labels M1–M3) are unchanged.
+
+
 **Stand:** 30.10.2026 · **Status:** Architekturentscheidung und Implementierungsvertrag; **kein** bereits validiertes Produktionssystem.
 
 ## 0. Produktversprechen und Grenzen

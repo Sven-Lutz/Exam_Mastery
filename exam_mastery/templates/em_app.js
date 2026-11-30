@@ -41,22 +41,28 @@ const Store = {
 };
 
 /* ------------------------------------------------------------ observed status per competency (never a score) */
+const RETENTION_MIN_GAP_HOURS = 20;   // mirrors policy.RETENTION_MIN_GAP_HOURS (elapsed time, not calendar days)
+const laterInstant = t => { const s = String(t); return Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(s) ? s + 'T00:00:00Z' : /([zZ]|[+-]\d{2}:?\d{2})$/.test(s) ? s : s + 'Z'); };
 function observations() {
   const ev = Store.all(); const kc = {};
-  const get = k => kc[k] || (kc[k] = { opened: false, attempts: 0, unaided: false, aided: false, solution: false, later: false, wrong: 0, hints: 0, lastDay: null, labs: 0 });
+  const get = k => kc[k] || (kc[k] = { opened: false, attempts: 0, unaided: false, aided: false, solution: false, later: false, wrong: 0, hints: 0, lastDay: null, labs: 0, indep: [] });
   const itemState = {};
   for (const e of ev) {
     if (e.type === 'section_open' && S[e.section]) S[e.section].kc_ids.forEach(k => get(k).opened = true);
     if (e.type === 'lab') { e.kc_ids.forEach(k => { const o = get(k); o.labs++; if (e.ev === 'correct' || e.ev === 'wrong') o.attempts++; }); continue; }
     if (!e.item || !I[e.item]) continue;
-    const st = itemState[e.item] || (itemState[e.item] = { help: false, correctDays: new Set() });
+    const st = itemState[e.item] || (itemState[e.item] = { help: false });
     for (const k of I[e.item].kc_ids) {
       const o = get(k);
       if (e.type === 'hint') { st.help = true; o.hints++; }
       if (e.type === 'solution') { st.help = true; o.solution = true; }
+      if (e.type === 'tutor') st.help = true;   // a prepared tutor briefing for this item counts as help (CD-7)
       if (e.type === 'attempt') {
         o.attempts++;
-        if (e.result === 'correct') { const day = e.t.slice(0, 10); if (st.correctDays.size && !st.correctDays.has(day)) o.later = true; st.correctDays.add(day); if (st.help) o.aided = true; else o.unaided = true; }
+        if (e.result === 'correct') { if (st.help) o.aided = true; else { o.unaided = true; const t = laterInstant(e.t);
+          // CD-2, same rule as policy.kc_status: an unaided success on a DIFFERENT item at least RETENTION_MIN_GAP_HOURS
+          // of real elapsed time after an earlier one (no calendar days; repeating the same item is not retention).
+          if (Number.isFinite(t) && t <= Date.now() + 5 * 60e3) { if (o.indep.some(p => p.item !== e.item && Math.abs(t - p.t) >= RETENTION_MIN_GAP_HOURS * 3600e3)) o.later = true; o.indep.push({ t, item: e.item }); } } }
         if (e.result === 'wrong' || e.result === 'partial') o.wrong++;
       }
     }
@@ -71,7 +77,7 @@ function statusWords(o) {
   if (o.unaided) w.push('ohne Hilfe richtig');
   if (o.aided) w.push('mit Hilfe richtig');
   if (o.solution) w.push('Lösung angesehen');
-  if (o.later) w.push('an einem späteren Tag erneut richtig');
+  if (o.later) w.push('später (≥ 20 h) bei einer anderen Aufgabe erneut ohne Hilfe richtig');
   if (o.attempts && !o.unaided && !o.aided) w.push(o.attempts + (o.attempts === 1 ? ' Versuch' : ' Versuche') + ', noch nicht richtig');
   if (!w.length) w.push('noch nicht bearbeitet');
   return w;
@@ -308,7 +314,7 @@ function viewProgress() {
   const log = el('details', { class: 'log' }, el('summary', {}, `Protokoll aller Ereignisse (${ev.length} Einträge)`), el('ol', {}, ev.slice(-200).reverse().map(e => el('li', {}, `${e.t.slice(0, 16).replace('T', ' ')} · ${({ section_open: 'Abschnitt geöffnet', attempt: 'Antwort geprüft', hint: 'Hinweis angesehen', solution: 'Musterlösung angesehen', card: 'Kurzabfrage', lab: 'Simulation', exam_start: 'Klausur begonnen', exam_submit: 'Klausur abgegeben', exam_self_score: 'Selbstbewertung', note: 'Antwort festgehalten' })[e.type] || 'Ereignis'}${e.item ? ' · Aufgabe ' + e.item : ''}${e.section && S[e.section] ? ' · ' + S[e.section].title : ''}${e.lab ? ' · ' + (e.task === 'predict' ? 'Vorhersage' : String(e.task).startsWith('mission:') ? 'Erkundungsauftrag' : e.task === 'explain' || e.task === 'summary' ? 'eigene Erklärung' : 'Aufgabe') : ''}${e.result ? ' · ' + e.result : ''}${e.ev ? ' · ' + e.ev : ''}`))));
   setContext(null);
   return [el('div', { class: 'eyebrow' }, 'Lernstand'), el('h1', {}, 'Was Sie bisher bearbeitet haben'),
-    el('p', { class: 'lede' }, 'Nur beobachtete Ereignisse in diesem Browser. Eine richtige Antwort zeigt, dass Sie die Aufgabe heute lösen konnten – nicht, dass Sie es dauerhaft behalten. Dafür sind die Anki-Karten da.'),
+    el('p', { class: 'lede' }, 'Nur beobachtete Ereignisse in diesem Browser. Eine richtige Antwort zeigt, dass Sie die Aufgabe zu diesem Zeitpunkt lösen konnten – nicht, dass Sie es dauerhaft behalten. Dafür sind die Anki-Karten da.'),
     ...rows, ...trackRows(), el('section', { class: 'panel' }, el('h2', {}, 'Sichern und übertragen'), el('p', { class: 'muted' }, 'Der Lernstand liegt nur in diesem Browser (localStorage). Exportieren Sie ihn, um ihn zu sichern oder auf ein anderes Gerät zu übertragen.'), el('div', { class: 'row' }, exp, imp, file, del)), log];
 }
 
@@ -330,8 +336,9 @@ function viewTutor(id) {
   const s = sec || (item ? null : (last ? S[last.section] : C.sections[0]));
   const text = briefing(s, item ? item.id : null);
   const ta = el('textarea', { class: 'brief', rows: 16, readonly: true, 'aria-label': 'Tutor-Briefing' }); ta.value = text;
-  const copy = el('button', { class: 'btn btn-primary', onclick: () => { const done = () => toast('Briefing kopiert.'); if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(done, () => { ta.select(); document.execCommand('copy'); done(); }); else { ta.select(); document.execCommand('copy'); done(); } } }, 'Briefing kopieren');
-  const dl = el('button', { class: 'btn', onclick: () => download('tutor-briefing.md', text, 'text/markdown') }, 'Als Datei speichern');
+  const logTutor = () => { if (item) Store.add({ type: 'tutor', item: item.id }); };
+  const copy = el('button', { class: 'btn btn-primary', onclick: () => { logTutor(); const done = () => toast('Briefing kopiert.'); if (navigator.clipboard && window.isSecureContext !== false) navigator.clipboard.writeText(text).then(done, () => { ta.select(); document.execCommand('copy'); done(); }); else { ta.select(); document.execCommand('copy'); done(); } } }, 'Briefing kopieren');
+  const dl = el('button', { class: 'btn', onclick: () => { logTutor(); download('tutor-briefing.md', text, 'text/markdown'); } }, 'Als Datei speichern');
   const pick = el('select', { 'aria-label': 'Abschnitt wählen', onchange: e => { location.hash = '#/tutor/' + e.target.value; } }, C.sections.map(x => el('option', { value: x.id }, x.no + ' ' + x.title))); if (s) pick.value = s.id;
   setContext(s);
   return [el('div', { class: 'eyebrow' }, 'Tutor'), el('h1', {}, 'Tutor-Briefing'),
@@ -339,7 +346,9 @@ function viewTutor(id) {
     el('div', { class: 'tutor-modes' },
       el('div', { class: 'tm tm-local' }, el('h2', {}, 'Funktioniert hier, ohne Verbindung'), el('ul', {}, el('li', {}, 'Briefing zum gewählten Abschnitt zusammenstellen'), el('li', {}, 'Ihre beobachteten Versuche einbeziehen'), el('li', {}, 'Kopieren oder als Datei speichern'))),
       el('div', { class: 'tm tm-agent' }, el('h2', {}, 'Braucht einen Agenten (z. B. Claude Code)'), el('ul', {}, el('li', {}, 'Rückfragen beantworten und erklären'), el('li', {}, 'Ihre eigene Lösung kommentieren'), el('li', {}, 'Neue Übungsvarianten erzeugen')))),
-    el('div', { class: 'filters' }, pick), ta, el('div', { class: 'row' }, copy, dl),
+    el('div', { class: 'filters' }, pick), ta,
+    item ? el('p', { class: 'muted', 'data-tutor-note': '' }, 'Wenn Sie dieses Briefing nutzen, zählt eine spätere richtige Lösung dieser Aufgabe im Lernstand als „mit Hilfe richtig“.') : null,
+    el('div', { class: 'row' }, copy, dl),
     el('section', { class: 'panel' }, el('h2', {}, 'So verwenden Sie das Briefing'), el('ol', {}, el('li', {}, 'Briefing kopieren.'), el('li', {}, 'In Claude Code im Kursordner einfügen, zum Beispiel nach „/exam-mastery lernen“.'), el('li', {}, 'Ohne KI: Hinweise und Musterlösungen der Übungen sowie die Quellenangaben im Text helfen ebenso.')),
       el('p', { class: 'muted' }, 'Nichts wird automatisch übertragen. Das Briefing enthält keine Namen, nur Kursinhalte und Ihre beobachteten Versuche zu diesem Abschnitt.'))];
 }

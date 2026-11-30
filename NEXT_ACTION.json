@@ -1,26 +1,33 @@
 {
-  "updated": "2026-11-14",
+  "updated": "2026-11-30",
   "repo": "Sven-Lutz/Exam_Mastery",
-  "branch": "import/engine-snapshot",
-  "pr": 2,
-  "local_engine_checkout": "~/Documents/02_Projekte/01_GitHub_Projekte/Exam_Mastery_Studio/engine/Exam_Mastery_Engine_v0_5_1_p0_dev (feat/v0.18-learning-engine @ 913db7b, full history bundled in ~/Projects/Exam_Mastery_Backups)",
-  "release_status": {"nlp_neural_sequence_labeling_and_rc_v0.21.0-rc1_products": "HUMAN_REJECTED"},
-  "done": [
-    "A: inventory (clean tree, no active runs, no launchd job)",
-    "B: curated snapshot imported, SHA-256 verified, fresh venv 715 passed / 6 skipped",
-    "D (partial): 67,448 derived images/caches in unreferenced runs deleted, ~5.3 GiB freed (log: ~/Projects/Exam_Mastery_Backups/cleanup-2026-11-14-deleted.tsv)"
+  "branch": "feat/mastery-consolidation-20261130",
+  "base": "integration/mastery-v1-20261127 (PR #50) + feat/mastery-uplift (#67) + codex/numeric-solution-check (#66) + codex/obsidian-knowledge (#59)",
+  "mandate": "Master Development Mandate 2026-11-30 incl. multimodal/audio extension; Constitution and decisions in docs/PRODUCT_CONTRACT.md, roadmap in docs/ROADMAP.md",
+  "release_status": {
+    "all_previous_products": "HUMAN_REJECTED or HUMAN_REVIEW_PENDING (see docs/programme on ops/programme-control-20261127)",
+    "learning_effect": "NOT_RUN"
+  },
+  "state": "A done; B: streams merged (business profile, interactives, rich Anki, Study Space, submissions, audio, R10) and tested (Linux: CI list green, unittest discover 1145 OK); D: real Entrepreneurship course imported locally (7 lectures + question catalogue), 7 chapters being authored/reviewed in English",
+  "next_action": "Merge English i18n engine branch; final consolidated build of the 7 real Entrepreneurship chapters (all four products + audio + Obsidian) in one private Mastery home; human review by the owner. Then roadmap F (RL, patent law).",
+  "blockers": [
+    "Course material is on the development machine only under the private Mastery folder (never in git); RL and patent-law course folders not available here",
+    "Reference decks Nederlands.apkg and DL4CV.apkg not available locally; not inspected",
+    "Newest RL pilot state (unpushed commits on feat/rl-engine-pilot) only on the owner's Mac"
   ],
-  "next_action": "C: reference unit NLP 'Neural Sequence Labeling' (BiRNN, token/span F1 incl. zero-denominator, micro/macro). First locate the reported critical defect in the archived rejected run course-0e03a5f311fb/ch-20261113T185317Z-22ffdf83; fix root causes in author prompt/schema/visual/math path; regenerate only this chapter via the engine.",
   "open_decisions_for_owner": [
-    "Merge PR #2 (snapshot without history) or request history publication after author rewrite",
-    "Authorised budget for the next production run (agent provider: ledger 32/50 used)",
-    "Authorise the Sunday launchd job",
-    "Concrete location of the 'critical error' in the NLP rating, if known"
+    "Merge consolidation/PR #50 into main",
+    "Approve docs/MASTERY_LEARNING_STANDARD.md (still draft)",
+    "Authorise a model-call budget for authoring the Entrepreneurship course (claude_code_cli subscription runs, --max-runs)",
+    "Comment on #57/#58 that docs/ROADMAP.md supersedes their milestone lists"
   ],
-  "cleanup_candidates_not_touched": [
-    "Exam_Mastery_Studio/runs_v0_5_1_p0_dev (876M, old engine runs)",
-    "Exam_Mastery_Studio/output (223M), review_exports (85M), release_candidates (19M)",
-    "Referenced runs kept intact as baselines"
+  "budget": {
+    "paid_calls_authorised": 0,
+    "note": "No paid API calls. Local development work uses the interactive Claude Code session only."
+  },
+  "owner_decisions_2026_11_30": [
+    "Entrepreneurship products completely in English (exam is English)",
+    "Write access granted; consolidation pushed as draft PR #68"
   ],
-  "budget": {"paid_calls_authorised": 0}
+  "pr": 68
 }

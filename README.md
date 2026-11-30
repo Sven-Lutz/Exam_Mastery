@@ -1,10 +1,17 @@
-# Exam Mastery
+# Mastery (formerly Exam Mastery)
 
-**Status: migration in progress — not approved as a learning product.**
+**Status: engine and Mastery app imported and under active development — no learning product is approved.**
 
-Exam Mastery is a local-first system intended to transform course materials into independently usable, academically rigorous learning resources and an evidence-informed learning environment.
+*From any source to lasting mastery.* Mastery is a local-first, evidence-based learning and knowledge system that turns
+course material into a living scientific textbook, a workbook with complete solutions, an Anki deck (Anki/FSRS as the
+only scheduler), interactive explanations and an Obsidian knowledge vault — one coherent ecosystem.
 
-> **Important:** The existing local engine has **not yet been migrated** into this repository. Do not interpret the current repository contents as a runnable product or as an academic release. The previous human review rated the NLP material **1/5 overall** and rejected the release.
+- Constitution and binding decisions: [`docs/PRODUCT_CONTRACT.md`](docs/PRODUCT_CONTRACT.md)
+- Roadmap (work results A–G): [`docs/ROADMAP.md`](docs/ROADMAP.md)
+- Agent rules: [`AGENTS.md`](AGENTS.md), [`CLAUDE.md`](CLAUDE.md); current checkpoint: [`NEXT_ACTION.json`](NEXT_ACTION.json)
+
+All previously generated products remain **HUMAN_REJECTED** or pending human review; the earlier NLP material was rated
+**1/5 overall** and rejected.
 
 ## Product goal
 
@@ -34,7 +41,7 @@ Do not commit the current local project wholesale without a secret/license audit
 
 ## Migration
 
-See [migration and retention policy](docs/MIGRATION_AND_RETENTION.md). The existing Mac-based engine and its Git history must be inventoried and imported with provenance preserved before local duplicates are removed.
+See [migration and retention policy](docs/MIGRATION_AND_RETENTION.md). The engine was imported as a curated snapshot (PR #2, `docs/migration/IMPORT_RECORD.md`).
 
 ## Development
 
@@ -42,9 +49,9 @@ Work should happen through short-lived feature branches and reviewed pull reques
 
 **Documentation is not evidence of implementation.** Update this README only when the corresponding code and end-to-end evidence exist.
 
-## Engine
+## Engine and app
 
-The real engine (v0.21.0-rc1) is imported here: `exam_mastery/`, `tests/`, `fixtures/`. Setup:
+Mastery app: `bin/mastery` (start page at `http://127.0.0.1:8765`; `bin/mastery --help` for import, author, build-chapter, quality, obsidian, card-feedback). Target platform macOS (Apple silicon) and Linux; on Windows use WSL. Setup:
 
 ```bash
 python3.12 -m venv .venv && .venv/bin/pip install -e '.[qa]' pytest

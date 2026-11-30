@@ -1,6 +1,7 @@
 """Real Anki CSV import + updated import in disposable collection; no user collection."""
 from pathlib import Path
-import csv,io,tempfile,hashlib,json,time,fcntl
+import csv,io,tempfile,hashlib,json,time
+from . import _flock as fcntl
 from .common import write_json
 
 def verify(run):
