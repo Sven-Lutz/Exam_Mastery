@@ -202,6 +202,8 @@ def test_server_answers_byte_ranges_for_audio_only(tmp_path):
         assert status == 200 and "Accept-Ranges" not in headers
         with pytest.raises(urllib.error.HTTPError):
             fetch(".segment-cache/x.wav")
+        with urllib.request.urlopen(base + "api/audio", timeout=5) as r:     # the home lists existing players only
+            assert json.loads(r.read())["players"] == ["courses/kurs/chapters/kap-1/build/Audio/index.html"]
     finally:
         server.shutdown()
         server.server_close()
