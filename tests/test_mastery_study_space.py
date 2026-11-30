@@ -385,11 +385,11 @@ class StudySpaceEndToEnd(unittest.TestCase):
                 # route change by keyboard: focus moves to the new h1, the document title follows
                 pg.focus('.m-nav a[href="#lernstand"]')
                 pg.keyboard.press("Enter")
-                pg.wait_for_function("document.activeElement && document.activeElement.id === 'h-ls'")
+                pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'h-ls'")
                 self.assertEqual(pg.title(), "Lernstand – Mastery")
                 self.assertEqual(pg.get_attribute('.m-nav a[href="#lernstand"]', "aria-current"), "page")
                 pg.go_back()
-                pg.wait_for_function("document.activeElement && document.activeElement.id === 'h-start'")
+                pg.wait_for_function("() => document.activeElement && document.activeElement.id === 'h-start'")
                 # mode radios are a keyboard group
                 pg.focus('#mode input[value="adaptive"]')
                 pg.keyboard.press("ArrowRight")
