@@ -6,6 +6,10 @@ no arbitrary SVG/HTML is accepted from a learning-unit file.
 """
 from .. import figures_svg
 
+# Trusted interaction models that also have a deterministic book/card figure in figures_svg.
+FIGURE_MODELS = frozenset({'binomial_area_partition', 'scaled_dot_product_attention', 'softmax_policy_gradient',
+                           'plane_linear_map', 'finite_discounted_return'})
+
 
 def specifications(unit):
     interactions = {i['id']:i for i in unit['interactions']}
@@ -23,7 +27,7 @@ def specifications(unit):
             raise ValueError('graphic: unique semantic ID required')
         seen.add(item['id'])
         interaction = interactions.get(item['interaction_id'])
-        if not interaction or item['model_ref'] != interaction['model_ref'] or item['model_ref'] not in {'binomial_area_partition','scaled_dot_product_attention','softmax_policy_gradient','plane_linear_map'}:
+        if not interaction or item['model_ref'] != interaction['model_ref'] or item['model_ref'] not in FIGURE_MODELS:
             raise ValueError('graphic: model/interaction mismatch')
         for field, known in [('claim_ids',claims),('competency_ids',skills),('assessment_ids',tasks)]:
             if not isinstance(item[field],list) or not item[field] or not set(item[field]) <= known:
