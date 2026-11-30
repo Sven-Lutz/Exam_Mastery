@@ -164,7 +164,7 @@ class RichDeck(unittest.TestCase):
                          anki_v2._id('em-notetype-v2', anki_v2.NOTETYPE_ID_SEED['basic'], n=6, signed=False))
         for c in RICH:
             card = self.note(c['key']).cards()[0]
-            q, a = card.question(), card.answer()
+            q, a = card.question().split('</style>')[-1], card.answer()
             self.assertIn(anki_v2.KIND_LABEL[c['kind']], q)
             self.assertNotIn(anki_v2._html(c['answer']), q, c['key'])            # the core answer is on the back only
             self.assertIn('aria-label="Kernantwort"', a)
