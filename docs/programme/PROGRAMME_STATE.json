@@ -1,7 +1,7 @@
 {
  "schema": "exam-mastery-programme-state/1",
- "updated": "2026-11-29",
- "updated_by": "headless WP-UPLIFT run (CI verification of 2068806 on a frozen copy, PR #67 body updated, WP-UPLIFT COMPLETED)",
+ "updated": "2026-11-30",
+ "updated_by": "headless WP-P4 run (stale RUNNING umbrella package set to SUPERSEDED; no code changes)",
  "ambition": "Mastery (formerly Exam Mastery): 1000/1000 is the excellence standard, never a self-assigned score. No product is accepted until a human says so.",
  "hard_rules": [
   "Never merge to main; draft PRs only.",
@@ -1300,18 +1300,22 @@
   {
    "id": "WP-P4",
    "title": "Engineering and golden references on the R6 architecture",
-   "status": "RUNNING",
+   "status": "SUPERSEDED",
    "priority": 10,
    "autostart": false,
    "depends_on": [
     "WP-R6"
    ],
-   "next_step": "See WP-V1-* packages (issue #49).",
-   "updated": "2026-11-27T20:44:21+01:00",
+   "next_step": "none; superseded by WP-V1-* and WP-C2M-* (issues #49, #51)",
+   "updated": "2026-11-30T11:45:00+01:00",
    "blockers": [],
    "done": [
-    "architecture-independent integrity fixes as stacked draft PRs: #37 CD-2, #43 CD-7, #46 CD-8, #47 CD-9 (each with failing-before tests and CI-equivalent suite)"
-   ]
+    "architecture-independent integrity fixes as stacked draft PRs: #37 CD-2, #43 CD-7, #46 CD-8, #47 CD-9 (each with failing-before tests and CI-equivalent suite)",
+    "2026-11-30 headless run: no own branch/worktree or open task; its scope was carried out by WP-V1-INT/FIX/APP/CONTENT (COMPLETED), WP-V1-NEXT (SUPERSEDED) and, after WP-V1-ACCEPT failed human acceptance (issue #51), by the WP-C2M-* packages. The stale RUNNING status made the supervisor pick it; set to SUPERSEDED so it is no longer pickable."
+   ],
+   "open": [],
+   "artifacts": [],
+   "tests": "none (status housekeeping only; no code changed)"
   },
   {
    "id": "WP-BRAND-C",
