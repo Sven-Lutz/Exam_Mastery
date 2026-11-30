@@ -376,10 +376,10 @@ function libraryCards(lib) {
     const plist = el('ul', { class: 'm-products' }, PRODUCTS.map(([k, label, note]) => el('li', {},
       el('a', { href: u.products[k], 'data-product': k, download: k === 'anki' ? 'Anki.apkg' : null }, label), el('small', {}, note))));
     card.append(plist);
-    // Audio is a modality of the same unit (docs/AUDIO.md); it exists only after `mastery audio`, so show it when present.
+    // Audio is a modality of the same unit (docs/AUDIO.md); it exists only after `mastery audio` (listed by /api/audio).
     const audioHref = String(u.products.interactive || '').replace(/Interaktiv\/index\.html$/, 'Audio/index.html');
-    if (audioHref.endsWith('Audio/index.html')) fetch(audioHref, { method: 'HEAD', cache: 'no-store' }).then(r => { if (r.ok) plist.append(el('li', {},
-      el('a', { href: audioHref, 'data-product': 'audio' }, 'Hören (Audio)'), el('small', {}, 'Vorschau, Wiederholung mit Abrufpausen, Fehlvorstellungen, mündliche Prüfung – Zuhören allein ist kein Nachweis'))); }).catch(() => {});
+    if (AUDIO.has(audioHref)) plist.append(el('li', {}, el('a', { href: audioHref, 'data-product': 'audio' }, 'Hören (Audio)'),
+      el('small', {}, 'Vorschau, Wiederholung mit Abrufpausen, Fehlvorstellungen, mündliche Prüfung – Zuhören allein ist kein Nachweis')));
     if (u.tracks.length) card.append(el('h4', { class: 'm-h4' }, 'Üben mit Rückmeldung'), el('ul', { class: 'm-products' }, u.tracks.map(tr => el('li', {},
       el('a', { href: tr.href, 'data-product': 'workbench' }, tr.label), el('small', {}, 'Regelbasierte Prüfung von Zahlen, Ausdrücken und Rechenschritten; Hinweise; Tutor-Brief.')))));
     out.push(card);
@@ -873,9 +873,11 @@ function viewCourses() {
   return s;
 }
 function loadCourses() { return fetch('api/courses', { cache: 'no-store' }).then(r => r.ok ? r.json() : Promise.reject(new Error('HTTP ' + r.status))).then(j => { COURSES = j.courses; COURSE_ERR = null; }).catch(e => { COURSES = []; COURSE_ERR = e.message; }); }
+let AUDIO = new Set();
+function loadAudio() { return fetch('api/audio', { cache: 'no-store' }).then(r => r.ok ? r.json() : { players: [] }).then(j => { AUDIO = new Set(j.players || []); }).catch(() => { AUDIO = new Set(); }); }
 function loadAnkiStats() { return fetch('api/anki-stats', { cache: 'no-store' }).then(r => r.ok ? r.json() : { stats: null }).then(j => { ANKI_STATS = j.stats || null; }).catch(() => { ANKI_STATS = null; }); }
 function reload(hash) {
-  return Promise.all([ANKI_STATS === undefined ? loadAnkiStats() : null, fetch('library.json', { cache: 'no-store' }).then(r => r.json()).then(async lib => { for (const u of lib.units) for (const tr of u.tracks) tr.data = await fetch(tr.json, { cache: 'no-store' }).then(r => r.json()); LIB = lib; }), loadCourses(), window.MasterySubmit ? window.MasterySubmit.load() : null])
+  return Promise.all([ANKI_STATS === undefined ? loadAnkiStats() : null, fetch('library.json', { cache: 'no-store' }).then(r => r.json()).then(async lib => { for (const u of lib.units) for (const tr of u.tracks) tr.data = await fetch(tr.json, { cache: 'no-store' }).then(r => r.json()); LIB = lib; }), loadCourses(), loadAudio(), window.MasterySubmit ? window.MasterySubmit.load() : null])
     .then(() => { const y = window.scrollY; render(); if (hash && location.hash !== hash) location.hash = hash; window.scrollTo(0, y); });
 }
 

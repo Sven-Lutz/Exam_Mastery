@@ -117,6 +117,11 @@ class Handler(BaseHTTPRequestHandler):
         if path == "/api/anki-stats":
             from . import anki_stats
             return self._send(200, {"stats": anki_stats.load(self.server.root)})
+        if path == "/api/audio":   # chapters whose audio player exists (`mastery audio`); listening is never evidence
+            root = Path(self.server.root)
+            players = sorted(p.relative_to(root).as_posix() for p in root.glob("courses/*/chapters/*/build/Audio/index.html")
+                             if not p.is_symlink() and ALLOWED.fullmatch("/" + p.relative_to(root).as_posix()))
+            return self._send(200, {"players": players})
         if path == "/api/submissions/task" or SUB_GET.match(path):
             return self._submissions_get(path)
         cards = CARD_VIEW.fullmatch(path)
