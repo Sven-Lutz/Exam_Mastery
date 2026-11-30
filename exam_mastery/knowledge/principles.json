@@ -5,6 +5,7 @@
   "EMPIRICAL_STRONG": "Repliziert, durch Meta-Analysen gestützt; Grenzen bekannt.",
   "EMPIRICAL_CONDITIONAL": "Empirisch gestützt, aber stark von Material, Vorwissen oder Umsetzung abhängig.",
   "THEORETICAL_MODEL": "Erklärendes Rahmenmodell mit Teilbelegen; Vorhersagen nicht durchgängig geprüft.",
+  "PRACTICE_REFERENCE": "Dokumentierte Funktion oder beobachtetes Verhalten eines Referenzprodukts (z. B. NotebookLM, Anki); keine Aussage über Lernwirkung.",
   "DESIGN_HYPOTHESIS": "Plausible Produktentscheidung, aus Befunden abgeleitet, selbst nicht geprüft.",
   "UNVALIDATED_FEATURE": "Exam-Mastery-Funktion ohne eigene Wirksamkeitsprüfung.",
   "REJECTED": "Populäre Annahme ohne tragfähige Evidenz; darf nicht umgesetzt werden."

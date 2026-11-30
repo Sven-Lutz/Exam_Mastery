@@ -15,7 +15,12 @@ from functools import lru_cache
 from pathlib import Path
 
 HERE = Path(__file__).parent
-STATUSES = {'EMPIRICAL_STRONG', 'EMPIRICAL_CONDITIONAL', 'THEORETICAL_MODEL', 'DESIGN_HYPOTHESIS', 'UNVALIDATED_FEATURE', 'REJECTED'}
+STATUSES = {'EMPIRICAL_STRONG', 'EMPIRICAL_CONDITIONAL', 'THEORETICAL_MODEL', 'PRACTICE_REFERENCE', 'DESIGN_HYPOTHESIS',
+            'UNVALIDATED_FEATURE', 'REJECTED'}
+EMPIRICAL = {'EMPIRICAL_STRONG', 'EMPIRICAL_CONDITIONAL'}
+# PRACTICE_REFERENCE (docs/PRODUCT_CONTRACT.md "Evidence levels"): documented feature or observed behaviour of a
+# reference product. Its sources carry a URL and access date instead of DOI/ISBN and never carry a learning effect.
+PRACTICE_KINDS = {'product_documentation'}
 BASES = {'abstract_checked', 'metadata_only', 'fulltext_checked'}
 SEMVER = re.compile(r'^\d+\.\d+\.\d+$')
 
@@ -45,8 +50,14 @@ def validate(kb=None, require_verification=True):
     if len(src) != len(kb['sources']['sources']):
         errs.append('duplicate source id')
     for s in src.values():
-        if not (s.get('doi') or s.get('isbn')):
+        if s.get('kind') in PRACTICE_KINDS:
+            if not (s.get('url') and s.get('accessed')):
+                errs.append(f"{s['id']}: practice reference without url and accessed date")
+        elif not (s.get('doi') or s.get('isbn')):
             errs.append(f"{s['id']}: neither DOI nor ISBN")
+    scale = kb['principles'].get('status_scale')
+    if scale is not None and set(scale) != STATUSES:
+        errs.append(f'status_scale does not match validator vocabulary: {sorted(set(scale) ^ STATUSES)}')
     pids, cids = set(), set()
     for p in kb['principles']['principles']:
         pid = p['id']
@@ -84,6 +95,8 @@ def validate(kb=None, require_verification=True):
                     errs.append(f"{c['id']}: abstract evidence from metadata-only source {e['source']}")
             if p['status'] in ('EMPIRICAL_STRONG',) and src and all(src[s]['kind'] in ('popular_science',) for s in c['sources'] if s in src):
                 errs.append(f"{c['id']}: strong status resting on popular science only")
+            if p['status'] in EMPIRICAL and c['sources'] and all(src.get(s, {}).get('kind') in PRACTICE_KINDS for s in c['sources']):
+                errs.append(f"{c['id']}: empirical status resting on practice references only (no learning-effect evidence)")
         for r in p['engine_rules']:
             m = re.match(r'deterministic:([a-z_]+)\.([a-z_]+)$', r['enforcement'])
             if m and not _resolves(*m.groups()):
